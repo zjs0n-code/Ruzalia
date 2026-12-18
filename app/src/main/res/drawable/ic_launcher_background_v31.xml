@@ -1,4 +1,0 @@
-<!-- Ruzalia: nuclear's primary as a flat field. No gradient; nuclear is flat. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/nuclear_launcher_background" />
-</shape>

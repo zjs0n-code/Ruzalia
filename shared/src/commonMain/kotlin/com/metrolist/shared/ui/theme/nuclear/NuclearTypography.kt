@@ -1,0 +1,199 @@
+/**
+ * Ruzalia - Nuclear design language for Metrolist.
+ * Licensed under GPL-3.0 | See git history for contributors
+ *
+ * Typefaces are Bricolage Grotesque, DM Sans and Space Mono, the three
+ * families nuclear names in --font-family-heading / --font-family /
+ * --font-family-mono. All three are SIL Open Font License; see
+ * composeResources/files/licenses/nuclear-fonts/.
+ */
+
+package com.metrolist.shared.ui.theme.nuclear
+
+import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.sp
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.bricolage_grotesque
+import com.metrolist.shared.generated.resources.dm_sans
+import com.metrolist.shared.generated.resources.space_mono_regular
+import com.metrolist.shared.ui.theme.currentAppLocaleList
+import org.jetbrains.compose.resources.Font
+
+@Composable
+fun rememberNuclearDMSans(): FontFamily {
+    val regular = Font(Res.font.dm_sans, FontWeight(400), variationSettings = FontVariation.Settings(FontVariation.weight(400)))
+    val medium = Font(Res.font.dm_sans, FontWeight(500), variationSettings = FontVariation.Settings(FontVariation.weight(500)))
+    val bold = Font(Res.font.dm_sans, FontWeight(700), variationSettings = FontVariation.Settings(FontVariation.weight(700)))
+    return remember(regular, medium, bold) { FontFamily(regular, medium, bold) }
+}
+
+@Composable
+fun rememberNuclearBricolageGrotesque(): FontFamily {
+    val bold = Font(Res.font.bricolage_grotesque, FontWeight(700), variationSettings = FontVariation.Settings(FontVariation.weight(700)))
+    val extraBold =
+        Font(
+            Res.font.bricolage_grotesque,
+            FontWeight(800),
+            variationSettings = FontVariation.Settings(FontVariation.weight(800)),
+        )
+    return remember(bold, extraBold) { FontFamily(bold, extraBold) }
+}
+
+@Composable
+fun rememberNuclearSpaceMono(): FontFamily {
+    val regular = Font(Res.font.space_mono_regular, FontWeight.Normal)
+    return remember(regular) { FontFamily(regular) }
+}
+
+@Composable
+fun nuclearTypography(localeList: LocaleList = currentAppLocaleList()): Typography {
+    val bricolage = rememberNuclearBricolageGrotesque()
+    val dmSans = rememberNuclearDMSans()
+    return remember(bricolage, dmSans, localeList) {
+        Typography(
+            fontFamily = dmSans,
+            displayLarge =
+                TextStyle(
+                    fontFamily = bricolage,
+                    fontWeight = FontWeight(800),
+                    fontSize = 57.sp,
+                    lineHeight = 64.sp,
+                    letterSpacing = (-1.0).sp,
+                    localeList = localeList,
+                ),
+            displayMedium =
+                TextStyle(
+                    fontFamily = bricolage,
+                    fontWeight = FontWeight(800),
+                    fontSize = 45.sp,
+                    lineHeight = 52.sp,
+                    letterSpacing = (-0.75).sp,
+                    localeList = localeList,
+                ),
+            displaySmall =
+                TextStyle(
+                    fontFamily = bricolage,
+                    fontWeight = FontWeight(800),
+                    fontSize = 36.sp,
+                    lineHeight = 44.sp,
+                    letterSpacing = (-0.5).sp,
+                    localeList = localeList,
+                ),
+            headlineLarge =
+                TextStyle(
+                    fontFamily = bricolage,
+                    fontWeight = FontWeight(800),
+                    fontSize = 32.sp,
+                    lineHeight = 40.sp,
+                    letterSpacing = (-0.5).sp,
+                    localeList = localeList,
+                ),
+            headlineMedium =
+                TextStyle(
+                    fontFamily = bricolage,
+                    fontWeight = FontWeight(800),
+                    fontSize = 28.sp,
+                    lineHeight = 36.sp,
+                    letterSpacing = (-0.4).sp,
+                    localeList = localeList,
+                ),
+            headlineSmall =
+                TextStyle(
+                    fontFamily = bricolage,
+                    fontWeight = FontWeight(700),
+                    fontSize = 24.sp,
+                    lineHeight = 32.sp,
+                    letterSpacing = (-0.25).sp,
+                    localeList = localeList,
+                ),
+            titleLarge =
+                TextStyle(
+                    fontFamily = bricolage,
+                    fontWeight = FontWeight(700),
+                    fontSize = 22.sp,
+                    lineHeight = 28.sp,
+                    letterSpacing = (-0.25).sp,
+                    localeList = localeList,
+                ),
+            titleMedium =
+                TextStyle(
+                    fontFamily = dmSans,
+                    fontWeight = FontWeight(700),
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    letterSpacing = 0.15.sp,
+                    localeList = localeList,
+                ),
+            titleSmall =
+                TextStyle(
+                    fontFamily = dmSans,
+                    fontWeight = FontWeight(700),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    letterSpacing = 0.1.sp,
+                    localeList = localeList,
+                ),
+            bodyLarge =
+                TextStyle(
+                    fontFamily = dmSans,
+                    fontWeight = FontWeight(400),
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    letterSpacing = 0.5.sp,
+                    localeList = localeList,
+                ),
+            bodyMedium =
+                TextStyle(
+                    fontFamily = dmSans,
+                    fontWeight = FontWeight(400),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    letterSpacing = 0.25.sp,
+                    localeList = localeList,
+                ),
+            bodySmall =
+                TextStyle(
+                    fontFamily = dmSans,
+                    fontWeight = FontWeight(400),
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    letterSpacing = 0.4.sp,
+                    localeList = localeList,
+                ),
+            labelLarge =
+                TextStyle(
+                    fontFamily = dmSans,
+                    fontWeight = FontWeight(700),
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    letterSpacing = 0.1.sp,
+                    localeList = localeList,
+                ),
+            labelMedium =
+                TextStyle(
+                    fontFamily = dmSans,
+                    fontWeight = FontWeight(700),
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    letterSpacing = 0.5.sp,
+                    localeList = localeList,
+                ),
+            labelSmall =
+                TextStyle(
+                    fontFamily = dmSans,
+                    fontWeight = FontWeight(500),
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp,
+                    letterSpacing = 0.5.sp,
+                    localeList = localeList,
+                ),
+        )
+    }
+}
