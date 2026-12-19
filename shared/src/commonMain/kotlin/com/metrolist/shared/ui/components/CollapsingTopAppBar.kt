@@ -50,7 +50,7 @@ fun CollapsingTopAppBar(
     colors: TopAppBarColors =
         TopAppBarDefaults.topAppBarColors(
             containerColor = NuclearTheme.colors.background,
-            scrolledContainerColor = NuclearTheme.colors.backgroundSecondary,
+            scrolledContainerColor = NuclearTheme.colors.background,
             navigationIconContentColor = NuclearTheme.colors.foreground,
             titleContentColor = NuclearTheme.colors.foreground,
             actionIconContentColor = NuclearTheme.colors.foreground,

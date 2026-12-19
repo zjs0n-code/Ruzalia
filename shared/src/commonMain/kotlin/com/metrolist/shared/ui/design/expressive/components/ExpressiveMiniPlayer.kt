@@ -150,9 +150,7 @@ fun ExpressiveMiniPlayer(
     val layoutDirection = LocalLayoutDirection.current
     val scope = rememberCoroutineScope()
     val artworkMotionScale = scope.coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-    val artworkMotionEnabled =
-        settings.expressiveMiniPlayerCookieArtwork && settings.expressiveMiniPlayerShapeMotion &&
-            artworkMotionScale > 0f && !rememberReducedMotion()
+    val artworkMotionEnabled = false
     val artworkShapeRotation =
         rememberArtworkShapeRotation(
             spinning = active && isPlaying,
@@ -438,19 +436,22 @@ private fun ExpressiveMiniButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val isPrimary = background == MaterialTheme.colorScheme.primary
     val variant =
-        if (background == MaterialTheme.colorScheme.primary) {
+        if (isPrimary) {
             NuclearButtonVariant.Primary
         } else {
-            NuclearButtonVariant.Secondary
+            NuclearButtonVariant.Tertiary
         }
     NuclearIconButton(
         onClick = onClick,
         enabled = enabled,
         variant = variant,
         size = 38.dp,
-        shape = NuclearShapes.small,
-        modifier = Modifier.tvFocusHighlight(NuclearShapes.small, scale = 1f),
+        shape = NuclearShapes.medium,
+        color = if (isPrimary) MaterialTheme.colorScheme.primaryContainer else NuclearTheme.colors.backgroundSecondary,
+        contentColor = if (isPrimary) MaterialTheme.colorScheme.onPrimaryContainer else NuclearTheme.colors.foreground,
+        modifier = Modifier.tvFocusHighlight(NuclearShapes.medium, scale = 1f),
     ) {
         Icon(
             imageVector = icon,

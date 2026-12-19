@@ -128,8 +128,9 @@ fun PlayerMenuPrimaryActions(
                 onLongClick = action.onLongClick,
                 enabled = action.enabled,
                 shape = shape,
-                color = appColorScheme.secondaryContainer,
-                contentColor = appColorScheme.onSecondaryContainer,
+                color = NuclearTheme.colors.backgroundSecondary,
+                contentColor = NuclearTheme.colors.foreground,
+                shadow = true,
                 modifier =
                     Modifier
                         .weight(1f)

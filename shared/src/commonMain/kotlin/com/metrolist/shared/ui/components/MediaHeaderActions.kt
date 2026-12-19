@@ -80,6 +80,8 @@ import com.metrolist.shared.generated.resources.search_songs
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -132,10 +134,12 @@ fun InlineSearchRow(
                 ) {
                     Box(Modifier.weight(1f)) { orderControls?.invoke() }
                     if (onSearchToggle != null) {
-                        FilledTonalIconButton(
+                        NuclearIconButton(
                             onClick = onSearchToggle,
-                            modifier = Modifier.focusRequester(searchButtonFocus).tvFocusHighlight(CircleShape),
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 40.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.focusRequester(searchButtonFocus).tvFocusHighlight(NuclearShapes.medium),
                         ) {
                             Icon(MetrolistIcons.Default.Search, placeholder)
                         }

@@ -60,12 +60,11 @@ fun <T> ChipShelf(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(ChipShelfHeight)
-                .clipToBounds()
                 .focusGroup()
                 .selectableGroup()
                 .carouselScroll(scrollState)
                 .horizontalScroll(scrollState)
+                .padding(top = 10.dp, bottom = 6.dp)
                 .padding(contentPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -108,13 +107,12 @@ private fun ShelfChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val containerHeight = ButtonDefaults.ExtraSmallContainerHeight
     val chipDescription = stringResource(Res.string.chip_content_description, text)
     ExpressiveFilterChip(
         selected = selected,
         onClick = onClick,
         modifier =
-            Modifier.height(containerHeight).clearAndSetSemantics {
+            Modifier.clearAndSetSemantics {
                 contentDescription = chipDescription
                 role = Role.Button
                 this.selected = selected
@@ -145,13 +143,14 @@ fun ExpressiveFilterChip(
     NuclearButton(
         onClick = onClick,
         enabled = enabled,
-        variant = if (selected) NuclearButtonVariant.Primary else NuclearButtonVariant.Secondary,
+        variant = if (selected) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
         size = NuclearButtonSize.Small,
-        shape = NuclearShapes.small,
+        shape = NuclearShapes.medium,
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else null,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else null,
         modifier =
             modifier
-                .height(ButtonDefaults.ExtraSmallContainerHeight)
-                .tvFocusHighlight(NuclearShapes.small)
+                .tvFocusHighlight(NuclearShapes.medium)
                 .semantics { this.selected = selected },
     ) {
         label()

@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,6 +53,9 @@ import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
 import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.nuclearOutlineOverlay
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import org.jetbrains.compose.resources.stringResource
@@ -69,28 +74,40 @@ fun MediaMenuSheet(
 
 @Composable
 fun MediaMenuSheetContent(model: MediaMenuModel) {
-    ExpressiveMediaMenuHeader(
-        title = model.title,
-        subtitle = model.subtitle,
-        subtitleLinks = model.subtitleLinks,
-        thumbnail = model.thumbnail,
-        thumbnailAspectRatio = model.thumbnailAspectRatio,
-        fallbackIcon = model.fallbackIcon,
-        isExplicit = model.isExplicit,
-        artistId = model.artistId,
-        modifier = Modifier.padding(top = 12.dp),
-        actions =
-            model.headerActions.map { action ->
-                MediaMenuHeaderAction(
-                    icon = action.icon,
-                    contentDescription = action.title,
-                    onClick = action.onClick,
-                    isPrimary = action.prominent,
-                    isToggle = action.selected != null,
-                    isChecked = action.selected == true,
-                    isLoading = action.isLoading,
-                )
-            },
+    NuclearSurface(
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+        shape = NuclearShapes.medium,
+        color = NuclearTheme.colors.backgroundSecondary,
+        shadow = true,
+        contentPadding = PaddingValues(10.dp),
+    ) {
+        ExpressiveMediaMenuHeader(
+            title = model.title,
+            subtitle = model.subtitle,
+            subtitleLinks = model.subtitleLinks,
+            thumbnail = model.thumbnail,
+            thumbnailAspectRatio = model.thumbnailAspectRatio,
+            fallbackIcon = model.fallbackIcon,
+            isExplicit = model.isExplicit,
+            artistId = model.artistId,
+            actions =
+                model.headerActions.map { action ->
+                    MediaMenuHeaderAction(
+                        icon = action.icon,
+                        contentDescription = action.title,
+                        onClick = action.onClick,
+                        isPrimary = action.prominent,
+                        isToggle = action.selected != null,
+                        isChecked = action.selected == true,
+                        isLoading = action.isLoading,
+                    )
+                },
+        )
+    }
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        thickness = 1.dp,
+        color = NuclearTheme.colors.border,
     )
     model.description?.takeIf(String::isNotBlank)?.let { description ->
         ExpandableText(
@@ -136,23 +153,29 @@ fun ExpressiveMediaMenuHeader(
     subtitleLinks: AnnotatedString? = null,
 ) {
     Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (thumbnail.isAutoPlaylistIcon()) {
-            AutoPlaylistThumbnail(thumbnail, Modifier.size(64.dp), RoundedCornerShape(8.dp))
+            AutoPlaylistThumbnail(
+                thumbnail,
+                Modifier
+                    .size(
+                        56.dp,
+                    ).nuclearOutlineOverlay(NuclearShapes.small, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
+                NuclearShapes.small,
+            )
         } else if (thumbnail != null) {
+            val thumbShape = if (artistId != null) artistArtworkShape(artistId) else NuclearShapes.small
             AsyncImage(
                 url = thumbnail,
                 contentDescription = null,
                 modifier =
                     Modifier
-                        .squareArtworkSlot(if (artistId != null) 80.dp else 64.dp, thumbnailAspectRatio)
-                        .clip(if (artistId != null) artistArtworkShape(artistId) else RoundedCornerShape(8.dp)),
+                        .squareArtworkSlot(if (artistId != null) 72.dp else 56.dp, thumbnailAspectRatio)
+                        .clip(thumbShape)
+                        .nuclearOutlineOverlay(thumbShape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
                 contentScale = ContentScale.Crop,
             )
         } else if (fallbackIcon != null) {
@@ -224,25 +247,40 @@ fun ExpressiveMediaMenuHeader(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 actions.forEach { action ->
                     val variant =
+                        if (action.isPrimary) {
+                            NuclearButtonVariant.Primary
+                        } else {
+                            NuclearButtonVariant.Tertiary
+                        }
+                    val iconTint =
                         when {
-                            action.isToggle && action.isChecked -> NuclearButtonVariant.Danger
-                            action.isPrimary -> NuclearButtonVariant.Primary
-                            else -> NuclearButtonVariant.Secondary
+                            action.isToggle && action.isChecked -> NuclearTheme.colors.accents.red
+                            action.tint != null -> action.tint
+                            action.isPrimary -> MaterialTheme.colorScheme.onPrimaryContainer
+                            else -> NuclearTheme.colors.foreground
                         }
                     NuclearIconButton(
                         onClick = action.onClick,
                         variant = variant,
-                        size = 52.dp,
+                        size = 44.dp,
                         shape = NuclearShapes.medium,
+                        color =
+                            if (action.isPrimary) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                NuclearTheme.colors.backgroundSecondary
+                            },
+                        contentColor = iconTint,
                         modifier = Modifier.tvFocusHighlight(NuclearShapes.medium),
                     ) {
                         if (action.isLoading) {
-                            ContainedLoadingIndicator(Modifier.size(28.dp), label = action.contentDescription)
+                            ContainedLoadingIndicator(Modifier.size(24.dp), label = action.contentDescription)
                         } else {
                             Icon(
                                 imageVector = action.icon,
                                 contentDescription = action.contentDescription,
-                                modifier = Modifier.size(if (action.isPrimary) 30.dp else 26.dp),
+                                tint = iconTint,
+                                modifier = Modifier.size(if (action.isPrimary) 26.dp else 22.dp),
                             )
                         }
                     }

@@ -125,6 +125,7 @@ import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -1108,8 +1109,8 @@ internal fun SettingsItemGroup(
                 Text(
                     text = group.title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.semantics { heading() },
                 )
                 group.description?.let {
@@ -1171,17 +1172,11 @@ private fun SettingsItemRow(
     }
     if (item.control == SettingsControl.CUSTOM) {
         val customShape = NuclearShapes.medium
-        Surface(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .nuclearBorder(
-                        customShape,
-                        NuclearTheme.colors.border,
-                        NuclearTheme.metrics.borderWidth,
-                    ),
+        NuclearSurface(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
             shape = customShape,
             color = NuclearTheme.colors.backgroundSecondary,
+            shadow = true,
         ) {
             Box(Modifier.alpha(if (item.enabled) 1f else 0.38f)) {
                 item.customContent?.invoke(onSettingValueChanged)
@@ -1220,136 +1215,141 @@ private fun SettingsItemRow(
     var choiceMenuExpanded by remember(item.id) { mutableStateOf(false) }
     var choiceMenuOffset by remember(item.id) { mutableStateOf(IntOffset.Zero) }
     Box(modifier = Modifier.fillMaxWidth().trackPressPosition { choiceMenuOffset = it.round() }) {
-        Row(
+        NuclearSurface(
             modifier =
                 Modifier
                     .bringIntoViewRequester(bringIntoViewRequester)
                     .fillMaxWidth()
-                    .heightIn(min = 72.dp)
-                    .clip(shape)
-                    .background(background)
-                    .border(
-                        NuclearTheme.metrics.borderWidth,
-                        NuclearTheme.colors.border,
-                        shape,
-                    ).focusOutline(shape)
-                    .then(
-                        if (item.control == SettingsControl.SWITCH && item.checked != null) {
-                            Modifier.toggleable(
-                                value = item.checked,
-                                enabled = interactive,
-                                role = Role.Switch,
-                                interactionSource = interactionSource,
-                                indication = ripple(),
-                                onValueChange = {
-                                    haptics.toggle(it)
-                                    item.onCheckedChange?.invoke(it)
-                                    onSettingValueChanged()
-                                },
-                            )
-                        } else {
-                            Modifier.clickable(
-                                enabled = interactive,
-                                interactionSource = interactionSource,
-                                indication = ripple(),
-                                onClick =
-                                    if (item.control == SettingsControl.CHOICE) {
-                                        { choiceMenuExpanded = true }
-                                    } else {
-                                        onClick
-                                    },
-                            )
-                        },
-                    ).padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                    .padding(vertical = 2.dp)
+                    .focusOutline(shape),
+            shape = shape,
+            color = background,
+            shadow = true,
+            contentPadding = PaddingValues(0.dp),
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        item.title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color =
-                            if (item.enabled) {
-                                titleColor
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 72.dp)
+                        .then(
+                            if (item.control == SettingsControl.SWITCH && item.checked != null) {
+                                Modifier.toggleable(
+                                    value = item.checked,
+                                    enabled = interactive,
+                                    role = Role.Switch,
+                                    interactionSource = interactionSource,
+                                    indication = null,
+                                    onValueChange = {
+                                        haptics.toggle(it)
+                                        item.onCheckedChange?.invoke(it)
+                                        onSettingValueChanged()
+                                    },
+                                )
                             } else {
-                                titleColor.copy(alpha = 0.38f)
+                                Modifier.clickable(
+                                    enabled = interactive,
+                                    interactionSource = interactionSource,
+                                    indication = null,
+                                    onClick =
+                                        if (item.control == SettingsControl.CHOICE) {
+                                            { choiceMenuExpanded = true }
+                                        } else {
+                                            onClick
+                                        },
+                                )
                             },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                (item.annotatedDescription ?: item.description?.let(::AnnotatedString))?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = descriptionColor.copy(alpha = if (item.enabled) 1f else 0.38f),
-                    )
-                }
-            }
-            Spacer(Modifier.width(16.dp))
-            when (item.control) {
-                SettingsControl.SWITCH, SettingsControl.MAIN_SWITCH -> {
-                    ExpressiveSwitch(checked = item.checked == true, onCheckedChange = null, enabled = item.enabled)
-                }
-
-                SettingsControl.CHOICE, SettingsControl.SLIDER, SettingsControl.TEXT -> {
-                    item.valueLabel?.let {
+                        ).padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            it,
-                            style = MaterialTheme.typography.labelLarge,
+                            item.title,
+                            style = MaterialTheme.typography.bodyLarge,
                             color =
                                 if (item.enabled) {
-                                    valueColor
+                                    titleColor
                                 } else {
                                     titleColor.copy(alpha = 0.38f)
                                 },
-                            textAlign = TextAlign.End,
-                            modifier = Modifier.settingsValueWidth(),
+                            modifier = Modifier.weight(1f),
                         )
-                        Spacer(Modifier.width(8.dp))
                     }
-                    Icon(
-                        imageVector =
-                            if (item.control == SettingsControl.CHOICE) {
-                                if (choiceMenuExpanded) {
-                                    MetrolistIcons.Outlined.KeyboardArrowUp
+                    (item.annotatedDescription ?: item.description?.let(::AnnotatedString))?.let {
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = descriptionColor.copy(alpha = if (item.enabled) 1f else 0.38f),
+                        )
+                    }
+                }
+                Spacer(Modifier.width(16.dp))
+                when (item.control) {
+                    SettingsControl.SWITCH, SettingsControl.MAIN_SWITCH -> {
+                        ExpressiveSwitch(checked = item.checked == true, onCheckedChange = null, enabled = item.enabled)
+                    }
+
+                    SettingsControl.CHOICE, SettingsControl.SLIDER, SettingsControl.TEXT -> {
+                        item.valueLabel?.let {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.labelLarge,
+                                color =
+                                    if (item.enabled) {
+                                        valueColor
+                                    } else {
+                                        titleColor.copy(alpha = 0.38f)
+                                    },
+                                textAlign = TextAlign.End,
+                                modifier = Modifier.settingsValueWidth(),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Icon(
+                            imageVector =
+                                if (item.control == SettingsControl.CHOICE) {
+                                    if (choiceMenuExpanded) {
+                                        MetrolistIcons.Outlined.KeyboardArrowUp
+                                    } else {
+                                        MetrolistIcons.Outlined.KeyboardArrowDown
+                                    }
                                 } else {
-                                    MetrolistIcons.Outlined.KeyboardArrowDown
-                                }
-                            } else {
-                                MetrolistIcons.Outlined.ChevronRight
-                            },
-                        contentDescription = null,
-                        tint = descriptionColor.copy(alpha = if (item.enabled) 1f else 0.38f),
-                    )
-                }
-
-                SettingsControl.NAVIGATION -> {
-                    item.valueLabel?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = valueColor,
-                            textAlign = TextAlign.End,
-                            modifier = Modifier.settingsValueWidth(),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = descriptionColor)
-                }
-
-                SettingsControl.ACTION -> {
-                    item.valueLabel?.let {
-                        Text(
-                            it,
-                            style = MaterialTheme.typography.labelLarge,
-                            color = valueColor,
-                            textAlign = TextAlign.End,
-                            modifier = Modifier.settingsValueWidth(),
+                                    MetrolistIcons.Outlined.ChevronRight
+                                },
+                            contentDescription = null,
+                            tint = descriptionColor.copy(alpha = if (item.enabled) 1f else 0.38f),
                         )
                     }
-                }
 
-                SettingsControl.CUSTOM -> {}
+                    SettingsControl.NAVIGATION -> {
+                        item.valueLabel?.let {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = valueColor,
+                                textAlign = TextAlign.End,
+                                modifier = Modifier.settingsValueWidth(),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = descriptionColor)
+                    }
+
+                    SettingsControl.ACTION -> {
+                        item.valueLabel?.let {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = valueColor,
+                                textAlign = TextAlign.End,
+                                modifier = Modifier.settingsValueWidth(),
+                            )
+                        }
+                    }
+
+                    SettingsControl.CUSTOM -> {}
+                }
             }
         }
         if (item.control == SettingsControl.CHOICE) {

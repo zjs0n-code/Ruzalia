@@ -687,13 +687,6 @@ internal fun MiniPlayerCard(
     val miniPlayerType = Settings.shared.miniPlayerType
     val isModern = miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
 
-    val animatedScale =
-        animateFloatAsState(
-            targetValue = if (isPressed) 0.98f else 1f,
-            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-            label = "miniPlayerScale",
-        )
-
     val cornerRadius = if (useDesktopLayout) 0.dp else 12.dp
 
     PlayerSheetSurface(
@@ -710,8 +703,6 @@ internal fun MiniPlayerCard(
                     },
                 ).graphicsLayer {
                     translationX = dragOffset.value.x
-                    scaleX = animatedScale.value
-                    scaleY = animatedScale.value
                 }.clip(RoundedCornerShape(cornerRadius))
                 .then(if (!isTv && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .focusProperties { canFocus = !isTv }
@@ -1075,7 +1066,7 @@ private fun ModernMiniPlayerContent(
     videoPlayer: androidx.media3.common.Player?,
     showVideo: Boolean,
 ) {
-    val primaryColor = MaterialTheme.colorScheme.primary
+    val primaryColor = MaterialTheme.colorScheme.primaryContainer
 
     val isLiked = SongLikeState.isLikedAsState(currentSong.id)
 
@@ -1119,9 +1110,9 @@ private fun ModernMiniPlayerContent(
                 Text(
                     text = currentSong.title,
                     color = contentColor,
-                    fontSize = 13.sp,
-                    lineHeight = 16.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = marqueeModifier,
@@ -1188,7 +1179,8 @@ private fun VintageMiniPlayerContent(
             modifier =
                 Modifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp)),
+                    .clip(NuclearShapes.small)
+                    .nuclearBorder(NuclearShapes.small, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
         ) {
             if (showVideo) {
                 MusicVideoSurface(
@@ -1243,16 +1235,17 @@ private fun VintageMiniPlayerContent(
             )
         }
 
-        IconButton(
+        NuclearIconButton(
             onClick = onTogglePlayPause,
-            modifier = Modifier.testTag("mini_player_play").tvFocusHighlight(CircleShape, scale = 1f),
-            shapes = IconButtonDefaults.shapes(),
+            variant = NuclearButtonVariant.Primary,
+            size = 40.dp,
+            shape = NuclearShapes.medium,
+            modifier = Modifier.testTag("mini_player_play").tvFocusHighlight(NuclearShapes.medium, scale = 1f),
         ) {
             if (isPlaybackLoading) {
                 val loadingText = stringResource(Res.string.loading)
                 LoadingIndicator(
-                    modifier = Modifier.size(32.dp).semantics { contentDescription = loadingText },
-                    color = contentColor,
+                    modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
                 )
             } else {
                 Icon(
@@ -1272,8 +1265,7 @@ private fun VintageMiniPlayerContent(
                                 else -> Res.string.play
                             },
                         ),
-                    modifier = Modifier.size(28.dp),
-                    tint = contentColor,
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }
@@ -1283,15 +1275,15 @@ private fun VintageMiniPlayerContent(
         NuclearIconButton(
             onClick = onSkipNext,
             enabled = canSkipNext,
-            variant = NuclearButtonVariant.Secondary,
+            variant = NuclearButtonVariant.Tertiary,
             size = 40.dp,
-            shape = NuclearShapes.small,
-            modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(NuclearShapes.small, scale = 1f),
+            shape = NuclearShapes.medium,
+            modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(NuclearShapes.medium, scale = 1f),
         ) {
             Icon(
                 imageVector = MetrolistIcons.Rounded.SkipNext,
                 contentDescription = stringResource(Res.string.next),
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(22.dp),
             )
         }
     }

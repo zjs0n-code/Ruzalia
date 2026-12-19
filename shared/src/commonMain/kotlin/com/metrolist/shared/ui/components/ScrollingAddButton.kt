@@ -10,7 +10,9 @@ import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -36,6 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 
 private val FabScrollDistance = 48.dp
@@ -157,16 +161,22 @@ fun ScrollingAddButton(
         exit = fadeOut(effects) + slideOutVertically(spatial) { it / 2 },
     ) {
         Box {
-            FloatingActionButton(
+            val fabShape = NuclearShapes.large
+            NuclearSurface(
                 onClick = onClick,
+                shape = fabShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                shadow = true,
                 modifier =
                     Modifier
-                        .navigationPopupSource(
-                            FloatingActionButtonDefaults.shape,
-                        ).tvFocusHighlight(FloatingActionButtonDefaults.shape),
+                        .height(56.dp)
+                        .navigationPopupSource(fabShape)
+                        .tvFocusHighlight(fabShape),
+                contentAlignment = Alignment.Center,
+                contentPadding = PaddingValues(horizontal = 16.dp),
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(MetrolistIcons.Default.Add, contentDescription = label.takeUnless { expanded })

@@ -130,6 +130,10 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.rememberAlbumArtworkSource
 import com.metrolist.shared.ui.theme.gridCellInset
 import com.metrolist.shared.ui.theme.gridCellShape
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.theme.nuclear.nuclearOutlineOverlay
 import com.metrolist.shared.ui.theme.uiEnhanced
@@ -334,151 +338,176 @@ fun SongListItem(
     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, gridCellShape())
     val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
     val numberedArtwork = index != null && !showThumbnail && leadingContent == null
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .alpha(if (enabled) 1f else 0.38f)
-                .clip(if (isCurrent) CircleShape else gridCellShape())
-                .background(colors.container)
-                .focusOutline(if (isCurrent) CircleShape else gridCellShape())
-                .currentSongSemantics(isCurrent, isPlaying)
-                .combinedClickable(
-                    onClick = {
-                        if (enabled) {
-                            onClick()
-                        } else if (song.isUnavailable) {
-                            UnavailableSongTaps.tapped()
-                        }
-                    },
-                    onLongClick = if (longClickEnabled) onLongClick ?: onShowMenu else null,
-                ).onSecondaryClick(onShowMenu)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        leadingContent?.let {
-            Box(
-                modifier = Modifier.width(36.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                it()
+    val insideCard = LocalInsideNuclearRowCard.current
+    val rowShape = NuclearShapes.medium
+    val rowContainerColor = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else NuclearTheme.colors.backgroundSecondary
+    val rowContent: @Composable () -> Unit = {
+        Row(
+            modifier =
+                (if (insideCard) modifier else Modifier)
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .alpha(if (enabled) 1f else 0.38f)
+                    .clip(rowShape)
+                    .then(if (insideCard && isCurrent) Modifier.background(colors.container) else Modifier)
+                    .focusOutline(rowShape)
+                    .currentSongSemantics(isCurrent, isPlaying)
+                    .combinedClickable(
+                        onClick = {
+                            if (enabled) {
+                                onClick()
+                            } else if (song.isUnavailable) {
+                                UnavailableSongTaps.tapped()
+                            }
+                        },
+                        onLongClick = if (longClickEnabled) onLongClick ?: onShowMenu else null,
+                    ).onSecondaryClick(onShowMenu)
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            leadingContent?.let {
+                Box(
+                    modifier = Modifier.width(36.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    it()
+                }
+                Spacer(Modifier.width(8.dp))
             }
-            Spacer(Modifier.width(8.dp))
-        }
 
-        if (leadingContent == null && (index != null || isCurrent) && !(isCurrent && hasArtwork)) {
-            Box(
-                modifier = Modifier.width(36.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isCurrent && !hasArtwork) {
-                    Icon(
-                        imageVector = if (isPlaying) MetrolistIcons.Rounded.PlayArrow else MetrolistIcons.Default.Pause,
+            if (leadingContent == null && (index != null || isCurrent) && !(isCurrent && hasArtwork)) {
+                Box(
+                    modifier = Modifier.width(36.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (isCurrent && !hasArtwork) {
+                        Icon(
+                            imageVector = if (isPlaying) MetrolistIcons.Rounded.PlayArrow else MetrolistIcons.Default.Pause,
+                            contentDescription = null,
+                            tint = contentColor,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    } else {
+                        Text(
+                            text = "${index!! + 1}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
+            }
+
+            if (hasArtwork) {
+                val hasRotation = isCurrent || artworkRotation != 0f
+                Box(
+                    modifier =
+                        Modifier
+                            .squareArtworkSlot(if (numberedArtwork) 36.dp else 48.dp, if (isCurrent) 1f else song.previewAspectRatio)
+                            .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
+                            .clip(artworkShape)
+                            .background(MaterialTheme.colorScheme.secondaryContainer)
+                            .nuclearOutlineOverlay(artworkShape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val imageModifier =
+                        if (hasRotation) {
+                            Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                        } else {
+                            Modifier.fillMaxSize()
+                        }
+                    AsyncImage(
+                        url = song.previewThumbnailUrl,
                         contentDescription = null,
-                        tint = contentColor,
-                        modifier = Modifier.size(20.dp),
-                    )
-                } else {
-                    Text(
-                        text = "${index!! + 1}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = imageModifier,
+                        contentScale = ContentScale.Crop,
                     )
                 }
+                Spacer(Modifier.width(if (numberedArtwork) 8.dp else 12.dp))
             }
-            Spacer(Modifier.width(8.dp))
-        }
 
-        if (hasArtwork) {
-            val hasRotation = isCurrent || artworkRotation != 0f
-            Box(
-                modifier =
-                    Modifier
-                        .squareArtworkSlot(if (numberedArtwork) 36.dp else 48.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                        .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
-                        .clip(artworkShape)
-                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                val imageModifier =
-                    if (hasRotation) {
-                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
-                    } else {
-                        Modifier.fillMaxSize()
-                    }
-                AsyncImage(
-                    url = song.previewThumbnailUrl,
-                    contentDescription = null,
-                    modifier = imageModifier,
-                    contentScale = ContentScale.Crop,
-                )
-            }
-            Spacer(Modifier.width(if (numberedArtwork) 8.dp else 12.dp))
-        }
-
-        Column(modifier = Modifier.weight(1f)) {
-            ListItemTitle(
-                text = effectiveSong.title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-                color = contentColor,
-                maxLines = if (!effectiveSong.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
-            )
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ItemStatusBadges(effectiveSong, isDownloaded)
-
-                ArtistSubtitle(
-                    artists = effectiveSong.artists,
-                    onArtistClick = onArtistClick,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.weight(1f, fill = false),
-                    clickable = clickableMetadata,
-                    color = subtitleColor,
-                    linkColor = linkColor,
+            Column(modifier = Modifier.weight(1f)) {
+                ListItemTitle(
+                    text = effectiveSong.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
+                    color = contentColor,
+                    maxLines = if (!effectiveSong.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
                 )
 
-                if (showAlbum && effectiveSong.album != null) {
-                    Text(text = " • ", style = MaterialTheme.typography.bodySmall, color = subtitleColor)
-                    MetadataLink(
-                        text = effectiveSong.album.name,
-                        id = effectiveSong.album.id,
-                        onClick = onAlbumClick,
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ItemStatusBadges(effectiveSong, isDownloaded)
+
+                    ArtistSubtitle(
+                        artists = effectiveSong.artists,
+                        onArtistClick = onArtistClick,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.weight(1f, fill = false),
-                        enabled = clickableMetadata,
+                        clickable = clickableMetadata,
                         color = subtitleColor,
                         linkColor = linkColor,
                     )
-                }
 
-                effectiveSong.duration?.let {
-                    val mins = it / 60
-                    val secs = it % 60
-                    Text(
-                        text = " • $mins:${secs.toString().padStart(2, '0')}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = subtitleColor,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
+                    if (showAlbum && effectiveSong.album != null) {
+                        Text(text = " • ", style = MaterialTheme.typography.bodySmall, color = subtitleColor)
+                        MetadataLink(
+                            text = effectiveSong.album.name,
+                            id = effectiveSong.album.id,
+                            onClick = onAlbumClick,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f, fill = false),
+                            enabled = clickableMetadata,
+                            color = subtitleColor,
+                            linkColor = linkColor,
+                        )
+                    }
+
+                    effectiveSong.duration?.let {
+                        val mins = it / 60
+                        val secs = it % 60
+                        Text(
+                            text = " • $mins:${secs.toString().padStart(2, '0')}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = subtitleColor,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (song.isPodcast) EpisodePlayedIndicator(song.id, song.duration)
+            }
+
+            if (trailingContent != null) {
+                trailingContent()
+            } else {
+                Spacer(Modifier.width(8.dp))
+                NuclearIconButton(
+                    modifier = Modifier.padding(end = 4.dp).navigationPopupSource(),
+                    onClick = onShowMenu,
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = 40.dp,
+                    shape = NuclearShapes.medium,
+                ) {
+                    Icon(
+                        MetrolistIcons.Default.MoreVert,
+                        contentDescription = stringResource(Res.string.more_options),
                     )
                 }
             }
-            if (song.isPodcast) EpisodePlayedIndicator(song.id, song.duration)
         }
-
-        if (trailingContent != null) {
-            trailingContent()
-        } else {
-            IconButton(modifier = Modifier.navigationPopupSource(), onClick = onShowMenu, shapes = IconButtonDefaults.shapes()) {
-                Icon(
-                    MetrolistIcons.Default.MoreVert,
-                    contentDescription = stringResource(Res.string.more_options),
-                    tint = if (isCurrent) contentColor else LocalContentColor.current,
-                )
-            }
+    }
+    if (insideCard) {
+        rowContent()
+    } else {
+        NuclearSurface(
+            modifier = modifier.padding(horizontal = 8.dp, vertical = 3.dp).fillMaxWidth(),
+            shape = rowShape,
+            color = rowContainerColor,
+            contentColor = contentColor,
+            shadow = true,
+        ) {
+            rowContent()
         }
     }
 }
@@ -555,270 +584,293 @@ fun YTGridItem(
     val artworkCornerRadius = if (carouselItemDrawInfo == null) uiEnhanced(ThumbnailCornerRadius, 12.dp) else CarouselItemCornerRadius
     val inset = if (carouselItemDrawInfo == null) gridCellInset() else 0.dp
     val artworkSize = (imageSize - inset * 2).coerceAtLeast(0.dp)
-    val cellShape = gridCellShape()
+    val cellShape = NuclearShapes.small
     val shape =
         imageShape
             ?: when (item) {
                 is ArtistItem -> artistArtworkShape(item.id)
-                is PodcastItem -> CircleShape
                 else -> cellShape
             }
+    val cardColor = MaterialTheme.colorScheme.primaryContainer
+    val cardContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    val cardSubtitleColor = cardContentColor.copy(alpha = 0.78f)
 
-    Column(
+    NuclearSurface(
         modifier =
             modifier
+                .padding(4.dp)
                 .alpha(if (itemEnabled) 1f else 0.38f)
-                .clip(cellShape)
-                .focusOutline(cellShape)
+                .focusOutline(NuclearShapes.medium)
                 .artworkMenuActions(onMenuClick, menuActionLabel)
-                .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
-                .combinedClickable(
-                    enabled = itemEnabled || onMenuClick != null || item.isUnavailable,
-                    onClick = {
-                        if (itemEnabled && onClick != null) {
-                            CollectionPreviews.record(item)
-                            onClick()
-                        } else if (item.isUnavailable) {
-                            UnavailableSongTaps.tapped()
-                        }
-                    },
-                    onLongClick = onLongClick ?: onMenuClick,
-                    onLongClickLabel = menuActionLabel,
-                ).padding(inset)
-                .padding(contentPadding),
+                .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier),
+        shape = NuclearShapes.medium,
+        color = cardColor,
+        contentColor = cardContentColor,
+        shadow = true,
+        contentPadding = PaddingValues(6.dp),
     ) {
-        Box(
+        Column(
             modifier =
-                (if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(artworkSize))
-                    .aspectRatio(artworkAspectRatio ?: 1f)
-                    .then(artworkModifier),
-            contentAlignment = Alignment.Center,
+                Modifier
+                    .combinedClickable(
+                        enabled = itemEnabled || onMenuClick != null || item.isUnavailable,
+                        onClick = {
+                            if (itemEnabled && onClick != null) {
+                                CollectionPreviews.record(item)
+                                onClick()
+                            } else if (item.isUnavailable) {
+                                UnavailableSongTaps.tapped()
+                            }
+                        },
+                        onLongClick = onLongClick ?: onMenuClick,
+                        onLongClickLabel = menuActionLabel,
+                    ).padding(contentPadding),
         ) {
-            val aspectRatio = if (squareArtwork) 1f else artworkAspectRatio ?: (item as? SongItem)?.previewAspectRatio ?: 1f
-            val imageModifier =
-                if (fillWidth) {
-                    Modifier.fillMaxWidth().aspectRatio(aspectRatio)
-                } else {
-                    Modifier.width(artworkSize).aspectRatio(aspectRatio)
-                }
-
             Box(
                 modifier =
-                    (pageArtwork?.modifier(artworkCornerRadius, carouselItemDrawInfo, includePageSource = false) ?: Modifier)
-                        .then(imageModifier)
-                        .clipToBounds()
-                        .then(
-                            if (pageArtwork == null && (item !is ArtistItem || carouselItemDrawInfo == null)) {
-                                Modifier.clip(shape)
-                            } else {
-                                Modifier
-                            },
-                        ).background(MaterialTheme.colorScheme.secondaryContainer),
+                    (if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(artworkSize))
+                        .aspectRatio(artworkAspectRatio ?: 1f)
+                        .then(artworkModifier),
                 contentAlignment = Alignment.Center,
             ) {
-                if (item is PlaylistItem) {
-                    PlaylistCoverImage(item, Modifier.fillMaxSize())
-                } else if (item.thumbnail != null) {
-                    AsyncImage(
-                        url = if (squareArtwork) item.thumbnail else item.displayThumbnailUrl,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                } else {
-                    Icon(
-                        imageVector =
-                            when (item) {
-                                is ArtistItem -> {
-                                    MetrolistIcons.Outlined.AccountCircle
-                                }
-
-                                is PlaylistItem -> {
-                                    MetrolistIcons.Outlined.LibraryMusic
-                                }
-
-                                is BrowseItem -> {
-                                    when {
-                                        item.id.startsWith("FEmusic_new_releases") -> MetrolistIcons.Outlined.NewReleases
-                                        item.id.startsWith("FEmusic_charts") -> MetrolistIcons.Outlined.BarChart4Bars
-                                        item.id.startsWith("FEmusic_moods_and_genres") -> MetrolistIcons.Outlined.Palette
-                                        else -> MetrolistIcons.Outlined.MusicNote
-                                    }
-                                }
-
-                                else -> {
-                                    MetrolistIcons.Outlined.MusicNote
-                                }
-                            },
-                        contentDescription = null,
-                        modifier = Modifier.size(imageSize / 2),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                }
-                if (item is SongItem || item is EpisodeItem) {
-                    SongThumbnailPlayOverlay(
-                        isActive = isCurrent,
-                        isPlaying = isPlaying,
-                        shape = shape,
-                    )
-                }
-                val duration =
-                    when (item) {
-                        is SongItem -> item.duration
-                        is EpisodeItem -> item.duration
-                        else -> null
+                val aspectRatio = if (squareArtwork) 1f else artworkAspectRatio ?: (item as? SongItem)?.previewAspectRatio ?: 1f
+                val imageModifier =
+                    if (fillWidth) {
+                        Modifier.fillMaxWidth().aspectRatio(aspectRatio)
+                    } else {
+                        Modifier.width(artworkSize).aspectRatio(aspectRatio)
                     }
-                if (showDurationBadge && duration != null && duration > 0) {
-                    Surface(
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = MaterialTheme.colorScheme.inverseSurface,
-                    ) {
-                        Text(
-                            text = formatDuration(duration * 1000),
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.inverseOnSurface,
-                        )
-                    }
-                }
-                if (item is AlbumItem && onAlbumPlay != null) {
-                    AlbumPlayButton(
-                        visible = !isCurrent,
-                        onClick = onAlbumPlay,
-                    )
-                }
-            }
-            if (item is EpisodeItem) {
-                EpisodePlayedIndicator(
-                    item.id,
-                    item.duration,
-                    Modifier
-                        .align(Alignment.BottomStart)
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f))
-                        .padding(4.dp),
-                    serverProgressPercent = item.playbackProgressPercent,
-                )
-            }
-        }
 
-        Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = displayedSong?.title ?: item.displayTitle,
-                color = MaterialTheme.colorScheme.onSurface,
-                style = if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Medium,
-                maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
-                softWrap = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            val useRichArtistSubtitle =
-                subtitleOverride == null &&
-                    ((item is SongItem && (displayedSong ?: item).artists.isNotEmpty()) || (item is AlbumItem && item.artists.isNotEmpty()))
-            val plainSubtitle =
-                if (useRichArtistSubtitle) {
-                    ""
-                } else {
-                    subtitleOverride ?: when (item) {
-                        is SongItem -> {
-                            ""
-                        }
-
-                        is AlbumItem -> {
-                            item.year?.takeIf { showAlbumYear }.orEmpty()
-                        }
-
-                        is ArtistItem -> {
-                            ""
-                        }
-
-                        is PlaylistItem -> {
-                            listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount)
-                                .joinToString(" • ")
-                                .ifEmpty { stringResource(Res.string.playlist) }
-                        }
-
-                        is PodcastItem -> {
-                            stringResource(Res.string.podcast)
-                        }
-
-                        is EpisodeItem -> {
-                            stringResource(Res.string.episode)
-                        }
-
-                        is BrowseItem -> {
-                            item.subtitle ?: stringResource(Res.string.browse)
-                        }
-                    }
-                }
-
-            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = if (item is ArtistItem) Arrangement.Center else Arrangement.Start,
+                Box(
+                    modifier =
+                        (pageArtwork?.modifier(artworkCornerRadius, carouselItemDrawInfo, includePageSource = false) ?: Modifier)
+                            .then(imageModifier)
+                            .clipToBounds()
+                            .then(
+                                if (pageArtwork == null && (item !is ArtistItem || carouselItemDrawInfo == null)) {
+                                    Modifier.clip(shape)
+                                } else {
+                                    Modifier
+                                },
+                            ).background(NuclearTheme.colors.backgroundSecondary)
+                            .nuclearOutlineOverlay(shape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    ItemStatusBadges(displayedSong ?: item)
-                    if (subtitleOverride != null) {
-                        Text(
-                            text = subtitleOverride,
-                            style = subtitleStyle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                    if (item is PlaylistItem) {
+                        PlaylistCoverImage(item, Modifier.fillMaxSize())
+                    } else if (item.thumbnail != null) {
+                        AsyncImage(
+                            url = if (squareArtwork) item.thumbnail else item.displayThumbnailUrl,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
                         )
-                    } else if (useRichArtistSubtitle) {
-                        val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        Icon(
+                            imageVector =
+                                when (item) {
+                                    is ArtistItem -> {
+                                        MetrolistIcons.Outlined.AccountCircle
+                                    }
 
-                        if (item is SongItem) {
-                            SongSubtitle(
-                                displayedSong ?: item,
-                                onArtistClick,
-                                clickableMetadata,
-                                subtitleStyle,
-                                Modifier.weight(1f),
-                                showDuration = !showDurationBadge,
+                                    is PlaylistItem -> {
+                                        MetrolistIcons.Outlined.LibraryMusic
+                                    }
+
+                                    is BrowseItem -> {
+                                        when {
+                                            item.id.startsWith("FEmusic_new_releases") -> MetrolistIcons.Outlined.NewReleases
+                                            item.id.startsWith("FEmusic_charts") -> MetrolistIcons.Outlined.BarChart4Bars
+                                            item.id.startsWith("FEmusic_moods_and_genres") -> MetrolistIcons.Outlined.Palette
+                                            else -> MetrolistIcons.Outlined.MusicNote
+                                        }
+                                    }
+
+                                    else -> {
+                                        MetrolistIcons.Outlined.MusicNote
+                                    }
+                                },
+                            contentDescription = null,
+                            modifier = Modifier.size(imageSize / 2),
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
+                    if (item is SongItem || item is EpisodeItem) {
+                        SongThumbnailPlayOverlay(
+                            isActive = isCurrent,
+                            isPlaying = isPlaying,
+                            shape = shape,
+                        )
+                    }
+                    val duration =
+                        when (item) {
+                            is SongItem -> item.duration
+                            is EpisodeItem -> item.duration
+                            else -> null
+                        }
+                    if (showDurationBadge && duration != null && duration > 0) {
+                        Surface(
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = MaterialTheme.colorScheme.inverseSurface,
+                        ) {
+                            Text(
+                                text = formatDuration(duration * 1000),
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.inverseOnSurface,
                             )
-                        } else if (item is AlbumItem) {
-                            val type = item.type ?: stringResource(Res.string.album_type)
-                            val trackCount = item.songCount?.let { pluralStringResource(Res.plurals.n_track, it, it) }
-                            val year = item.year?.takeIf { showAlbumYear }
-                            val detail = if (year != null) listOfNotNull(year, trackCount).joinToString(" • ") else trackCount ?: item.year
-                            SuffixedSubtitle(
-                                fullSuffix = listOfNotNull(type, detail).joinToString(" • "),
-                                compactSuffix = year ?: type,
-                                style = subtitleStyle,
-                                color = subtitleColor,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                ArtistSubtitle(
-                                    artists = item.artists,
-                                    onArtistClick = onArtistClick,
-                                    style = subtitleStyle,
-                                    color = subtitleColor,
-                                    clickable = clickableMetadata,
-                                )
+                        }
+                    }
+                    if (item is AlbumItem && onAlbumPlay != null) {
+                        AlbumPlayButton(
+                            visible = !isCurrent,
+                            onClick = onAlbumPlay,
+                        )
+                    }
+                }
+                if (item is EpisodeItem) {
+                    EpisodePlayedIndicator(
+                        item.id,
+                        item.duration,
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.95f))
+                            .padding(4.dp),
+                        serverProgressPercent = item.playbackProgressPercent,
+                    )
+                }
+            }
+
+            Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = displayedSong?.title ?: item.displayTitle,
+                    color = cardContentColor,
+                    style = if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
+                    softWrap = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                val useRichArtistSubtitle =
+                    subtitleOverride == null &&
+                        (
+                            (item is SongItem && (displayedSong ?: item).artists.isNotEmpty()) ||
+                                (item is AlbumItem && item.artists.isNotEmpty())
+                        )
+                val plainSubtitle =
+                    if (useRichArtistSubtitle) {
+                        ""
+                    } else {
+                        subtitleOverride ?: when (item) {
+                            is SongItem -> {
+                                ""
+                            }
+
+                            is AlbumItem -> {
+                                item.year?.takeIf { showAlbumYear }.orEmpty()
+                            }
+
+                            is ArtistItem -> {
+                                ""
+                            }
+
+                            is PlaylistItem -> {
+                                listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount)
+                                    .joinToString(" • ")
+                                    .ifEmpty { stringResource(Res.string.playlist) }
+                            }
+
+                            is PodcastItem -> {
+                                stringResource(Res.string.podcast)
+                            }
+
+                            is EpisodeItem -> {
+                                stringResource(Res.string.episode)
+                            }
+
+                            is BrowseItem -> {
+                                item.subtitle ?: stringResource(Res.string.browse)
                             }
                         }
-                    } else {
-                        Text(
-                            text = plainSubtitle,
-                            style = subtitleStyle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                    }
+
+                if (useRichArtistSubtitle || plainSubtitle.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = if (item is ArtistItem) Arrangement.Center else Arrangement.Start,
+                    ) {
+                        ItemStatusBadges(displayedSong ?: item)
+                        if (subtitleOverride != null) {
+                            Text(
+                                text = subtitleOverride,
+                                style = subtitleStyle,
+                                color = cardSubtitleColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        } else if (useRichArtistSubtitle) {
+                            val subtitleColor = cardSubtitleColor
+
+                            if (item is SongItem) {
+                                SongSubtitle(
+                                    displayedSong ?: item,
+                                    onArtistClick,
+                                    clickableMetadata,
+                                    subtitleStyle,
+                                    Modifier.weight(1f),
+                                    showDuration = !showDurationBadge,
+                                    color = subtitleColor,
+                                    linkColor = cardContentColor,
+                                )
+                            } else if (item is AlbumItem) {
+                                val type = item.type ?: stringResource(Res.string.album_type)
+                                val trackCount = item.songCount?.let { pluralStringResource(Res.plurals.n_track, it, it) }
+                                val year = item.year?.takeIf { showAlbumYear }
+                                val detail =
+                                    if (year !=
+                                        null
+                                    ) {
+                                        listOfNotNull(year, trackCount).joinToString(" • ")
+                                    } else {
+                                        trackCount ?: item.year
+                                    }
+                                SuffixedSubtitle(
+                                    fullSuffix = listOfNotNull(type, detail).joinToString(" • "),
+                                    compactSuffix = year ?: type,
+                                    style = subtitleStyle,
+                                    color = subtitleColor,
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    ArtistSubtitle(
+                                        artists = item.artists,
+                                        onArtistClick = onArtistClick,
+                                        style = subtitleStyle,
+                                        color = subtitleColor,
+                                        linkColor = cardContentColor,
+                                        clickable = clickableMetadata,
+                                    )
+                                }
+                            }
+                        } else {
+                            Text(
+                                text = plainSubtitle,
+                                style = subtitleStyle,
+                                color = cardSubtitleColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(GridCaptionSafeSpace))
         }
     }
 }
@@ -851,194 +903,226 @@ fun YTListItem(
     val contentColor = colors.content
     val subtitleColor = colors.subtitle
     val linkColor = colors.link
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .alpha(if (itemEnabled) 1f else 0.38f)
-                .clip(if (currentSong) CircleShape else gridCellShape())
-                .background(colors.container)
-                .focusOutline(if (currentSong) CircleShape else gridCellShape())
-                .currentSongSemantics(currentSong, isPlaying)
-                .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
-                .combinedClickable(
-                    enabled = itemEnabled || onLongClick != null || onShowMenu != null || item.isUnavailable,
-                    onClick = {
-                        if (itemEnabled) {
-                            CollectionPreviews.record(item)
-                            onClick()
-                        } else if (item.isUnavailable) {
-                            UnavailableSongTaps.tapped()
-                        }
-                    },
-                    onLongClick = onLongClick ?: onShowMenu,
-                ).onSecondaryClick(onLongClick ?: onShowMenu)
-                .padding(contentPadding),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val shape =
-            animatedCurrentSongArtworkShape(
-                currentSong,
-                if (item is ArtistItem) artistArtworkShape(item.id) else gridCellShape(),
-            )
-        val artworkRotation by rememberCurrentSongArtworkRotation(currentSong, isPlaying)
-        val hasRotation = currentSong || artworkRotation != 0f
-
-        Box(
+    val insideCard = LocalInsideNuclearRowCard.current
+    val rowShape = NuclearShapes.medium
+    val rowContainerColor = if (currentSong) MaterialTheme.colorScheme.secondaryContainer else NuclearTheme.colors.backgroundSecondary
+    val rowContent: @Composable () -> Unit = {
+        Row(
             modifier =
-                Modifier
-                    .then(pageArtwork?.modifier(uiEnhanced(ThumbnailCornerRadius, 12.dp), includePageSource = false) ?: Modifier)
-                    .squareArtworkSlot(48.dp, if (currentSong) 1f else item.thumbnailAspectRatio)
-                    .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
-                    .clip(shape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center,
+                (if (insideCard) modifier else Modifier)
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .alpha(if (itemEnabled) 1f else 0.38f)
+                    .clip(rowShape)
+                    .then(if (insideCard && currentSong) Modifier.background(colors.container) else Modifier)
+                    .focusOutline(rowShape)
+                    .currentSongSemantics(currentSong, isPlaying)
+                    .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
+                    .combinedClickable(
+                        enabled = itemEnabled || onLongClick != null || onShowMenu != null || item.isUnavailable,
+                        onClick = {
+                            if (itemEnabled) {
+                                CollectionPreviews.record(item)
+                                onClick()
+                            } else if (item.isUnavailable) {
+                                UnavailableSongTaps.tapped()
+                            }
+                        },
+                        onLongClick = onLongClick ?: onShowMenu,
+                    ).onSecondaryClick(onLongClick ?: onShowMenu)
+                    .padding(contentPadding),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            val shape =
+                animatedCurrentSongArtworkShape(
+                    currentSong,
+                    if (item is ArtistItem) artistArtworkShape(item.id) else NuclearShapes.small,
+                )
+            val artworkRotation by rememberCurrentSongArtworkRotation(currentSong, isPlaying)
+            val hasRotation = currentSong || artworkRotation != 0f
+
             Box(
                 modifier =
-                    if (hasRotation) {
-                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
-                    } else {
-                        Modifier.fillMaxSize()
-                    },
+                    Modifier
+                        .then(pageArtwork?.modifier(uiEnhanced(ThumbnailCornerRadius, 12.dp), includePageSource = false) ?: Modifier)
+                        .squareArtworkSlot(48.dp, if (currentSong) 1f else item.thumbnailAspectRatio)
+                        .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
+                        .clip(shape)
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .nuclearOutlineOverlay(shape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
                 contentAlignment = Alignment.Center,
             ) {
-                if (item is PlaylistItem) {
-                    PlaylistCoverImage(item, Modifier.fillMaxSize())
-                } else if (item.thumbnail != null) {
-                    AsyncImage(
-                        url = item.displayThumbnailUrl,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                if (item is AlbumItem && onAlbumPlay != null) {
-                    AlbumPlayButton(
-                        visible = !isCurrent,
-                        onClick = onAlbumPlay,
-                    )
+                Box(
+                    modifier =
+                        if (hasRotation) {
+                            Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                        } else {
+                            Modifier.fillMaxSize()
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (item is PlaylistItem) {
+                        PlaylistCoverImage(item, Modifier.fillMaxSize())
+                    } else if (item.thumbnail != null) {
+                        AsyncImage(
+                            url = item.displayThumbnailUrl,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                    if (item is AlbumItem && onAlbumPlay != null) {
+                        AlbumPlayButton(
+                            visible = !isCurrent,
+                            onClick = onAlbumPlay,
+                        )
+                    }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
-        Column(modifier = Modifier.weight(1f)) {
-            ListItemTitle(
-                text = displayedSong?.title ?: item.displayTitle,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = contentColor,
-                maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                ListItemTitle(
+                    text = displayedSong?.title ?: item.displayTitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = contentColor,
+                    maxLines = if (item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles) 3 else 1,
+                )
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ItemStatusBadges(displayedSong ?: item)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ItemStatusBadges(displayedSong ?: item)
 
-                if (item is SongItem || item is AlbumItem) {
-                    val subtitleStyle = MaterialTheme.typography.labelSmall
-                    if (item is SongItem) {
-                        SongSubtitle(
-                            displayedSong ?: item,
-                            onArtistClick,
-                            clickableMetadata,
-                            subtitleStyle,
-                            Modifier.weight(1f),
-                            !compactSongSubtitle,
-                            color = subtitleColor,
-                            linkColor = linkColor,
-                        )
-                    } else if (item is AlbumItem) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                            val type = item.type ?: stringResource(Res.string.album_type)
-                            Text(
-                                text = "$type • ",
-                                style = subtitleStyle,
+                    if (item is SongItem || item is AlbumItem) {
+                        val subtitleStyle = MaterialTheme.typography.labelSmall
+                        if (item is SongItem) {
+                            SongSubtitle(
+                                displayedSong ?: item,
+                                onArtistClick,
+                                clickableMetadata,
+                                subtitleStyle,
+                                Modifier.weight(1f),
+                                !compactSongSubtitle,
                                 color = subtitleColor,
-                                maxLines = 1,
-                                softWrap = false,
+                                linkColor = linkColor,
                             )
-                            ArtistSubtitle(
-                                artists = item.artists,
-                                onArtistClick = onArtistClick,
-                                style = subtitleStyle,
-                                color = subtitleColor,
-                                modifier = Modifier.weight(1f, fill = false),
-                                clickable = clickableMetadata,
-                            )
-                            val count = item.songCount?.let { pluralStringResource(Res.plurals.n_track, it, it) }
-                            val detail = count ?: item.year
-                            if (detail != null) {
+                        } else if (item is AlbumItem) {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                val type = item.type ?: stringResource(Res.string.album_type)
                                 Text(
-                                    text = " • $detail",
+                                    text = "$type • ",
                                     style = subtitleStyle,
                                     color = subtitleColor,
                                     maxLines = 1,
                                     softWrap = false,
                                 )
+                                ArtistSubtitle(
+                                    artists = item.artists,
+                                    onArtistClick = onArtistClick,
+                                    style = subtitleStyle,
+                                    color = subtitleColor,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                    clickable = clickableMetadata,
+                                )
+                                val count = item.songCount?.let { pluralStringResource(Res.plurals.n_track, it, it) }
+                                val detail = count ?: item.year
+                                if (detail != null) {
+                                    Text(
+                                        text = " • $detail",
+                                        style = subtitleStyle,
+                                        color = subtitleColor,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
+                                }
                             }
                         }
-                    }
-                } else {
-                    val subtitle =
-                        when (item) {
-                            is ArtistItem -> {
-                                monthlyAudienceText(item.monthlyListeners, stringResource(Res.string.monthly_audience_short))
-                                    ?: item.subscribers
-                                    ?: stringResource(Res.string.artist_type)
-                            }
+                    } else {
+                        val subtitle =
+                            when (item) {
+                                is ArtistItem -> {
+                                    monthlyAudienceText(item.monthlyListeners, stringResource(Res.string.monthly_audience_short))
+                                        ?: item.subscribers
+                                        ?: stringResource(Res.string.artist_type)
+                                }
 
-                            is PlaylistItem -> {
-                                listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount).joinToString(" • ")
-                            }
+                                is PlaylistItem -> {
+                                    listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount)
+                                        .joinToString(" • ")
+                                }
 
-                            is PodcastItem -> {
-                                listOfNotNull(
-                                    item.author?.let { ArtistNameAliases.resolve(null, it) },
-                                    item.episodeCount,
-                                ).joinToString(" • ")
-                            }
+                                is PodcastItem -> {
+                                    listOfNotNull(
+                                        item.author?.let { ArtistNameAliases.resolve(null, it) },
+                                        item.episodeCount,
+                                    ).joinToString(" • ")
+                                }
 
-                            is EpisodeItem -> {
-                                listOfNotNull(
-                                    item.author?.displayName,
-                                    item.publishDateText,
-                                    item.duration?.let { formatDuration(it * 1000) },
-                                ).joinToString(" • ")
-                            }
+                                is EpisodeItem -> {
+                                    listOfNotNull(
+                                        item.author?.displayName,
+                                        item.publishDateText,
+                                        item.duration?.let { formatDuration(it * 1000) },
+                                    ).joinToString(" • ")
+                                }
 
-                            is BrowseItem -> {
-                                item.subtitle ?: ""
+                                is BrowseItem -> {
+                                    item.subtitle ?: ""
+                                }
                             }
+                        if (subtitle.isNotEmpty()) {
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = subtitleColor,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
-                    if (subtitle.isNotEmpty()) {
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = subtitleColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
                     }
                 }
+                if (item is EpisodeItem) {
+                    EpisodePlayedIndicator(
+                        item.id,
+                        item.duration,
+                        serverProgressPercent = item.playbackProgressPercent,
+                    )
+                }
             }
-            if (item is EpisodeItem) EpisodePlayedIndicator(item.id, item.duration, serverProgressPercent = item.playbackProgressPercent)
-        }
 
-        if (trailingContent != null) {
-            trailingContent()
-        } else if (onShowMenu != null) {
-            IconButton(modifier = Modifier.navigationPopupSource(), onClick = onShowMenu, shapes = IconButtonDefaults.shapes()) {
-                Icon(
-                    MetrolistIcons.Default.MoreVert,
-                    contentDescription = stringResource(Res.string.more_options),
-                    tint = if (currentSong) contentColor else LocalContentColor.current,
-                )
+            if (trailingContent != null) {
+                trailingContent()
+            } else if (onShowMenu != null) {
+                Spacer(Modifier.width(8.dp))
+                NuclearIconButton(
+                    modifier = Modifier.padding(end = 4.dp).navigationPopupSource(),
+                    onClick = onShowMenu,
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = 40.dp,
+                    shape = NuclearShapes.medium,
+                ) {
+                    Icon(
+                        MetrolistIcons.Default.MoreVert,
+                        contentDescription = stringResource(Res.string.more_options),
+                    )
+                }
             }
+        }
+    }
+    if (insideCard) {
+        rowContent()
+    } else {
+        NuclearSurface(
+            modifier = modifier.padding(horizontal = 8.dp, vertical = 3.dp).fillMaxWidth(),
+            shape = rowShape,
+            color = rowContainerColor,
+            contentColor = contentColor,
+            shadow = true,
+        ) {
+            rowContent()
         }
     }
 }
@@ -1166,51 +1250,61 @@ fun GridCard(
     isPlaying: Boolean = false,
 ) {
     val isArtist = artistId != null
-    Column(
-        Modifier.fillMaxWidth(),
-        horizontalAlignment = if (isArtist) Alignment.CenterHorizontally else Alignment.Start,
+    val cardColor = MaterialTheme.colorScheme.primaryContainer
+    val cardContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+    NuclearSurface(
+        modifier = Modifier.fillMaxWidth().padding(2.dp),
+        shape = NuclearShapes.medium,
+        color = cardColor,
+        contentColor = cardContentColor,
+        shadow = true,
+        contentPadding = PaddingValues(6.dp),
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
-            Artwork(
-                thumbnail,
-                icon,
-                modifier = Modifier.fillMaxWidth().aspectRatio(artworkAspectRatio).then(artworkModifier),
-                cover = cover,
-                localArtwork = localArtwork,
-                iconSize = 56.dp,
-                cornerRadius = uiEnhanced(ThumbnailCornerRadius, 12.dp),
-                shape = artistId?.let { artistArtworkShape(it) } ?: RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp)),
-                iconModifier = iconModifier,
-                overlay = artworkOverlay,
-                isPlaylistArtwork = isPlaylistArtwork,
-                isCurrent = isCurrent,
-                isPlaying = isPlaying,
-            )
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            title,
-            style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 19.sp),
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = if (isArtist) TextAlign.Center else TextAlign.Start,
-            modifier = titleModifier,
-        )
-        if (subtitle.isNotEmpty()) {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = if (isArtist) Alignment.CenterHorizontally else Alignment.Start,
+        ) {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+                Artwork(
+                    thumbnail,
+                    icon,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(artworkAspectRatio).then(artworkModifier),
+                    cover = cover,
+                    localArtwork = localArtwork,
+                    iconSize = 56.dp,
+                    cornerRadius = 6.dp,
+                    shape = artistId?.let { artistArtworkShape(it) } ?: NuclearShapes.small,
+                    iconModifier = iconModifier,
+                    overlay = artworkOverlay,
+                    isPlaylistArtwork = isPlaylistArtwork,
+                    isCurrent = isCurrent,
+                    isPlaying = isPlaying,
+                )
+            }
+            Spacer(Modifier.height(6.dp))
             Text(
-                subtitle,
-                style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                title,
+                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 19.sp),
+                color = cardContentColor,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = if (isArtist) TextAlign.Center else TextAlign.Start,
-                modifier = subtitleModifier,
+                modifier = titleModifier,
             )
+            if (subtitle.isNotEmpty()) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
+                    color = cardContentColor.copy(alpha = 0.78f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = if (isArtist) TextAlign.Center else TextAlign.Start,
+                    modifier = subtitleModifier,
+                )
+            }
         }
-        Spacer(Modifier.height(GridCaptionSafeSpace))
     }
 }
 

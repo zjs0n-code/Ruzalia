@@ -10,6 +10,7 @@
 
 package com.metrolist.shared.ui.theme.nuclear
 
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -52,148 +53,179 @@ fun rememberNuclearSpaceMono(): FontFamily {
     return remember(regular) { FontFamily(regular) }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun nuclearTypography(localeList: LocaleList = currentAppLocaleList()): Typography {
     val bricolage = rememberNuclearBricolageGrotesque()
     val dmSans = rememberNuclearDMSans()
     return remember(bricolage, dmSans, localeList) {
+        val displayLarge =
+            TextStyle(
+                fontFamily = bricolage,
+                fontWeight = FontWeight(800),
+                fontSize = 57.sp,
+                lineHeight = 64.sp,
+                letterSpacing = (-1.0).sp,
+                localeList = localeList,
+            )
+        val displayMedium =
+            TextStyle(
+                fontFamily = bricolage,
+                fontWeight = FontWeight(800),
+                fontSize = 45.sp,
+                lineHeight = 52.sp,
+                letterSpacing = (-0.75).sp,
+                localeList = localeList,
+            )
+        val displaySmall =
+            TextStyle(
+                fontFamily = bricolage,
+                fontWeight = FontWeight(800),
+                fontSize = 36.sp,
+                lineHeight = 44.sp,
+                letterSpacing = (-0.5).sp,
+                localeList = localeList,
+            )
+        val headlineLarge =
+            TextStyle(
+                fontFamily = bricolage,
+                fontWeight = FontWeight(800),
+                fontSize = 32.sp,
+                lineHeight = 40.sp,
+                letterSpacing = (-0.5).sp,
+                localeList = localeList,
+            )
+        val headlineMedium =
+            TextStyle(
+                fontFamily = bricolage,
+                fontWeight = FontWeight(800),
+                fontSize = 28.sp,
+                lineHeight = 36.sp,
+                letterSpacing = (-0.4).sp,
+                localeList = localeList,
+            )
+        val headlineSmall =
+            TextStyle(
+                fontFamily = bricolage,
+                fontWeight = FontWeight(700),
+                fontSize = 24.sp,
+                lineHeight = 32.sp,
+                letterSpacing = (-0.25).sp,
+                localeList = localeList,
+            )
+        val titleLarge =
+            TextStyle(
+                fontFamily = bricolage,
+                fontWeight = FontWeight(700),
+                fontSize = 22.sp,
+                lineHeight = 28.sp,
+                letterSpacing = (-0.25).sp,
+                localeList = localeList,
+            )
+        val titleMedium =
+            TextStyle(
+                fontFamily = dmSans,
+                fontWeight = FontWeight(700),
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                letterSpacing = 0.15.sp,
+                localeList = localeList,
+            )
+        val titleSmall =
+            TextStyle(
+                fontFamily = dmSans,
+                fontWeight = FontWeight(700),
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                letterSpacing = 0.1.sp,
+                localeList = localeList,
+            )
+        val bodyLarge =
+            TextStyle(
+                fontFamily = dmSans,
+                fontWeight = FontWeight(400),
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                letterSpacing = 0.5.sp,
+                localeList = localeList,
+            )
+        val bodyMedium =
+            TextStyle(
+                fontFamily = dmSans,
+                fontWeight = FontWeight(400),
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                letterSpacing = 0.25.sp,
+                localeList = localeList,
+            )
+        val bodySmall =
+            TextStyle(
+                fontFamily = dmSans,
+                fontWeight = FontWeight(400),
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                letterSpacing = 0.4.sp,
+                localeList = localeList,
+            )
+        val labelLarge =
+            TextStyle(
+                fontFamily = dmSans,
+                fontWeight = FontWeight(700),
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                letterSpacing = 0.1.sp,
+                localeList = localeList,
+            )
+        val labelMedium =
+            TextStyle(
+                fontFamily = dmSans,
+                fontWeight = FontWeight(700),
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                letterSpacing = 0.5.sp,
+                localeList = localeList,
+            )
+        val labelSmall =
+            TextStyle(
+                fontFamily = dmSans,
+                fontWeight = FontWeight(500),
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
+                letterSpacing = 0.5.sp,
+                localeList = localeList,
+            )
         Typography(
             fontFamily = dmSans,
-            displayLarge =
-                TextStyle(
-                    fontFamily = bricolage,
-                    fontWeight = FontWeight(800),
-                    fontSize = 57.sp,
-                    lineHeight = 64.sp,
-                    letterSpacing = (-1.0).sp,
-                    localeList = localeList,
-                ),
-            displayMedium =
-                TextStyle(
-                    fontFamily = bricolage,
-                    fontWeight = FontWeight(800),
-                    fontSize = 45.sp,
-                    lineHeight = 52.sp,
-                    letterSpacing = (-0.75).sp,
-                    localeList = localeList,
-                ),
-            displaySmall =
-                TextStyle(
-                    fontFamily = bricolage,
-                    fontWeight = FontWeight(800),
-                    fontSize = 36.sp,
-                    lineHeight = 44.sp,
-                    letterSpacing = (-0.5).sp,
-                    localeList = localeList,
-                ),
-            headlineLarge =
-                TextStyle(
-                    fontFamily = bricolage,
-                    fontWeight = FontWeight(800),
-                    fontSize = 32.sp,
-                    lineHeight = 40.sp,
-                    letterSpacing = (-0.5).sp,
-                    localeList = localeList,
-                ),
-            headlineMedium =
-                TextStyle(
-                    fontFamily = bricolage,
-                    fontWeight = FontWeight(800),
-                    fontSize = 28.sp,
-                    lineHeight = 36.sp,
-                    letterSpacing = (-0.4).sp,
-                    localeList = localeList,
-                ),
-            headlineSmall =
-                TextStyle(
-                    fontFamily = bricolage,
-                    fontWeight = FontWeight(700),
-                    fontSize = 24.sp,
-                    lineHeight = 32.sp,
-                    letterSpacing = (-0.25).sp,
-                    localeList = localeList,
-                ),
-            titleLarge =
-                TextStyle(
-                    fontFamily = bricolage,
-                    fontWeight = FontWeight(700),
-                    fontSize = 22.sp,
-                    lineHeight = 28.sp,
-                    letterSpacing = (-0.25).sp,
-                    localeList = localeList,
-                ),
-            titleMedium =
-                TextStyle(
-                    fontFamily = dmSans,
-                    fontWeight = FontWeight(700),
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    letterSpacing = 0.15.sp,
-                    localeList = localeList,
-                ),
-            titleSmall =
-                TextStyle(
-                    fontFamily = dmSans,
-                    fontWeight = FontWeight(700),
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    letterSpacing = 0.1.sp,
-                    localeList = localeList,
-                ),
-            bodyLarge =
-                TextStyle(
-                    fontFamily = dmSans,
-                    fontWeight = FontWeight(400),
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    letterSpacing = 0.5.sp,
-                    localeList = localeList,
-                ),
-            bodyMedium =
-                TextStyle(
-                    fontFamily = dmSans,
-                    fontWeight = FontWeight(400),
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    letterSpacing = 0.25.sp,
-                    localeList = localeList,
-                ),
-            bodySmall =
-                TextStyle(
-                    fontFamily = dmSans,
-                    fontWeight = FontWeight(400),
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    letterSpacing = 0.4.sp,
-                    localeList = localeList,
-                ),
-            labelLarge =
-                TextStyle(
-                    fontFamily = dmSans,
-                    fontWeight = FontWeight(700),
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    letterSpacing = 0.1.sp,
-                    localeList = localeList,
-                ),
-            labelMedium =
-                TextStyle(
-                    fontFamily = dmSans,
-                    fontWeight = FontWeight(700),
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    letterSpacing = 0.5.sp,
-                    localeList = localeList,
-                ),
-            labelSmall =
-                TextStyle(
-                    fontFamily = dmSans,
-                    fontWeight = FontWeight(500),
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp,
-                    letterSpacing = 0.5.sp,
-                    localeList = localeList,
-                ),
+            displayLarge = displayLarge,
+            displayMedium = displayMedium,
+            displaySmall = displaySmall,
+            headlineLarge = headlineLarge,
+            headlineMedium = headlineMedium,
+            headlineSmall = headlineSmall,
+            titleLarge = titleLarge,
+            titleMedium = titleMedium,
+            titleSmall = titleSmall,
+            bodyLarge = bodyLarge,
+            bodyMedium = bodyMedium,
+            bodySmall = bodySmall,
+            labelLarge = labelLarge,
+            labelMedium = labelMedium,
+            labelSmall = labelSmall,
+            displayLargeEmphasized = displayLarge,
+            displayMediumEmphasized = displayMedium,
+            displaySmallEmphasized = displaySmall,
+            headlineLargeEmphasized = headlineLarge,
+            headlineMediumEmphasized = headlineMedium,
+            headlineSmallEmphasized = headlineSmall.copy(fontWeight = FontWeight(800)),
+            titleLargeEmphasized = titleLarge.copy(fontWeight = FontWeight(800)),
+            titleMediumEmphasized = titleMedium,
+            titleSmallEmphasized = titleSmall,
+            bodyLargeEmphasized = bodyLarge.copy(fontWeight = FontWeight(700)),
+            bodyMediumEmphasized = bodyMedium.copy(fontWeight = FontWeight(700)),
+            bodySmallEmphasized = bodySmall.copy(fontWeight = FontWeight(700)),
+            labelLargeEmphasized = labelLarge,
+            labelMediumEmphasized = labelMedium,
+            labelSmallEmphasized = labelSmall.copy(fontWeight = FontWeight(700)),
         )
     }
 }

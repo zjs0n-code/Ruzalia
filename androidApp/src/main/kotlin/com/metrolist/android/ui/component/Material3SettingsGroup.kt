@@ -24,6 +24,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -62,8 +63,8 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.settings.settingsRowContainerColor
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
-import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import org.jetbrains.compose.resources.stringResource
 import timber.log.Timber
@@ -80,8 +81,8 @@ fun Material3SettingsGroup(
         title?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Start,
                 modifier =
                     Modifier.padding(
@@ -150,110 +151,117 @@ private fun Material3SettingsItemRow(
     )
     val badgeDescription = item.badgeDescription ?: stringResource(Res.string.update_available_title)
 
-    Row(
+    NuclearSurface(
         modifier =
             item.modifier
                 .fillMaxWidth()
                 .bringIntoViewRequester(bringIntoViewRequester)
-                .padding(horizontal = horizontalPadding)
-                .clip(shape)
-                .background(color = backgroundColor)
-                .nuclearBorder(shape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth)
-                .focusOutline(shape)
-                .then(
-                    if (item.checked != null) {
-                        Modifier.toggleable(
-                            value = item.checked,
-                            enabled = item.enabled && item.onClick != null,
-                            role = Role.Switch,
-                            interactionSource = interactionSource,
-                            indication = null,
-                            onValueChange = {
-                                hapticManager.toggle(it)
-                                item.onClick?.invoke()
-                            },
-                        )
-                    } else {
-                        Modifier.clickable(
-                            interactionSource = interactionSource,
-                            indication = null,
-                            enabled = item.enabled && item.onClick != null,
-                            onClickLabel = item.onClickLabel,
-                            onClick = {
-                                Timber.tag("Haptics").d("Trigger Material3SettingsGroup item click")
-                                hapticManager.perform(HapticEvent.PRESS)
-                                item.onClick?.invoke()
-                            },
-                        )
-                    },
-                ).semantics {
-                    if (item.showBadge) {
-                        stateDescription = badgeDescription
-                    }
-                }.padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+                .padding(horizontal = horizontalPadding, vertical = 2.dp)
+                .focusOutline(shape),
+        shape = shape,
+        color = backgroundColor,
+        shadow = true,
+        contentPadding = PaddingValues(0.dp),
     ) {
-        if (item.leadingContent != null) {
-            item.leadingContent.invoke()
-            Spacer(modifier = Modifier.width(16.dp))
-        } else if (item.icon != null) {
-            Box(
-                modifier = Modifier.size(32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    item.icon,
-                    contentDescription = null,
-                    tint =
-                        if (!item.enabled) {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (item.checked != null) {
+                            Modifier.toggleable(
+                                value = item.checked,
+                                enabled = item.enabled && item.onClick != null,
+                                role = Role.Switch,
+                                interactionSource = interactionSource,
+                                indication = null,
+                                onValueChange = {
+                                    hapticManager.toggle(it)
+                                    item.onClick?.invoke()
+                                },
+                            )
                         } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                            Modifier.clickable(
+                                interactionSource = interactionSource,
+                                indication = null,
+                                enabled = item.enabled && item.onClick != null,
+                                onClickLabel = item.onClickLabel,
+                                onClick = {
+                                    Timber.tag("Haptics").d("Trigger Material3SettingsGroup item click")
+                                    hapticManager.perform(HapticEvent.PRESS)
+                                    item.onClick?.invoke()
+                                },
+                            )
                         },
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-        }
-
-        Column(
-            modifier = Modifier.weight(1f),
+                    ).semantics {
+                        if (item.showBadge) {
+                            stateDescription = badgeDescription
+                        }
+                    }.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            ProvideTextStyle(
-                MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = FontWeight.Normal,
-                    color =
-                        if (!item.enabled) {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                ),
-            ) {
-                item.title()
-            }
-
-            item.description?.let { desc ->
-                Spacer(modifier = Modifier.height(2.dp))
-                ProvideTextStyle(
-                    MaterialTheme.typography.bodyMedium.copy(
-                        color =
+            if (item.leadingContent != null) {
+                item.leadingContent.invoke()
+                Spacer(modifier = Modifier.width(16.dp))
+            } else if (item.icon != null) {
+                Box(
+                    modifier = Modifier.size(32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        item.icon,
+                        contentDescription = null,
+                        tint =
                             if (!item.enabled) {
                                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(16.dp))
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+            ) {
+                ProvideTextStyle(
+                    MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = FontWeight.Normal,
+                        color =
+                            if (!item.enabled) {
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
                     ),
                 ) {
-                    desc()
+                    item.title()
+                }
+
+                item.description?.let { desc ->
+                    Spacer(modifier = Modifier.height(2.dp))
+                    ProvideTextStyle(
+                        MaterialTheme.typography.bodyMedium.copy(
+                            color =
+                                if (!item.enabled) {
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                        ),
+                    ) {
+                        desc()
+                    }
                 }
             }
-        }
 
-        item.trailingContent?.let { trailing ->
-            Spacer(modifier = Modifier.width(8.dp))
-            trailing()
+            item.trailingContent?.let { trailing ->
+                Spacer(modifier = Modifier.width(8.dp))
+                trailing()
+            }
         }
     }
 }

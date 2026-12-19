@@ -267,6 +267,11 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.nuclearOutlineOverlay
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -1268,10 +1273,11 @@ fun PlayerScreen(
 
     val backgroundColor =
         when (playerBackground) {
+            PlayerBackgroundStyle.SOLID -> MaterialTheme.colorScheme.background
+
             PlayerBackgroundStyle.BLURRED_ARTWORK,
             PlayerBackgroundStyle.GRADIENT,
             PlayerBackgroundStyle.ANIMATED_GRADIENT,
-            PlayerBackgroundStyle.SOLID,
             PlayerBackgroundStyle.LIQUID,
             -> MaterialTheme.colorScheme.surfaceContainer
         }
@@ -2375,29 +2381,15 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    val collapseButtonShape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.small
-                                                    FilledIconButton(
+                                                    com.metrolist.shared.ui.theme.nuclear.NuclearIconButton(
                                                         onClick = {
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             onClose()
                                                         },
-                                                        shapes = IconButtonDefaults.shapes(shape = collapseButtonShape),
-                                                        colors =
-                                                            IconButtonDefaults.filledIconButtonColors(
-                                                                containerColor = topActionContainerColor,
-                                                                contentColor = topActionContentColor,
-                                                            ),
-                                                        modifier =
-                                                            Modifier
-                                                                .align(Alignment.CenterStart)
-                                                                .size(36.dp)
-                                                                .then(
-                                                                    if (useLightClassicActionColors) {
-                                                                        Modifier
-                                                                    } else {
-                                                                        Modifier.playerControlBlend()
-                                                                    },
-                                                                ),
+                                                        variant = com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Tertiary,
+                                                        size = 40.dp,
+                                                        shape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium,
+                                                        modifier = Modifier.align(Alignment.CenterStart),
                                                     ) {
                                                         Icon(
                                                             imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
@@ -2414,40 +2406,19 @@ fun PlayerScreen(
                                                         if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
                                                             Settings.shared.isPlayerCastButtonVisible
                                                         ) {
-                                                            val castButtonShape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.small
-                                                            FilledIconButton(
+                                                            com.metrolist.shared.ui.theme.nuclear.NuclearIconButton(
                                                                 onClick = {
                                                                     hapticManager.perform(HapticEvent.PRESS)
                                                                     openCastDialog()
                                                                 },
-                                                                shapes = IconButtonDefaults.shapes(shape = castButtonShape),
-                                                                colors =
-                                                                    IconButtonDefaults.filledIconButtonColors(
-                                                                        containerColor =
-                                                                            if (playerType != PlayerType.CLASSIC && castState.isConnected) {
-                                                                                playerAccentContainerColor().copy(
-                                                                                    alpha = topActionContainerColor.alpha,
-                                                                                )
-                                                                            } else {
-                                                                                topActionContainerColor
-                                                                            },
-                                                                        contentColor =
-                                                                            if (playerType != PlayerType.CLASSIC && castState.isConnected) {
-                                                                                playerOnAccentContentColor()
-                                                                            } else {
-                                                                                topActionContentColor
-                                                                            },
-                                                                    ),
-                                                                modifier =
-                                                                    Modifier
-                                                                        .size(36.dp)
-                                                                        .then(
-                                                                            if (useLightClassicActionColors) {
-                                                                                Modifier
-                                                                            } else {
-                                                                                Modifier.playerControlBlend()
-                                                                            },
-                                                                        ),
+                                                                variant =
+                                                                    if (castState.isConnected) {
+                                                                        com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Primary
+                                                                    } else {
+                                                                        com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Tertiary
+                                                                    },
+                                                                size = 40.dp,
+                                                                shape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium,
                                                             ) {
                                                                 Icon(
                                                                     imageVector =
@@ -2653,7 +2624,12 @@ fun PlayerScreen(
                                                                             boundsTransform = albumArtBoundsTransform,
                                                                             clipInOverlayDuringTransition = OverlayClip(albumArtShape),
                                                                         ).aspectRatio(1f)
-                                                                        .clip(albumArtShape),
+                                                                        .clip(albumArtShape)
+                                                                        .nuclearOutlineOverlay(
+                                                                            albumArtShape,
+                                                                            NuclearTheme.colors.border,
+                                                                            NuclearTheme.metrics.borderWidth,
+                                                                        ),
                                                             ) {
                                                                 CrossfadeArtwork(
                                                                     animate = LocalPlayerContentActive.current,
@@ -2763,7 +2739,12 @@ fun PlayerScreen(
                                                                                 smallAlbumArtShape,
                                                                             ),
                                                                     ).size(48.dp)
-                                                                    .clip(smallAlbumArtShape),
+                                                                    .clip(smallAlbumArtShape)
+                                                                    .nuclearOutlineOverlay(
+                                                                        smallAlbumArtShape,
+                                                                        NuclearTheme.colors.border,
+                                                                        NuclearTheme.metrics.borderWidth,
+                                                                    ),
                                                         ) {
                                                             CrossfadeArtwork(
                                                                 animate = LocalPlayerContentActive.current,

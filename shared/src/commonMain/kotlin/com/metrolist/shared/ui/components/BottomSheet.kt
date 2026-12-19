@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.CornerRadius
@@ -52,6 +53,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -215,7 +217,9 @@ fun BottomSheet(
     val outlineCache = remember { PlayerSheetOutlineCache() }
     val motionScheme = MaterialTheme.motionScheme
     val motion = remember(motionScheme) { PlayerSheetMotion(motionScheme) }
-    val expandedColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)
+    val expandedColor = MaterialTheme.colorScheme.background.copy(alpha = 1f)
+    val shadowColor = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.shadow
+    val shadowOffsetDp = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.metrics.shadowOffset
     val expandedAlpha = if (morphCollapsedContainer) motion::expandedAlpha else contentAlpha
     val miniPlayerAlpha = if (morphCollapsedContainer) motion::collapsedAlpha else collapsedContentAlpha
 
@@ -316,7 +320,19 @@ fun BottomSheet(
         modifier =
             modifier
                 .fillMaxSize()
-                .graphicsLayer {
+                .drawBehind {
+                    val style = container?.style
+                    val bounds = container?.bounds
+                    val progress = state.progress.coerceIn(0f, 1f)
+                    if (style != null && bounds != null && progress < 1f) {
+                        val y = (state.expandedBound - state.value).toPx().coerceAtLeast(0f)
+                        val offsetPx = shadowOffsetDp.toPx()
+                        val outline = outlineCache.shape(bounds, style, progress).createOutline(size, layoutDirection, this)
+                        translate(left = offsetPx, top = y + offsetPx) {
+                            drawOutline(outline, shadowColor, alpha = 1f - progress)
+                        }
+                    }
+                }.graphicsLayer {
                     val y =
                         (state.expandedBound - state.value)
                             .toPx()

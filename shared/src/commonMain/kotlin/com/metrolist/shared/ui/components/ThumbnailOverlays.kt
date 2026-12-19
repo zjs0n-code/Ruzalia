@@ -59,6 +59,7 @@ import com.metrolist.shared.generated.resources.queue_current_paused
 import com.metrolist.shared.generated.resources.queue_current_playing
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.utils.settled
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -73,61 +74,14 @@ internal const val ACTIVE_THUMBNAIL_SCRIM_ALPHA = 0.6f
 
 private val ZeroFloatState: State<Float> = mutableFloatStateOf(0f)
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun currentSongArtworkShape(): Shape = MaterialShapes.Cookie9Sided.toPolygonShape()
+fun currentSongArtworkShape(): Shape = NuclearShapes.small
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun animatedCurrentSongArtworkShape(
-    isCurrent: Boolean,
+    @Suppress("UNUSED_PARAMETER") isCurrent: Boolean,
     inactiveShape: Shape,
-): Shape {
-    val initialCurrent = remember { isCurrent }
-    var hasBeenCurrent by remember { mutableStateOf(initialCurrent) }
-    if (isCurrent) hasBeenCurrent = true
-    if (!hasBeenCurrent) return inactiveShape
-    val reducedMotion = rememberReducedMotion()
-    val spec = if (reducedMotion) snap() else MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val progressState = remember { Animatable(if (initialCurrent) 1f else 0f) }
-    LaunchedEffect(isCurrent, spec) {
-        val target = if (isCurrent) 1f else 0f
-        if (progressState.value != target) {
-            progressState.animateTo(target, spec)
-        }
-    }
-    val progress = progressState.value
-    if (progress <= 0f) return inactiveShape
-    val currentShape = currentSongArtworkShape()
-    if (progress >= 1f) return currentShape
-    return remember(progress, inactiveShape, currentShape) {
-        object : Shape {
-            override fun createOutline(
-                size: Size,
-                layoutDirection: LayoutDirection,
-                density: Density,
-            ): Outline {
-                if (progress <= 0f || size.minDimension <= 0f) {
-                    return inactiveShape.createOutline(size, layoutDirection, density)
-                }
-                if (progress >= 1f) return currentShape.createOutline(size, layoutDirection, density)
-                val inactiveOutline = inactiveShape.createOutline(size, layoutDirection, density)
-                val radius = (inactiveOutline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
-                val morph =
-                    Morph(
-                        RoundedPolygon
-                            .rectangle(
-                                rounding = CornerRounding((radius * 2f / size.minDimension).coerceIn(0f, 1f)),
-                            ).normalized(),
-                        MaterialShapes.Cookie9Sided,
-                    )
-                return Outline.Generic(
-                    morph.toPath(progress).apply { transform(Matrix().apply { scale(size.width, size.height) }) }.settled(),
-                )
-            }
-        }
-    }
-}
+): Shape = inactiveShape
 
 internal const val CURRENT_SONG_ARTWORK_ROTATION_CYCLE_MILLIS = 20_000L
 private const val ARTWORK_SHAPE_SYMMETRY_DEGREES = 40f
@@ -188,18 +142,9 @@ internal fun rememberArtworkShapeRotation(
 
 @Composable
 fun rememberCurrentSongArtworkRotation(
-    isCurrent: Boolean,
-    isPlaying: Boolean,
-): State<Float> {
-    var hasBeenCurrent by remember { mutableStateOf(isCurrent) }
-    if (isCurrent) hasBeenCurrent = true
-    if (!hasBeenCurrent) return ZeroFloatState
-    val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-    return rememberArtworkShapeRotation(
-        spinning = isCurrent && isPlaying,
-        motionEnabled = isCurrent && motionScale > 0f && !rememberReducedMotion(),
-    )
-}
+    @Suppress("UNUSED_PARAMETER") isCurrent: Boolean,
+    @Suppress("UNUSED_PARAMETER") isPlaying: Boolean,
+): State<Float> = ZeroFloatState
 
 @Composable
 fun BoxScope.OverlayPlayButton(visible: Boolean) {

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,6 +41,7 @@ import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.nuclearOutlineOverlay
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import org.jetbrains.compose.resources.stringResource
 
@@ -111,15 +113,15 @@ fun SectionTitle(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (thumbnailUrl != null) {
+            val thumbShape = if (isArtistEndpoint) artistArtworkShape(artworkSeed) else RoundedCornerShape(4.dp)
             AsyncImage(
                 url = thumbnailUrl,
                 contentDescription = null,
                 modifier =
                     Modifier
                         .size(48.dp)
-                        .clip(
-                            if (isArtistEndpoint) artistArtworkShape(artworkSeed) else RoundedCornerShape(4.dp),
-                        ),
+                        .clip(thumbShape)
+                        .nuclearOutlineOverlay(thumbShape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
                 contentScale = ContentScale.Crop,
             )
             Spacer(modifier = Modifier.width(10.dp))
@@ -133,16 +135,17 @@ fun SectionTitle(
                     fontWeight = FontWeight.Medium,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             Text(
                 text = title,
                 style = titleStyle,
+                fontWeight = FontWeight(800),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onBackground,
             )
         }
 
@@ -152,8 +155,8 @@ fun SectionTitle(
                     Text(
                         text = seeAllLabel,
                         style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -189,30 +192,20 @@ private fun SectionActionButton(
     onClick: (() -> Unit)? = null,
     isWide: Boolean = false,
 ) {
-    val boxSize = if (isWide) 56.dp else 48.dp
-    val surfaceSize = Modifier.size(40.dp, 32.dp)
+    val boxSize = if (isWide) 52.dp else 44.dp
+    val surfaceSize = Modifier.size(40.dp)
     val iconSize = 20.dp
 
     Box(
         modifier = Modifier.size(boxSize),
         contentAlignment = Alignment.Center,
     ) {
-        val content: @Composable () -> Unit = {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = contentDescription,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.size(iconSize),
-                )
-            }
-        }
         if (onClick != null) {
             NuclearIconButton(
                 onClick = onClick,
-                variant = NuclearButtonVariant.Primary,
-                shape = NuclearShapes.small,
-                modifier = surfaceSize,
+                variant = NuclearButtonVariant.Tertiary,
+                shape = NuclearShapes.medium,
+                size = 40.dp,
             ) {
                 Icon(
                     imageVector = icon,
@@ -223,10 +216,19 @@ private fun SectionActionButton(
         } else {
             NuclearSurface(
                 modifier = surfaceSize,
-                shape = NuclearShapes.small,
-                color = MaterialTheme.colorScheme.primary,
-                content = { content() },
-            )
+                shape = NuclearShapes.medium,
+                color = NuclearTheme.colors.backgroundSecondary,
+                contentColor = NuclearTheme.colors.foreground,
+                shadow = true,
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = contentDescription,
+                    tint = LocalContentColor.current,
+                    modifier = Modifier.size(iconSize),
+                )
+            }
         }
     }
 }

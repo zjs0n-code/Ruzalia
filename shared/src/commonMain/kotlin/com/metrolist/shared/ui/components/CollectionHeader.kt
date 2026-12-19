@@ -111,8 +111,10 @@ fun DetailBackButton(
 ) {
     NuclearIconButton(
         onClick = onBackClick,
-        variant = NuclearButtonVariant.Secondary,
-        modifier = modifier.padding(start = 12.dp, top = 8.dp).tvFocusHighlight(NuclearShapes.small),
+        variant = NuclearButtonVariant.Tertiary,
+        size = 44.dp,
+        shape = NuclearShapes.medium,
+        modifier = modifier.padding(start = 12.dp, top = 8.dp).tvFocusHighlight(NuclearShapes.medium),
     ) {
         Icon(
             MetrolistIcons.AutoMirrored.Filled.ArrowBack,
@@ -146,12 +148,14 @@ fun CollectionHeaderNavigation(
                 if (onMoreOptions != null) {
                     NuclearIconButton(
                         onClick = onMoreOptions,
-                        variant = NuclearButtonVariant.Secondary,
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = 44.dp,
+                        shape = NuclearShapes.medium,
                         modifier =
                             Modifier
                                 .align(Alignment.TopEnd)
                                 .padding(end = 12.dp, top = 8.dp)
-                                .tvFocusHighlight(NuclearShapes.small)
+                                .tvFocusHighlight(NuclearShapes.medium)
                                 .navigationPopupSource(),
                     ) {
                         Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))

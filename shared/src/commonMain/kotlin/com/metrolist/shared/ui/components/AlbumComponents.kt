@@ -48,6 +48,7 @@ import com.metrolist.shared.ui.navigation.albumArtworkTransition
 import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
 import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -142,7 +143,8 @@ private fun AlbumHeaderArtwork(
             )
             NuclearIconButton(
                 onClick = onEditCover,
-                variant = NuclearButtonVariant.Secondary,
+                variant = NuclearButtonVariant.Tertiary,
+                shape = NuclearShapes.medium,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
             ) {
                 Icon(

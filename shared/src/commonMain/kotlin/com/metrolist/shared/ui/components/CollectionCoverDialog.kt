@@ -78,7 +78,7 @@ fun PlaylistCoverMethodDialog(
                 NuclearButton(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
-                    variant = NuclearButtonVariant.Secondary,
+                    variant = NuclearButtonVariant.Tertiary,
                 ) {
                     Text(stringResource(Res.string.cancel))
                 }
@@ -153,7 +153,7 @@ fun CollectionCoverDialog(
                     onClick = onDismiss,
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
-                    variant = NuclearButtonVariant.Secondary,
+                    variant = NuclearButtonVariant.Tertiary,
                 ) {
                     Text(stringResource(Res.string.close))
                 }

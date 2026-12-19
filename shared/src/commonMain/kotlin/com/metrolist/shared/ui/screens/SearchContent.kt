@@ -1706,8 +1706,8 @@ private fun TopResultCard(
                                             NuclearButton(
                                                 onClick = onSave,
                                                 enabled = canSave,
-                                                variant = NuclearButtonVariant.Secondary,
-                                                shape = NuclearShapes.small,
+                                                variant = NuclearButtonVariant.Tertiary,
+                                                shape = NuclearShapes.medium,
                                             ) {
                                                 Icon(
                                                     MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
@@ -1754,9 +1754,9 @@ private fun TopResultCard(
                                         onClick = onSave,
                                         enabled = canSave,
                                         modifier = Modifier.weight(1f),
-                                        variant = NuclearButtonVariant.Secondary,
+                                        variant = NuclearButtonVariant.Tertiary,
                                         size = NuclearButtonSize.Small,
-                                        shape = NuclearShapes.small,
+                                        shape = NuclearShapes.medium,
                                     ) {
                                         Icon(MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd, null, modifier = Modifier.size(18.dp))
                                         Text(saveLabel, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)

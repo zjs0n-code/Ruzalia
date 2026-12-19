@@ -73,9 +73,10 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
-import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.utils.Logger
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -172,24 +173,17 @@ internal fun PlayerBottomControls(
             horizontalArrangement = if (onCollapse != null) Arrangement.spacedBy(8.dp) else Arrangement.SpaceBetween,
         ) {
             if (onCollapse != null) {
-                val collapseShape = NuclearShapes.small
-                FilledTonalIconButton(
+                NuclearIconButton(
                     onClick = {
                         hapticManager.perform(HapticEvent.PRESS)
                         onCollapse()
                     },
-                    shapes = IconButtonDefaults.shapes(shape = collapseShape),
-                    modifier =
-                        Modifier
-                            .size(touchTarget)
-                            .nuclearBorder(collapseShape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth)
-                            .focusedPlayerBorder(collapseShape)
-                            .playerControlBlend(),
-                    colors =
-                        IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = playerInactiveControlContainerColor(),
-                            contentColor = playerControlContentColor(),
-                        ),
+                    variant = NuclearButtonVariant.Primary,
+                    size = maxOf(touchTarget, 42.dp),
+                    shape = NuclearShapes.medium,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.focusedPlayerBorder(NuclearShapes.medium),
                 ) {
                     Icon(
                         MetrolistIcons.Outlined.KeyboardArrowDown,
@@ -298,25 +292,20 @@ internal fun PlayerBottomControls(
                     }
                 }
 
-                val moreShape = NuclearShapes.small
-                FilledTonalIconButton(
+                NuclearIconButton(
                     onClick = {
                         hapticManager.perform(HapticEvent.PRESS)
                         onShowPlayerMenu()
                     },
-                    shapes = IconButtonDefaults.shapes(shape = moreShape),
+                    variant = NuclearButtonVariant.Primary,
+                    size = maxOf(touchTarget, 42.dp),
+                    shape = NuclearShapes.medium,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier =
                         Modifier
-                            .size(touchTarget)
-                            .nuclearBorder(moreShape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth)
-                            .focusedPlayerBorder(moreShape)
-                            .navigationPopupSource()
-                            .playerControlBlend(),
-                    colors =
-                        IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = playerInactiveControlContainerColor(),
-                            contentColor = playerControlContentColor(),
-                        ),
+                            .focusedPlayerBorder(NuclearShapes.medium)
+                            .navigationPopupSource(),
                 ) {
                     Icon(
                         MetrolistIcons.Default.MoreVert,

@@ -132,11 +132,12 @@ private fun <T> FloatingNavigationBar(
 
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
+            val accentFill = MaterialTheme.colorScheme.primaryContainer
             val container by animateColorAsState(
-                if (selected) NuclearTheme.colors.primary else NuclearTheme.colors.backgroundSecondary,
+                if (selected) accentFill else NuclearTheme.colors.backgroundSecondary,
                 label = "floatingSearchContainer",
             )
-            val content = NuclearTheme.colors.contentColorOn(container)
+            val content = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else NuclearTheme.colors.foreground
             NuclearSurface(
                 onClick = { onSelect(separateItem.key) },
                 modifier = Modifier.size(FloatingBarHeight).then(itemModifier(separateItem.key)),
@@ -162,27 +163,28 @@ private fun <T> FloatingNavigationItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val accentFill = MaterialTheme.colorScheme.primaryContainer
     val indicator by animateColorAsState(
-        if (selected) NuclearTheme.colors.primary else NuclearTheme.colors.primary.copy(alpha = 0f),
+        if (selected) accentFill else NuclearTheme.colors.backgroundSecondary.copy(alpha = 0f),
         label = "floatingItemIndicator",
     )
     val contentColor by animateColorAsState(
-        if (selected) NuclearTheme.colors.contentColorOn(NuclearTheme.colors.primary) else NuclearTheme.colors.foregroundSecondary,
+        if (selected) MaterialTheme.colorScheme.onPrimaryContainer else NuclearTheme.colors.foreground,
         label = "floatingItemContent",
     )
     Row(
         modifier =
             modifier
                 .height(FloatingItemHeight)
-                .clip(NuclearShapes.small)
+                .clip(NuclearShapes.medium)
                 .background(indicator)
                 .then(
                     if (selected) {
-                        Modifier.border(NuclearTheme.metrics.borderWidth, NuclearTheme.colors.border, NuclearShapes.small)
+                        Modifier.border(NuclearTheme.metrics.borderWidth, NuclearTheme.colors.border, NuclearShapes.medium)
                     } else {
                         Modifier
                     },
-                ).focusOutline(NuclearShapes.small)
+                ).focusOutline(NuclearShapes.medium)
                 .selectable(
                     selected = selected,
                     onClick = onClick,

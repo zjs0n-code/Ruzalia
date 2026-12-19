@@ -92,7 +92,7 @@ fun ModalBottomSheet(
     sheetState: ModalSheetState = rememberModalSheetState(),
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     shape: Shape = ComponentShapes.BottomSheetShape,
-    containerColor: Color = NuclearTheme.colors.backgroundSecondary,
+    containerColor: Color = NuclearTheme.colors.background,
     contentColor: Color = contentColorFor(containerColor),
     tonalElevation: Dp = 0.dp,
     scrimColor: Color = BottomSheetDefaults.ScrimColor,

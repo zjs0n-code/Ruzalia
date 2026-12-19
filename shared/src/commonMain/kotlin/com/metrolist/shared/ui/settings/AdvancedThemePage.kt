@@ -133,7 +133,8 @@ internal fun AdvancedThemePage(
                     navigationIcon = {
                         NuclearIconButton(
                             onClick = onBack,
-                            variant = NuclearButtonVariant.Secondary,
+                            variant = NuclearButtonVariant.Tertiary,
+                            shape = NuclearShapes.medium,
                         ) {
                             Icon(
                                 MetrolistIcons.AutoMirrored.Filled.ArrowBack,
@@ -170,11 +171,11 @@ internal fun AdvancedThemePage(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     NuclearButton(
                         onClick = { editingDark = false },
-                        variant = if (editingDark) NuclearButtonVariant.Secondary else NuclearButtonVariant.Primary,
+                        variant = if (editingDark) NuclearButtonVariant.Tertiary else NuclearButtonVariant.Primary,
                     ) { Text(stringResource(Res.string.nuclear_light_tokens)) }
                     NuclearButton(
                         onClick = { editingDark = true },
-                        variant = if (editingDark) NuclearButtonVariant.Primary else NuclearButtonVariant.Secondary,
+                        variant = if (editingDark) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
                     ) { Text(stringResource(Res.string.nuclear_dark_tokens)) }
                 }
             }

@@ -4,58 +4,58 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.player.asStaticShape
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
-import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 
 internal fun ToggleButtonShapes.withStaticCorners(): ToggleButtonShapes =
     copy(
-        shape = NuclearShapes.small.asStaticShape(),
-        pressedShape = NuclearShapes.small.asStaticShape(),
-        checkedShape = NuclearShapes.small.asStaticShape(),
+        shape = NuclearShapes.medium.asStaticShape(),
+        pressedShape = NuclearShapes.medium.asStaticShape(),
+        checkedShape = NuclearShapes.medium.asStaticShape(),
     )
 
 @Composable
 internal fun playerGroupButtonShapes(
-    leading: Boolean,
-    trailing: Boolean,
+    @Suppress("UNUSED_PARAMETER") leading: Boolean,
+    @Suppress("UNUSED_PARAMETER") trailing: Boolean,
 ): ToggleButtonShapes =
     ButtonGroupDefaults.connectedLeadingButtonShapes(
-        shape = NuclearShapes.small,
-        pressedShape = NuclearShapes.small,
-        checkedShape = NuclearShapes.small,
+        shape = NuclearShapes.medium,
+        pressedShape = NuclearShapes.medium,
+        checkedShape = NuclearShapes.medium,
     )
 
 /** Width of an icon-only button in a player group of the given height. */
 internal fun playerGroupButtonWidth(height: Dp): Dp = height + 8.dp
 
 /**
- * One button of the player's connected button groups (queue, lyrics, like, more and so on). Android and desktop both
- * use it so every group in the player has the same shape and tonal colours.
+ * One button of the player's action row (queue, lyrics, sleep timer, shuffle, repeat, etc.).
+ * Unchecked: full-opacity primaryContainer fill. Checked: inverted foreground/background.
  */
 @Composable
 fun PlayerGroupToggleButton(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    leading: Boolean,
-    trailing: Boolean,
+    @Suppress("UNUSED_PARAMETER") leading: Boolean,
+    @Suppress("UNUSED_PARAMETER") trailing: Boolean,
     height: Dp,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -63,43 +63,32 @@ fun PlayerGroupToggleButton(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
-    val monochrome = usesAdaptiveMonochromePlayerControls()
-    // ToggleButton morphs its shape but swaps colours instantly, so fade them alongside the morph.
     val colorSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
     val containerColor by animateColorAsState(
-        targetValue =
-            when {
-                !checked -> playerInactiveControlContainerColor()
-                monochrome -> playerAccentContainerColor()
-                else -> MaterialTheme.colorScheme.secondary
-            },
+        targetValue = if (checked) NuclearTheme.colors.foreground else MaterialTheme.colorScheme.primaryContainer,
         animationSpec = colorSpec,
     )
     val contentColor by animateColorAsState(
-        targetValue =
-            when {
-                !checked -> playerControlContentColor()
-                monochrome -> playerOnAccentContentColor()
-                else -> MaterialTheme.colorScheme.onSecondary
-            },
+        targetValue = if (checked) NuclearTheme.colors.background else MaterialTheme.colorScheme.onPrimaryContainer,
         animationSpec = colorSpec,
     )
-    ToggleButton(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        // A fixed height: the button's 40dp minimum would overflow a shorter group and be clipped by the blend layer.
-        modifier = modifier.height(height).nuclearBorder(NuclearShapes.small, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
+    val shape = NuclearShapes.medium
+    NuclearSurface(
+        onClick = { onCheckedChange(!checked) },
         enabled = enabled,
-        shapes = playerGroupButtonShapes(leading, trailing),
-        colors =
-            ToggleButtonDefaults.colors(
-                containerColor = containerColor,
-                contentColor = contentColor,
-                checkedContainerColor = containerColor,
-                checkedContentColor = contentColor,
-            ),
-        contentPadding = contentPadding,
+        modifier = modifier.height(height + NuclearTheme.metrics.shadowOffset),
+        shape = shape,
+        color = containerColor,
+        contentColor = contentColor,
+        shadow = true,
         interactionSource = interactionSource,
-        content = content,
-    )
+        contentPadding = contentPadding,
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
 }

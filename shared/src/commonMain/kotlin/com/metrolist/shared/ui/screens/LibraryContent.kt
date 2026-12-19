@@ -161,6 +161,13 @@ import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.player.staticConnectedLeadingButtonShapes
 import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -882,81 +889,54 @@ private fun LibraryHeader(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f, fill = false).trackPressPosition { sortMenuOffset = it.round() }) {
-                    SplitButtonLayout(
-                        leadingButton = {
-                            SplitButtonDefaults.TonalLeadingButton(
-                                onClick = { sortExpanded = true },
-                                modifier =
-                                    Modifier
-                                        .tvFocusHighlight(
-                                            RoundedCornerShape(
-                                                topStart = 24.dp,
-                                                bottomStart = 24.dp,
-                                                topEnd = 4.dp,
-                                                bottomEnd = 4.dp,
-                                            ),
-                                        ).menuAnchorSemantics(sortExpanded),
-                            ) {
-                                Text(
-                                    text = text.sortLabels.getValue(sortType),
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        NuclearButton(
+                            onClick = { sortExpanded = true },
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = NuclearButtonSize.Small,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.tvFocusHighlight(NuclearShapes.medium).menuAnchorSemantics(sortExpanded),
+                        ) {
+                            Text(
+                                text = text.sortLabels.getValue(sortType),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        NuclearIconButton(
+                            onClick = {
+                                Settings.shared.setLibrarySorting(
+                                    sortingFilter,
+                                    sorting.copy(direction = if (ascending) SortDirection.DESCENDING else SortDirection.ASCENDING),
                                 )
-                            }
-                        },
-                        trailingButton = {
-                            SplitButtonDefaults.TrailingButton(
-                                colors = ButtonDefaults.filledTonalButtonColors(),
-                                elevation = ButtonDefaults.filledTonalButtonElevation(),
-                                onClick = {
-                                    Settings.shared.setLibrarySorting(
-                                        sortingFilter,
-                                        sorting.copy(direction = if (ascending) SortDirection.DESCENDING else SortDirection.ASCENDING),
-                                    )
-                                },
-                                enabled = sortType != LibrarySortType.MANUAL,
-                                modifier =
-                                    Modifier
-                                        .tvFocusHighlight(
-                                            RoundedCornerShape(
-                                                topStart = 4.dp,
-                                                bottomStart = 4.dp,
-                                                topEnd = 24.dp,
-                                                bottomEnd = 24.dp,
-                                            ),
-                                        ).clip(
-                                            RoundedCornerShape(
-                                                topStart = 4.dp,
-                                                bottomStart = 4.dp,
-                                                topEnd = 24.dp,
-                                                bottomEnd = 24.dp,
-                                            ),
-                                        ),
-                                shapes = SplitButtonDefaults.trailingButtonShapesFor(SplitButtonDefaults.MediumContainerHeight),
-                            ) {
-                                val rotation by animateFloatAsState(
-                                    if (ascending) {
-                                        180f
-                                    } else {
-                                        0f
-                                    },
-                                )
-                                Icon(
-                                    MetrolistIcons.Outlined.KeyboardArrowDown,
-                                    contentDescription =
-                                        stringResource(
-                                            if (ascending) {
-                                                Res.string.playlist_direction_descending
-                                            } else {
-                                                Res.string.playlist_direction_ascending
-                                            },
-                                        ),
-                                    modifier = Modifier.size(SplitButtonDefaults.TrailingIconSize).graphicsLayer { rotationZ = rotation },
-                                )
-                            }
-                        },
-                    )
+                            },
+                            enabled = sortType != LibrarySortType.MANUAL,
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 38.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.tvFocusHighlight(NuclearShapes.medium),
+                        ) {
+                            val rotation by animateFloatAsState(
+                                if (ascending) 180f else 0f,
+                            )
+                            Icon(
+                                MetrolistIcons.Outlined.KeyboardArrowDown,
+                                contentDescription =
+                                    stringResource(
+                                        if (ascending) {
+                                            Res.string.playlist_direction_descending
+                                        } else {
+                                            Res.string.playlist_direction_ascending
+                                        },
+                                    ),
+                                modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = rotation },
+                            )
+                        }
+                    }
                     ExpressiveSelectionMenu(
                         expanded = sortExpanded,
                         onDismissRequest = { sortExpanded = false },
@@ -972,38 +952,28 @@ private fun LibraryHeader(
                         },
                     )
                 }
-                FilledTonalIconButton(
+                NuclearIconButton(
                     onClick = onSearchToggle,
-                    modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape),
-                    colors =
-                        IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor =
-                                if (isSearchOpen) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.secondaryContainer
-                                },
-                            contentColor =
-                                if (isSearchOpen) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSecondaryContainer
-                                },
-                        ),
-                    shapes = IconButtonDefaults.shapes(),
+                    variant = if (isSearchOpen) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                    size = 40.dp,
+                    shape = NuclearShapes.medium,
+                    modifier = Modifier.tvFocusHighlight(NuclearShapes.medium),
                 ) {
                     Icon(
                         if (isSearchOpen) MetrolistIcons.Default.Close else MetrolistIcons.Default.Search,
                         contentDescription = text.search,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
             if (isDesktop && isGridView) {
                 Box(Modifier.trackPressPosition { gridSizeMenuOffset = it.round() }) {
-                    FilledTonalIconButton(
+                    NuclearIconButton(
                         onClick = { gridSizeExpanded = true },
-                        modifier = Modifier.size(40.dp).tvFocusHighlight(CircleShape).menuAnchorSemantics(gridSizeExpanded),
-                        shapes = IconButtonDefaults.shapes(),
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = 40.dp,
+                        shape = NuclearShapes.medium,
+                        modifier = Modifier.tvFocusHighlight(NuclearShapes.medium).menuAnchorSemantics(gridSizeExpanded),
                     ) {
                         Icon(MetrolistIcons.Outlined.Tune, contentDescription = stringResource(Res.string.display_density))
                     }
@@ -1018,38 +988,20 @@ private fun LibraryHeader(
                     )
                 }
             }
-            ButtonGroup(
-                overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
-                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-            ) {
-                listOf(false, true).forEachIndexed { index, grid ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                listOf(false, true).forEach { grid ->
                     val icon = if (grid) MetrolistIcons.Default.GridView else MetrolistIcons.AutoMirrored.Outlined.List
                     val label = if (grid) text.grid else text.list
-                    customItem(
-                        buttonGroupContent = {
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val shapes = if (index == 0) staticConnectedLeadingButtonShapes() else staticConnectedTrailingButtonShapes()
-                            ToggleButton(
-                                checked = isGridView == grid,
-                                interactionSource = interactionSource,
-                                onCheckedChange = { onGridViewChange(grid) },
-                                modifier = Modifier.size(40.dp).animateWidth(interactionSource, 12.dp).tvFocusHighlight(shapes.shape),
-                                shapes = shapes,
-                                contentPadding = PaddingValues(0.dp),
-                            ) {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))
-                                }
-                            }
-                        },
-                        menuContent = {
-                            DropdownMenuItem(
-                                leadingIcon = { Icon(icon, contentDescription = null) },
-                                text = { Text(label) },
-                                onClick = { onGridViewChange(grid) },
-                            )
-                        },
-                    )
+                    val selected = isGridView == grid
+                    NuclearIconButton(
+                        onClick = { onGridViewChange(grid) },
+                        variant = if (selected) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                        size = 40.dp,
+                        shape = NuclearShapes.medium,
+                        modifier = Modifier.tvFocusHighlight(NuclearShapes.medium),
+                    ) {
+                        Icon(icon, contentDescription = label, modifier = Modifier.size(20.dp))
+                    }
                 }
             }
         }
@@ -1135,8 +1087,8 @@ private fun AutoPlaylistBadge(
     modifier: Modifier,
 ) {
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(50),
+        modifier = modifier.nuclearBorder(NuclearShapes.small, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
+        shape = NuclearShapes.small,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {

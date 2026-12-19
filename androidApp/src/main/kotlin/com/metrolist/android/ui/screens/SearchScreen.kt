@@ -120,6 +120,9 @@ import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.screens.SearchScreen
 import com.metrolist.shared.ui.screens.searchScreenText
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.parseYouTubeStartPositionMs
 import com.metrolist.shared.utils.parseYouTubeUrl
@@ -570,11 +573,11 @@ fun SearchScreen(
                         .align(Alignment.BottomEnd)
                         .padding(end = 16.dp, bottom = maxOf(imeBottomInset, floatingActionsBottomInset.value) + 16.dp),
             ) {
-                FloatingActionButton(
+                com.metrolist.shared.ui.theme.nuclear.NuclearIconButton(
                     onClick = { navigator.navigate(Screen.Recognition) },
-                    shape = RoundedCornerShape(12.dp),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    variant = com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Primary,
+                    size = 56.dp,
+                    shape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.large,
                 ) {
                     Icon(
                         imageVector = MetrolistIcons.Outlined.AudioCapture,

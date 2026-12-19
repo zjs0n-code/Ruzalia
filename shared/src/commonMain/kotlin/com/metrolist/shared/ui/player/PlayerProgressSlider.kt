@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cd_playback_position
@@ -46,6 +47,7 @@ import com.metrolist.shared.ui.components.sliders.progressStepDelayMs
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
+import com.metrolist.shared.ui.theme.nuclear.rememberNuclearSpaceMono
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -216,7 +218,7 @@ internal fun PlayerProgressSlider(
             animate = active,
             colors =
                 if (isLive) {
-                    val activeColor = progressColor ?: MaterialTheme.colorScheme.primary
+                    val activeColor = progressColor ?: MaterialTheme.colorScheme.primaryContainer
                     val inactiveColor = activeColor.copy(alpha = 0.24f)
                     SliderDefaults.colors(
                         thumbColor = activeColor,
@@ -227,8 +229,8 @@ internal fun PlayerProgressSlider(
                         disabledInactiveTrackColor = inactiveColor,
                     )
                 } else {
-                    val activeColor = progressColor ?: MaterialTheme.colorScheme.primary
-                    val inactive = activeColor.copy(alpha = activeColor.alpha * (77f / 255f))
+                    val activeColor = progressColor ?: MaterialTheme.colorScheme.primaryContainer
+                    val inactive = textBackgroundColor.copy(alpha = 0.25f)
                     SliderDefaults.colors(
                         thumbColor = activeColor,
                         activeTrackColor = activeColor,
@@ -242,6 +244,8 @@ internal fun PlayerProgressSlider(
     }
 
     if (showTimers) {
+        val monoFamily = rememberNuclearSpaceMono()
+        val monoStyle = timerTextStyle.copy(fontFamily = monoFamily, fontWeight = FontWeight.Bold)
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -251,19 +255,19 @@ internal fun PlayerProgressSlider(
                 LiveBadge()
                 Text(
                     text = elapsedText,
-                    style = timerTextStyle,
-                    color = textBackgroundColor.copy(alpha = 0.75f),
+                    style = monoStyle,
+                    color = textBackgroundColor,
                 )
             } else {
                 Text(
                     text = elapsedText,
-                    style = timerTextStyle,
-                    color = textBackgroundColor.copy(alpha = 0.75f),
+                    style = monoStyle,
+                    color = textBackgroundColor,
                 )
                 Text(
                     text = durationText,
-                    style = timerTextStyle,
-                    color = textBackgroundColor.copy(alpha = 0.75f),
+                    style = monoStyle,
+                    color = textBackgroundColor,
                 )
             }
         }

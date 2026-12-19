@@ -120,7 +120,10 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -422,81 +425,58 @@ fun PlayerPrimaryControls(
             160.dp
         }
     val sideShape = NuclearShapes.large
-    // Nuclear preserves angular card geometry for primary transport buttons too.
-    val playCorner =
-        animateDpAsState(
-            targetValue = if (isPlayPausePressed) 6.dp else 12.dp,
-            animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-            label = "playPauseCorner",
-        )
-    val playShape = remember(playCorner) { AnimatedCornerShape(playCorner) }
+    val playShape = NuclearShapes.large
     val borderColor = NuclearTheme.colors.border
     val borderWidth = NuclearTheme.metrics.borderWidth
-    val iconSize = if (isCompact) 20.dp else 24.dp
+    val iconSize = if (isCompact) 20.dp else 26.dp
     val loadingText = stringResource(Res.string.loading)
+    val prevNextColor = NuclearTheme.colors.backgroundSecondary
+    val prevNextContent = NuclearTheme.colors.foreground
+    val playColor = MaterialTheme.colorScheme.primaryContainer
+    val playContent = MaterialTheme.colorScheme.onPrimaryContainer
 
-    val gap = if (isCompact) 6.dp else 8.dp
+    val gap = if (isCompact) 6.dp else 10.dp
     val buttons: @Composable (Int) -> Unit =
         { restingPlayWidth ->
-            PlayerPrimaryControlButton(
+            NuclearSurface(
                 onClick = { onSkipPrevious?.invoke() },
                 enabled = onSkipPrevious != null,
-                shapes = ButtonDefaults.shapes(shape = sideShape),
+                shape = sideShape,
+                color = prevNextColor,
+                contentColor = prevNextContent,
+                borderColor = borderColor,
+                borderWidth = borderWidth,
+                shadow = true,
                 interactionSource = prevInteractionSource,
-                colors =
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor =
-                            if (usesSolidMonochromePlayerControls() ||
-                                usesAdaptiveMonochromePlayerControls()
-                            ) {
-                                sideButtonContainerColor
-                            } else {
-                                sideButtonContainerColor.copy(alpha = 0.8f)
-                            },
-                        contentColor = sideButtonContentColor,
-                    ),
-                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+                contentAlignment = Alignment.Center,
                 modifier =
                     Modifier
                         .height(effectiveSideButtonHeight)
-                        .nuclearBorder(sideShape, borderColor, borderWidth)
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
-                        .playerControlBlend()
                         .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
             ) {
                 Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
             }
 
-            PlayerPrimaryControlButton(
+            NuclearSurface(
                 onClick = {
                     haptics.toggle(!isPlaying)
                     onTogglePlay()
                 },
-                shapes = ButtonShapes(playShape, playShape),
+                shape = playShape,
+                color = playColor,
+                contentColor = playContent,
+                borderColor = borderColor,
+                borderWidth = borderWidth,
+                shadow = true,
                 interactionSource = playPauseInteractionSource,
-                colors =
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor =
-                            if (usesAdaptiveMonochromePlayerControls()) {
-                                playerAccentContainerColor()
-                            } else {
-                                centerButtonContainerColor
-                            },
-                        contentColor =
-                            if (usesAdaptiveMonochromePlayerControls()) {
-                                playerOnAccentContentColor()
-                            } else {
-                                centerButtonContentColor
-                            },
-                    ),
-                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+                contentAlignment = Alignment.Center,
                 modifier =
                     Modifier
                         .height(buttonHeight)
-                        .nuclearBorder(playShape, borderColor, borderWidth)
                         .pointerHoverIcon(PointerIcon.Hand)
-                        .tvFocusHighlight(playShape, scale = 1f, color = centerButtonContentColor)
+                        .tvFocusHighlight(playShape, scale = 1f, color = playContent)
                         .then(
                             if (playPauseFocusRequester != null) {
                                 Modifier.focusRequester(playPauseFocusRequester)
@@ -533,31 +513,22 @@ fun PlayerPrimaryControls(
                 }
             }
 
-            PlayerPrimaryControlButton(
+            NuclearSurface(
                 onClick = { onSkipNext?.invoke() },
                 enabled = onSkipNext != null,
-                shapes = ButtonDefaults.shapes(shape = sideShape),
+                shape = sideShape,
+                color = prevNextColor,
+                contentColor = prevNextContent,
+                borderColor = borderColor,
+                borderWidth = borderWidth,
+                shadow = true,
                 interactionSource = nextInteractionSource,
-                colors =
-                    ButtonDefaults.filledTonalButtonColors(
-                        containerColor =
-                            if (usesSolidMonochromePlayerControls() ||
-                                usesAdaptiveMonochromePlayerControls()
-                            ) {
-                                sideButtonContainerColor
-                            } else {
-                                sideButtonContainerColor.copy(alpha = 0.85f)
-                            },
-                        contentColor = sideButtonContentColor,
-                    ),
-                contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+                contentAlignment = Alignment.Center,
                 modifier =
                     Modifier
                         .height(effectiveSideButtonHeight)
-                        .nuclearBorder(sideShape, borderColor, borderWidth)
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
-                        .playerControlBlend()
                         .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
             ) {
                 Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
@@ -845,151 +816,89 @@ fun PlayerLikeShareButtons(
         }
     }
 
+    val accentFill = MaterialTheme.colorScheme.primaryContainer
+    val onAccent = MaterialTheme.colorScheme.onPrimaryContainer
+    val actionSize = maxOf(groupHeight, 40.dp)
     Row(
-        modifier = modifier.height(groupHeight),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        ButtonGroup(
-            overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
-            expandedRatio = 1f,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier =
-                Modifier
-                    .height(groupHeight)
-                    .playerControlBlend(),
-        ) {
-            if (!isTv) {
-                customItem(
-                    buttonGroupContent = {
-                        val shareShape = NuclearShapes.small
-                        Surface(
-                            shape = shareShape,
-                            color = playerInactiveControlContainerColor(),
-                            contentColor = playerControlContentColor(),
-                            modifier =
-                                Modifier
-                                    .size(width = buttonWidth, height = groupHeight)
-                                    .nuclearBorder(shareShape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth)
-                                    .pointerInput(Unit) {
-                                        awaitPointerEventScope {
-                                            while (true) {
-                                                val event = awaitPointerEvent(PointerEventPass.Initial)
-                                                isShiftPressed = event.keyboardModifiers.isShiftPressed
-                                            }
-                                        }
-                                    }.clip(shareShape)
-                                    .combinedClickable(
-                                        hapticFeedbackEnabled = false,
-                                        interactionSource = shareInteractionSource,
-                                        indication = ripple(),
-                                        onClick = { handleShareClick() },
-                                        onLongClick = onAltShareClick?.let { { handleAltShareClick() } },
-                                    ).tvFocusHighlight(shareShape, scale = 1f)
-                                    .semantics {
-                                        contentDescription = if (isCopied) linkCopiedDesc else shareDesc
-                                        role = Role.Button
-                                        if (onAltShareClick != null) {
-                                            onLongClick {
-                                                handleAltShareClick()
-                                                true
-                                            }
-                                        }
-                                    },
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.fillMaxSize(),
-                            ) {
-                                Icon(
-                                    if (isCopied) MetrolistIcons.Default.Check else MetrolistIcons.Outlined.Share,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(iconSize),
-                                )
-                            }
-                        }
-                    },
-                    menuContent = { menuState ->
-                        DropdownMenuItem(
-                            leadingIcon = {
-                                Icon(
-                                    if (isCopied) MetrolistIcons.Default.Check else MetrolistIcons.Outlined.Share,
-                                    contentDescription = null,
-                                )
-                            },
-                            text = { Text(if (isCopied) stringResource(Res.string.copied) else stringResource(Res.string.share)) },
-                            onClick = {
-                                if (isShiftPressed && onAltShareClick != null) {
-                                    handleAltShareClick()
-                                } else {
-                                    handleShareClick()
-                                }
-                                menuState.dismiss()
-                            },
-                        )
-                    },
-                )
-            }
-            customItem(
-                buttonGroupContent = {
-                    PlayerGroupToggleButton(
-                        checked = isLiked,
-                        onCheckedChange = { onLikeClick() },
-                        leading = isTv,
-                        trailing = true,
-                        height = groupHeight,
-                        modifier =
-                            Modifier
-                                .width(buttonWidth)
-                                .tvFocusHighlight(
-                                    if (isTv) RoundedCornerShape(50) else ButtonGroupDefaults.connectedTrailingButtonShape,
-                                    scale = 1f,
-                                    color = if (isLiked) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.primary,
-                                ).semantics { contentDescription = likeDesc },
-                    ) {
-                        Icon(
-                            if (isLiked) MetrolistIcons.Default.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
-                            contentDescription = null,
-                            modifier = Modifier.size(iconSize),
-                        )
-                    }
-                },
-                menuContent = { menuState ->
-                    DropdownMenuItem(
-                        leadingIcon = {
-                            Icon(
-                                if (isLiked) MetrolistIcons.Default.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
-                                contentDescription = null,
-                            )
-                        },
-                        text = { Text(stringResource(Res.string.action_like)) },
-                        onClick = {
-                            onLikeClick()
-                            menuState.dismiss()
-                        },
-                    )
-                },
-            )
-        }
-
-        if (onMoreClick != null) {
-            Spacer(Modifier.width(8.dp))
-            PlayerGroupToggleButton(
-                checked = isMoreActive,
-                onCheckedChange = { onMoreClick() },
-                leading = true,
-                trailing = true,
-                height = groupHeight,
+        if (!isTv) {
+            val shareShape = NuclearShapes.medium
+            NuclearSurface(
+                onClick = { handleShareClick() },
+                onLongClick = onAltShareClick?.let { { handleAltShareClick() } },
+                shape = shareShape,
+                color = accentFill,
+                contentColor = onAccent,
+                shadow = true,
+                interactionSource = shareInteractionSource,
+                contentAlignment = Alignment.Center,
                 modifier =
                     Modifier
-                        .width(buttonWidth)
+                        .size(width = buttonWidth.coerceAtLeast(actionSize), height = actionSize)
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    isShiftPressed = event.keyboardModifiers.isShiftPressed
+                                }
+                            }
+                        }.tvFocusHighlight(shareShape, scale = 1f)
+                        .semantics {
+                            contentDescription = if (isCopied) linkCopiedDesc else shareDesc
+                            role = Role.Button
+                            if (onAltShareClick != null) {
+                                onLongClick {
+                                    handleAltShareClick()
+                                    true
+                                }
+                            }
+                        },
+            ) {
+                Icon(
+                    if (isCopied) MetrolistIcons.Default.Check else MetrolistIcons.Outlined.Share,
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSize.coerceAtLeast(20.dp)),
+                )
+            }
+        }
+        NuclearIconButton(
+            onClick = onLikeClick,
+            variant = NuclearButtonVariant.Primary,
+            size = actionSize,
+            shape = NuclearShapes.medium,
+            color = accentFill,
+            contentColor = onAccent,
+            modifier =
+                Modifier
+                    .tvFocusHighlight(NuclearShapes.medium, scale = 1f, color = onAccent)
+                    .semantics { contentDescription = likeDesc },
+        ) {
+            Icon(
+                if (isLiked) MetrolistIcons.Default.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                contentDescription = null,
+                modifier = Modifier.size(iconSize.coerceAtLeast(20.dp)),
+            )
+        }
+        if (onMoreClick != null) {
+            NuclearIconButton(
+                onClick = onMoreClick,
+                variant = NuclearButtonVariant.Primary,
+                size = actionSize,
+                shape = NuclearShapes.medium,
+                color = if (isMoreActive) NuclearTheme.colors.foreground else accentFill,
+                contentColor = if (isMoreActive) NuclearTheme.colors.background else onAccent,
+                modifier =
+                    Modifier
                         .semantics { contentDescription = moreDesc }
                         .navigationPopupSource(),
             ) {
                 Icon(
                     MetrolistIcons.Default.MoreVert,
                     contentDescription = null,
-                    modifier = Modifier.size(iconSize),
+                    modifier = Modifier.size(iconSize.coerceAtLeast(20.dp)),
                 )
             }
         }

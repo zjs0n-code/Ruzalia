@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -50,6 +51,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -366,6 +368,11 @@ import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.DefaultThemeColor
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.bottomRule
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
@@ -983,8 +990,11 @@ fun MetrolistApp(
                 var showAccountMenu by remember { mutableStateOf(false) }
                 val updatePending = stringResource(Res.string.update_pending)
                 Box {
-                    IconButton(
+                    NuclearIconButton(
                         onClick = { showAccountMenu = true },
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = 44.dp,
+                        shape = NuclearShapes.medium,
                         modifier =
                             (
                                 if (hasPendingUpdate) {
@@ -993,11 +1003,10 @@ fun MetrolistApp(
                                     buttonModifier
                                 }
                             ).tvFocusHighlight(
-                                CircleShape,
-                                scale = 1.08f,
+                                NuclearShapes.medium,
+                                scale = 1.05f,
                                 bringIntoView = false,
                             ).navigationPopupSource(),
-                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         TopBarProfileAvatar(
                             accountName = accountName,
@@ -1544,17 +1553,18 @@ fun MetrolistApp(
                                                             onClick = { navigator.navigate(Screen.History) },
                                                             modifier =
                                                                 Modifier.tvFocusHighlight(
-                                                                    CircleShape,
-                                                                    scale = 1.08f,
+                                                                    NuclearShapes.medium,
+                                                                    scale = 1.05f,
                                                                     bringIntoView = false,
                                                                 ),
                                                         ) {
                                                             Icon(
                                                                 MetrolistIcons.Outlined.MusicHistory,
                                                                 contentDescription = stringResource(Res.string.menu_history),
-                                                                modifier = Modifier.size(24.dp),
+                                                                modifier = Modifier.size(22.dp),
                                                             )
                                                         }
+                                                        Spacer(Modifier.width(4.dp))
                                                     }
                                                     if (displayedTopBarRoute == Screen.Library &&
                                                         downloadRequests.any { it.state.isRunnable }
@@ -1566,8 +1576,10 @@ fun MetrolistApp(
                                                             Icon(
                                                                 MetrolistIcons.Outlined.Download,
                                                                 contentDescription = stringResource(Res.string.downloads),
+                                                                modifier = Modifier.size(22.dp),
                                                             )
                                                         }
+                                                        Spacer(Modifier.width(4.dp))
                                                     }
                                                     if (Settings.shared.devtoolsUnlocked) {
                                                         TopBarIconButton(
@@ -1575,17 +1587,18 @@ fun MetrolistApp(
                                                             onClick = { navigator.navigate(Screen.Devtools) },
                                                             modifier =
                                                                 Modifier.tvFocusHighlight(
-                                                                    CircleShape,
-                                                                    scale = 1.08f,
+                                                                    NuclearShapes.medium,
+                                                                    scale = 1.05f,
                                                                     bringIntoView = false,
                                                                 ),
                                                         ) {
                                                             Icon(
                                                                 MetrolistIcons.Outlined.Settings,
                                                                 contentDescription = stringResource(Res.string.devtools_title),
-                                                                modifier = Modifier.size(24.dp),
+                                                                modifier = Modifier.size(22.dp),
                                                             )
                                                         }
+                                                        Spacer(Modifier.width(4.dp))
                                                     }
                                                     if (Settings.shared.listenTogetherEnabled && Screen.ListenTogether !in railScreens) {
                                                         TopBarIconButton(
@@ -1593,20 +1606,22 @@ fun MetrolistApp(
                                                             onClick = { navigator.navigate(Screen.ListenTogether) },
                                                             modifier =
                                                                 Modifier.tvFocusHighlight(
-                                                                    CircleShape,
-                                                                    scale = 1.08f,
+                                                                    NuclearShapes.medium,
+                                                                    scale = 1.05f,
                                                                     bringIntoView = false,
                                                                 ),
                                                         ) {
                                                             Icon(
                                                                 MetrolistIcons.Outlined.Group,
                                                                 contentDescription = stringResource(Res.string.listen_together),
-                                                                modifier = Modifier.size(24.dp),
+                                                                modifier = Modifier.size(22.dp),
                                                             )
                                                         }
+                                                        Spacer(Modifier.width(4.dp))
                                                     }
                                                     if (!hasDesktopCaption) {
-                                                        appAccountButton(if (useFloatingTopBar) Modifier.floatingBarCircle() else Modifier)
+                                                        appAccountButton(Modifier)
+                                                        Spacer(Modifier.width(6.dp))
                                                     }
                                                 }
                                                 if (useFloatingTopBar) {
@@ -1618,6 +1633,11 @@ fun MetrolistApp(
                                                 } else {
                                                     TopAppBar(
                                                         expandedHeight = TabTopBarHeight,
+                                                        modifier =
+                                                            Modifier.bottomRule(
+                                                                NuclearTheme.colors.border,
+                                                                NuclearTheme.metrics.borderWidth,
+                                                            ),
                                                         navigationIcon = {
                                                         },
                                                         title = topBarTitle,
@@ -1630,17 +1650,17 @@ fun MetrolistApp(
                                                                     if (pureBlack) {
                                                                         Color.Black
                                                                     } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                                        MaterialTheme.colorScheme.background
                                                                     },
                                                                 scrolledContainerColor =
                                                                     if (pureBlack) {
                                                                         Color.Black
                                                                     } else {
-                                                                        MaterialTheme.colorScheme.surfaceContainer
+                                                                        MaterialTheme.colorScheme.background
                                                                     },
-                                                                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                                                                actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                                navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                titleContentColor = MaterialTheme.colorScheme.onBackground,
+                                                                actionIconContentColor = MaterialTheme.colorScheme.onBackground,
+                                                                navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
                                                             ),
                                                     )
                                                 }

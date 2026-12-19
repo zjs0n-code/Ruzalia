@@ -54,7 +54,7 @@ fun PlaylistHeaderActions(
         if (onFavorite != null) {
             NuclearIconButton(
                 onClick = onFavorite,
-                variant = if (isFavorite) NuclearButtonVariant.Danger else NuclearButtonVariant.Secondary,
+                variant = if (isFavorite) NuclearButtonVariant.Danger else NuclearButtonVariant.Tertiary,
                 size = buttonHeight,
                 shape = NuclearShapes.medium,
                 modifier = Modifier.tvFocusHighlight(NuclearShapes.medium),
@@ -102,7 +102,7 @@ internal fun HeaderPlaybackButtons(
             NuclearButton(
                 onClick = callbacks[index],
                 enabled = enabled,
-                variant = if (isShuffle) NuclearButtonVariant.Secondary else NuclearButtonVariant.Primary,
+                variant = if (isShuffle) NuclearButtonVariant.Tertiary else NuclearButtonVariant.Primary,
                 size = NuclearButtonSize.Default,
                 shape = NuclearShapes.medium,
                 modifier = Modifier.weight(1f).height(buttonHeight).tvFocusHighlight(NuclearShapes.medium),

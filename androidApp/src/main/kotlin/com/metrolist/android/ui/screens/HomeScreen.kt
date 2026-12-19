@@ -105,6 +105,9 @@ import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
 import com.metrolist.shared.ui.screens.homeContentText
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.wrapped.WrappedHomeCard
@@ -488,20 +491,22 @@ private fun HomeFloatingActions(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            SmallFloatingActionButton(
+            NuclearIconButton(
                 onClick = onRecognizeMusic,
-                shape = RoundedCornerShape(8.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                variant = NuclearButtonVariant.Tertiary,
+                size = 48.dp,
+                shape = NuclearShapes.medium,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.AudioCapture,
                     contentDescription = stringResource(Res.string.recognize_music),
                 )
             }
-            FloatingActionButton(
+            NuclearIconButton(
                 onClick = onShuffle,
-                shape = RoundedCornerShape(12.dp),
+                variant = NuclearButtonVariant.Primary,
+                size = 56.dp,
+                shape = NuclearShapes.large,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Rounded.Shuffle,

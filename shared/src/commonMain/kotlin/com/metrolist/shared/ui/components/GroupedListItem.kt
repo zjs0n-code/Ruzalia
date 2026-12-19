@@ -4,14 +4,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
-import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
+import com.metrolist.shared.ui.theme.nuclear.contentColorOn
+
+internal val LocalInsideNuclearRowCard = compositionLocalOf { false }
 
 @Composable
 fun GroupedListItem(
@@ -22,28 +25,26 @@ fun GroupedListItem(
     isCurrent: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val shape = if (isCurrent || isSelected) NuclearShapes.medium else NuclearShapes.small
-    val colors =
-        animateCurrentSongColors(
-            isCurrent = isCurrent,
-            container = if (isSelected) MaterialTheme.colorScheme.primaryContainer else NuclearTheme.colors.backgroundSecondary,
-        )
-    val borderColor =
-        if (isCurrent || isSelected) {
-            NuclearTheme.colors.border
-        } else {
-            Color.Transparent
+    val shape = NuclearShapes.medium
+    val fill =
+        when {
+            isSelected -> NuclearTheme.colors.accents.blue
+            isCurrent -> MaterialTheme.colorScheme.secondaryContainer
+            else -> NuclearTheme.colors.backgroundSecondary
         }
+    val contentColor = NuclearTheme.colors.contentColorOn(fill)
 
-    Box(modifier.padding(bottom = if (index < count - 1) 6.dp else 0.dp)) {
-        Surface(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .nuclearBorder(shape, borderColor, NuclearTheme.metrics.borderWidth),
+    Box(modifier.padding(horizontal = 8.dp).padding(bottom = if (index < count - 1) 6.dp else 0.dp)) {
+        NuclearSurface(
+            modifier = Modifier.fillMaxWidth(),
             shape = shape,
-            color = colors.container,
-            content = content,
-        )
+            color = fill,
+            contentColor = contentColor,
+            shadow = true,
+        ) {
+            CompositionLocalProvider(LocalInsideNuclearRowCard provides true) {
+                content()
+            }
+        }
     }
 }
