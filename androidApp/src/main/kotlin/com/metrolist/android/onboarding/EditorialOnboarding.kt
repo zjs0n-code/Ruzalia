@@ -12,15 +12,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +31,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.metrolist.android.R
@@ -57,6 +54,12 @@ import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.onboarding.OnboardingPage
 import com.metrolist.shared.ui.onboarding.OnboardingPageContent
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.nuclearOutlineOverlay
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.BuildConfig as SharedBuildConfig
 import com.metrolist.shared.ui.onboarding.OnboardingContent as SharedOnboardingContent
@@ -147,25 +150,31 @@ private fun FinishActions(
         modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        FilledTonalButton(
+        NuclearButton(
             onClick = onLogin,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            shapes = ButtonDefaults.shapes(),
+            variant = NuclearButtonVariant.Primary,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            size = NuclearButtonSize.Large,
+            shape = NuclearShapes.medium,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) {
             Icon(MetrolistIcons.AutoMirrored.Filled.Login, contentDescription = null)
-            Text(stringResource(Res.string.action_login), modifier = Modifier.padding(start = 10.dp))
+            Text(stringResource(Res.string.action_login), fontWeight = FontWeight.ExtraBold)
         }
-        OutlinedButton(
+        NuclearButton(
             onClick = onRestore,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            shapes = ButtonDefaults.shapes(),
+            variant = NuclearButtonVariant.Tertiary,
+            size = NuclearButtonSize.Large,
+            shape = NuclearShapes.medium,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) {
             Icon(MetrolistIcons.Outlined.SettingsBackupRestore, contentDescription = null)
-            Text(stringResource(Res.string.onboarding_restore_backup), modifier = Modifier.padding(start = 10.dp))
+            Text(stringResource(Res.string.onboarding_restore_backup), fontWeight = FontWeight.Bold)
         }
         Text(
             stringResource(Res.string.onboarding_settings_hint),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = NuclearTheme.colors.foregroundSecondary,
             modifier = Modifier.padding(top = 12.dp),
         )
     }
@@ -225,8 +234,12 @@ private fun OnboardingAccountAvatar(
     Box(Modifier.size(54.dp)) {
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            modifier = Modifier.size(50.dp).align(Alignment.Center),
+            color = NuclearTheme.colors.backgroundSecondary,
+            modifier =
+                Modifier
+                    .size(50.dp)
+                    .align(Alignment.Center)
+                    .nuclearOutlineOverlay(CircleShape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
         ) {
             if (resolvedImage.isNullOrBlank()) {
                 Icon(account.fallbackIcon, contentDescription = null, modifier = Modifier.padding(13.dp))
@@ -243,9 +256,13 @@ private fun OnboardingAccountAvatar(
         }
         Surface(
             shape = CircleShape,
-            color = if (migrated) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = if (migrated) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.size(21.dp).align(Alignment.BottomEnd),
+            color = if (migrated) MaterialTheme.colorScheme.primaryContainer else NuclearTheme.colors.backgroundSecondary,
+            contentColor = if (migrated) MaterialTheme.colorScheme.onPrimaryContainer else NuclearTheme.colors.foreground,
+            modifier =
+                Modifier
+                    .size(21.dp)
+                    .align(Alignment.BottomEnd)
+                    .nuclearOutlineOverlay(CircleShape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
         ) {
             Icon(
                 if (migrated) MetrolistIcons.Filled.Check else MetrolistIcons.Filled.Info,

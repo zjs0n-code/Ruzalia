@@ -11,13 +11,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 
 internal class AccountMenuDismissal {
     var visible by mutableStateOf(true)
@@ -46,14 +45,16 @@ internal fun AccountMenuContainer(
     color: Color,
     content: @Composable () -> Unit,
 ) {
-    Box(
-        modifier
-            .popupMotion()
-            .clip(shape)
-            .background(color, shape)
-            .nuclearBorder(shape)
-            .semantics { isTraversalGroup = true }
-            .pointerInput(Unit) { detectTapGestures {} },
+    NuclearSurface(
+        modifier =
+            modifier
+                .popupMotion()
+                .semantics { isTraversalGroup = true }
+                .pointerInput(Unit) { detectTapGestures {} },
+        shape = shape,
+        color = color,
+        contentColor = contentColorFor(color),
+        shadow = true,
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColorFor(color), content = content)
     }

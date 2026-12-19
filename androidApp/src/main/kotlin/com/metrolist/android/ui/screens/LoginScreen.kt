@@ -95,6 +95,8 @@ import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.sanitizeDataSyncId
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.BlockScreenshots
@@ -434,7 +436,13 @@ fun LoginScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+                    NuclearIconButton(
+                        onClick = onNavigateBack,
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = 44.dp,
+                        shape = NuclearShapes.medium,
+                        modifier = Modifier.padding(start = 6.dp),
+                    ) {
                         Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                     }
                 },

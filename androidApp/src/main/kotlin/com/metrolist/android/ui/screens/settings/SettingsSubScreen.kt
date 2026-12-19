@@ -70,6 +70,11 @@ import com.metrolist.shared.ui.components.singleLineMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.LocalSettingsPageHasTopBar
 import com.metrolist.shared.ui.settings.rememberSettingsPageScrollBehavior
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.bottomRule
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import org.jetbrains.compose.resources.stringResource
@@ -92,6 +97,7 @@ fun SettingsSubScreen(
 
     Scaffold(
         modifier = scrollBehavior?.let { modifier.nestedScroll(it.nestedScrollConnection) } ?: modifier,
+        containerColor = NuclearTheme.colors.background,
         contentWindowInsets = WindowInsets(0),
         topBar = {
             if (LocalSettingsPageHasTopBar.current) {
@@ -100,29 +106,42 @@ fun SettingsSubScreen(
                 TopAppBar(
                     title = {},
                     navigationIcon = {
-                        IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+                        NuclearIconButton(
+                            onClick = onNavigateBack,
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.padding(start = 6.dp),
+                        ) {
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                         }
                     },
                     actions = actions,
                     colors =
                         TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
+                            containerColor = NuclearTheme.colors.background,
                         ),
+                    modifier = Modifier.bottomRule(NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
                 )
             } else {
                 CollapsingTopAppBar(
                     title = title,
                     navigationIcon = {
-                        IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+                        NuclearIconButton(
+                            onClick = onNavigateBack,
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.padding(start = 6.dp),
+                        ) {
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                         }
                     },
                     actions = actions,
                     colors =
                         TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            containerColor = NuclearTheme.colors.background,
+                            scrolledContainerColor = NuclearTheme.colors.background,
                         ),
                     scrollBehavior = scrollBehavior,
                 )

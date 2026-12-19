@@ -40,10 +40,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.carousel.CarouselDefaults
 import androidx.compose.material3.carousel.CarouselItemDrawInfo
-import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
-import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,9 +74,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.metrolist.shared.constants.CarouselItemCornerRadius
-import com.metrolist.shared.constants.CarouselItemSize
-import com.metrolist.shared.constants.CarouselItemSpacing
 import com.metrolist.shared.constants.GridCaptionSafeSpace
 import com.metrolist.shared.constants.GridScreenPadding
 import com.metrolist.shared.constants.GridTileSpacing
@@ -112,7 +106,6 @@ import com.metrolist.shared.ui.components.SpeedDialGrid
 import com.metrolist.shared.ui.components.VideoShelf
 import com.metrolist.shared.ui.components.YTGridItem
 import com.metrolist.shared.ui.components.YTListItem
-import com.metrolist.shared.ui.components.carouselArtworkShape
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
@@ -611,7 +604,7 @@ internal fun DefaultHomeShelf(
         )
 
         if (isVideoShelf) {
-            val state = rememberCarouselState { shelf.items.size }
+            val state = rememberLazyListState()
             DesktopHorizontalScrollControls(state) {
                 VideoShelf(
                     items = shelf.items,
@@ -787,41 +780,38 @@ private fun HomeCarouselShelf(
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean = false,
 ) {
-    val imageSize = CarouselItemSize
-    val state = rememberCarouselState { shelf.items.size }
+    val cardWidth = if (isWide) 180.dp else 148.dp
+    val state = rememberLazyListState()
+    val flingBehavior = rememberGalleryFlingBehavior()
     DesktopHorizontalScrollControls(state) {
-        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
-        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(state))
-        HorizontalMultiBrowseCarousel(
+        LazyRow(
             state = state,
-            flingBehavior = carouselFling,
-            preferredItemWidth = imageSize,
-            itemSpacing = CarouselItemSpacing,
-            contentPadding = PaddingValues(0.dp),
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = if (isWide) 24.dp else 16.dp)
-                    .clip(RoundedCornerShape(CarouselItemCornerRadius))
-                    .carouselScroll(state, carouselFling),
-        ) { index ->
-            val item = shelf.items[index]
-            CarouselItem(
-                item,
-                imageSize,
-                imageSize,
-                isWide,
-                isItemEnabled,
-                onItemClick,
-                onItemLongClick,
-                onArtistClick,
-                onAlbumClick,
-                onPlayAlbum,
-                currentSongId,
-                isPlaying,
-                carouselItemDrawInfo,
-                Modifier.maskClip(carouselArtworkShape(item)),
-            )
+            flingBehavior = flingBehavior,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = if (isWide) 24.dp else 16.dp, vertical = 2.dp),
+            modifier = Modifier.fillMaxWidth().carouselScroll(state, flingBehavior),
+        ) {
+            itemsIndexed(
+                items = shelf.items,
+                key = { index, item -> item.homeKey(shelf.key, index) },
+            ) { _, item ->
+                CarouselItem(
+                    item = item,
+                    itemWidth = cardWidth,
+                    imageSize = cardWidth,
+                    isWide = isWide,
+                    isItemEnabled = isItemEnabled,
+                    onItemClick = onItemClick,
+                    onItemLongClick = onItemLongClick,
+                    onArtistClick = onArtistClick,
+                    onAlbumClick = onAlbumClick,
+                    onPlayAlbum = onPlayAlbum,
+                    currentSongId = currentSongId,
+                    isPlaying = isPlaying,
+                    carouselItemDrawInfo = null,
+                    artworkModifier = Modifier,
+                )
+            }
         }
     }
 }
@@ -844,7 +834,7 @@ private fun CarouselItem(
     artworkModifier: Modifier = Modifier,
 ) {
     val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
-    Box((if (carouselItemDrawInfo == null) Modifier.width(itemWidth) else Modifier.fillMaxWidth()).clipToBounds()) {
+    Box(Modifier.width(itemWidth)) {
         val enabled = !item.isUnavailable && isItemEnabled(item)
         YTGridItem(
             item = item,
@@ -860,8 +850,8 @@ private fun CarouselItem(
             isPlaying = playback.isPlaying,
             enabled = enabled,
             imageSize = imageSize,
-            fillWidth = carouselItemDrawInfo != null,
-            squareArtwork = carouselItemDrawInfo != null,
+            fillWidth = true,
+            squareArtwork = true,
             artworkModifier = artworkModifier,
             carouselItemDrawInfo = carouselItemDrawInfo,
             contentPadding = 0.dp,
@@ -907,7 +897,7 @@ private fun HomeGridShelf(
         if (useCards) {
             imageSize + gridCaptionHeight(isWide)
         } else {
-            maxOf(48.dp, with(LocalDensity.current) { 36.sp.toDp() })
+            maxOf(76.dp, with(LocalDensity.current) { 58.sp.toDp() })
         }
 
     @Composable
@@ -918,14 +908,15 @@ private fun HomeGridShelf(
             } else if (isWide) {
                 420.dp
             } else {
-                (availableWidth - 66.dp).coerceIn(240.dp, 346.dp)
+                (availableWidth - 48.dp).coerceIn(260.dp, 360.dp)
             }
         HomeGallery(
             shelf,
             rows,
             itemWidth,
             rowHeight,
-            if (useCards) (if (isWide) 10.dp else GridTileSpacing) else 18.dp,
+            if (useCards) (if (isWide) 10.dp else GridTileSpacing) else 10.dp,
+            rowSpacing = if (useCards) 8.dp else 4.dp,
             isWide = isWide,
         ) { _, item ->
             if (useCards) {
@@ -985,14 +976,13 @@ private fun GridShelfItem(
     isPlaying: State<Boolean>,
 ) {
     val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
-    Box(Modifier.width(itemWidth).clipToBounds()) {
+    Box(Modifier.width(itemWidth)) {
         val enabled = !item.isUnavailable && isItemEnabled(item)
         YTListItem(
             item = item,
             onClick = { onItemClick(item) },
             onLongClick = onItemLongClick?.let { handler -> { handler(item) } },
             onShowMenu = onItemLongClick?.let { handler -> { handler(item) } },
-            contentPadding = PaddingValues(0.dp),
             onArtistClick = onArtistClick.takeIf { enabled },
             onAlbumClick = onAlbumClick.takeIf { enabled },
             onAlbumPlay = onPlayAlbum?.let { play -> { (item as? AlbumItem)?.let(play) } },
@@ -1088,14 +1078,14 @@ private fun HomeGallery(
             rowHeight
         }
     val galleryModifier =
-        Modifier.fillMaxWidth().height(effectiveRowHeight * rows + rowSpacing * (rows - 1)).clipToBounds()
+        Modifier.fillMaxWidth().height(effectiveRowHeight * rows + rowSpacing * (rows - 1) + 4.dp)
     val contentPadding = PaddingValues(horizontal = if (isWide) 24.dp else GridScreenPadding)
     val pageContent: @Composable (Int) -> Unit = { page ->
         Column(Modifier.width(itemWidth), verticalArrangement = Arrangement.spacedBy(rowSpacing)) {
             repeat(rows) { row ->
                 val index = page * rows + row
                 shelf.items.getOrNull(index)?.let { item ->
-                    Box(Modifier.fillMaxWidth().height(effectiveRowHeight).clipToBounds()) {
+                    Box(Modifier.fillMaxWidth().height(effectiveRowHeight)) {
                         content(index, item)
                     }
                 }

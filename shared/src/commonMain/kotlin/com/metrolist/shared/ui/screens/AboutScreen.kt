@@ -90,6 +90,8 @@ import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
@@ -191,7 +193,13 @@ fun AboutScreen(
                 CollapsingTopAppBar(
                     title = text.title,
                     navigationIcon = {
-                        IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+                        NuclearIconButton(
+                            onClick = onNavigateBack,
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.padding(start = 6.dp),
+                        ) {
                             Icon(
                                 MetrolistIcons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.back),
@@ -200,8 +208,8 @@ fun AboutScreen(
                     },
                     colors =
                         TopAppBarDefaults.topAppBarColors(
-                            containerColor = colorScheme.surface,
-                            scrolledContainerColor = colorScheme.surfaceContainerHigh,
+                            containerColor = NuclearTheme.colors.background,
+                            scrolledContainerColor = NuclearTheme.colors.background,
                         ),
                     scrollBehavior = scrollBehavior,
                 )

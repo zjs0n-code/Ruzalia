@@ -93,6 +93,9 @@ import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.utils.setText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -242,9 +245,13 @@ fun LyricsEditorScreen(
                         )
                     },
                     navigationIcon = {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = ::close,
                             enabled = !busy,
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.padding(start = 6.dp),
                         ) { Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) }
                     },
                 )

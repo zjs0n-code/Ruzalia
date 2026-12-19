@@ -188,6 +188,9 @@ import com.metrolist.shared.ui.screens.playlistContentText
 import com.metrolist.shared.ui.screens.playlistOrderControlsText
 import com.metrolist.shared.ui.selection.rememberSelectionState
 import com.metrolist.shared.ui.settings.StorageConfirmationDialog
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.valentinilk.shimmer.shimmer
 import io.ktor.utils.io.jvm.javaio.toByteReadChannel
@@ -801,19 +804,23 @@ fun AutoPlaylistScreen(
                 TopAppBar(
                     title = {},
                     navigationIcon = {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = onBackClick,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.padding(start = 6.dp).tvFocusHighlight(NuclearShapes.medium),
                         ) {
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                         }
                     },
                     actions = {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = { editingCover = currentType },
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.padding(end = 6.dp).tvFocusHighlight(NuclearShapes.medium),
                         ) {
                             Icon(MetrolistIcons.Outlined.Edit, contentDescription = stringResource(Res.string.edit_playlist_cover))
                         }

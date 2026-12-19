@@ -22,18 +22,14 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TwoRowsTopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -51,6 +47,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.constants.GridRowSpacing
@@ -82,6 +79,13 @@ import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.images.ImageLoadingPlaceholder
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.bottomRule
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -132,45 +136,57 @@ fun BrowseContent(
             (hasMore && !isLoadingMore && loadMoreError != null)
     val categoriesOnly =
         page.sections.any { it.items.isNotEmpty() } && page.sections.all { section -> section.items.all { it is BrowseItem } }
+    val nonEmptySections = page.sections.filter { it.items.isNotEmpty() }
+    val isListOnlyPage =
+        nonEmptySections.isNotEmpty() &&
+            nonEmptySections.all { section ->
+                val layout = section.items.homeSectionLayout()
+                if (sectionPage) {
+                    layout == HomeSectionLayout.LIST
+                } else {
+                    section.isListStyle || section.items.all { it is SongItem || it is EpisodeItem }
+                }
+            }
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = NuclearTheme.colors.background,
         topBar = {
-            TwoRowsTopAppBar(
-                expandedHeight = 128.dp,
-                title = { expanded ->
+            TopAppBar(
+                title = {
                     Text(
                         title.orEmpty().ifBlank { stringResource(Res.string.browse) },
-                        style =
-                            if (expanded) {
-                                MaterialTheme.typography.headlineMediumEmphasized
-                            } else {
-                                MaterialTheme.typography.titleLargeEmphasized
-                            },
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = NuclearTheme.colors.foreground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier =
-                            if (expanded) {
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = if (categoriesOnly) 6.dp else 0.dp, vertical = 16.dp)
-                            } else {
-                                Modifier
-                            },
+                        modifier = Modifier.padding(start = 6.dp),
                     )
                 },
                 navigationIcon = {
                     if (onBackClick != null) {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = onBackClick,
-                            // The grid starts behind this bar, so D-pad focus search never treats it as below.
-                            modifier = Modifier.focusProperties { if (isTv && hasFocusableContent) down = contentFocusRequester },
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier =
+                                Modifier
+                                    .padding(start = 6.dp)
+                                    .focusProperties { if (isTv && hasFocusableContent) down = contentFocusRequester },
                         ) {
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                         }
                     }
                 },
-                scrollBehavior = scrollBehavior,
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = NuclearTheme.colors.background,
+                        scrolledContainerColor = NuclearTheme.colors.background,
+                        navigationIconContentColor = NuclearTheme.colors.foreground,
+                        titleContentColor = NuclearTheme.colors.foreground,
+                    ),
+                modifier = Modifier.bottomRule(NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
             )
         },
     ) { scaffoldPadding ->
@@ -189,7 +205,15 @@ fun BrowseContent(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(error, color = MaterialTheme.colorScheme.error)
-                    Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                    Spacer(Modifier.height(12.dp))
+                    NuclearButton(
+                        onClick = onRetry,
+                        variant = NuclearButtonVariant.Primary,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        size = NuclearButtonSize.Default,
+                        shape = NuclearShapes.medium,
+                    ) { Text(stringResource(Res.string.retry), fontWeight = FontWeight.Bold) }
                 }
             }
 
@@ -278,13 +302,32 @@ fun BrowseContent(
                                 .then(contentFocus),
                         contentPadding =
                             PaddingValues(
-                                start = padding.calculateLeftPadding(layoutDirection) + if (categoriesOnly) 0.dp else 16.dp,
-                                top = padding.calculateTopPadding(),
-                                end = padding.calculateRightPadding(layoutDirection) + if (categoriesOnly) 0.dp else 16.dp,
+                                start =
+                                    padding.calculateLeftPadding(layoutDirection) +
+                                        when {
+                                            categoriesOnly -> 0.dp
+                                            isListOnlyPage -> 12.dp
+                                            else -> 16.dp
+                                        },
+                                top = padding.calculateTopPadding() + if (isListOnlyPage || headerContent != null) 12.dp else 8.dp,
+                                end =
+                                    padding.calculateRightPadding(layoutDirection) +
+                                        when {
+                                            categoriesOnly -> 0.dp
+                                            isListOnlyPage -> 12.dp
+                                            else -> 16.dp
+                                        },
                                 bottom = padding.calculateBottomPadding(),
                             ),
                         horizontalArrangement = Arrangement.spacedBy(GridTileSpacing),
-                        verticalArrangement = Arrangement.spacedBy(if (isDesktop && categoriesOnly) GridTileSpacing else GridRowSpacing),
+                        verticalArrangement =
+                            Arrangement.spacedBy(
+                                when {
+                                    isListOnlyPage -> 4.dp
+                                    isDesktop && categoriesOnly -> GridTileSpacing
+                                    else -> GridRowSpacing
+                                },
+                            ),
                     ) {
                         if (headerContent != null) {
                             item(key = "section_actions", span = { GridItemSpan(maxLineSpan) }) { headerContent() }
@@ -417,7 +460,15 @@ fun BrowseContent(
                             item(key = "browse_error", span = { GridItemSpan(maxLineSpan) }) {
                                 Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(error, color = MaterialTheme.colorScheme.error)
-                                    Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                                    Spacer(Modifier.height(12.dp))
+                                    NuclearButton(
+                                        onClick = onRetry,
+                                        variant = NuclearButtonVariant.Primary,
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        size = NuclearButtonSize.Default,
+                                        shape = NuclearShapes.medium,
+                                    ) { Text(stringResource(Res.string.retry), fontWeight = FontWeight.Bold) }
                                 }
                             }
                         }
@@ -444,8 +495,20 @@ private fun LoadMore(
     if (hasMore && !isLoadingMore && error == null) LaunchedEffect(Unit) { onLoadMore() }
     Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
         when {
-            isLoadingMore -> ContainedLoadingIndicator()
-            error != null -> Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+            isLoadingMore -> {
+                ContainedLoadingIndicator()
+            }
+
+            error != null -> {
+                NuclearButton(
+                    onClick = onRetry,
+                    variant = NuclearButtonVariant.Primary,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    size = NuclearButtonSize.Default,
+                    shape = NuclearShapes.medium,
+                ) { Text(stringResource(Res.string.retry), fontWeight = FontWeight.Bold) }
+            }
         }
     }
 }

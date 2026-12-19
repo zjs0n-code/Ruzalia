@@ -25,7 +25,6 @@ import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.currentAppearanceLocals
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
-import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 
 private val AccountPopupMaxWidth = 480.dp
 
@@ -107,10 +106,9 @@ fun AccountPopupDialog(
                                 Modifier
                                     .padding(16.dp)
                                     .widthIn(max = AccountPopupMaxWidth)
-                                    .fillMaxWidth()
-                                    .nuclearBorder(NuclearShapes.large),
+                                    .fillMaxWidth(),
                             shape = NuclearShapes.large,
-                            color = NuclearTheme.colors.backgroundSecondary,
+                            color = NuclearTheme.colors.background,
                         ) {
                             AccountMenuContent(
                                 isSignedIn = isSignedIn,

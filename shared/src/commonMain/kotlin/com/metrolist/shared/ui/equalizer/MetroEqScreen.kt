@@ -171,6 +171,8 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.settings.LocalSettingsPageBottomPadding
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
@@ -1350,7 +1352,13 @@ private fun DialogHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         onBack?.let {
-            IconButton(onClick = it, shapes = IconButtonDefaults.shapes()) {
+            NuclearIconButton(
+                onClick = it,
+                variant = NuclearButtonVariant.Tertiary,
+                size = 44.dp,
+                shape = NuclearShapes.medium,
+                modifier = Modifier.padding(end = 6.dp),
+            ) {
                 Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
             }
         }

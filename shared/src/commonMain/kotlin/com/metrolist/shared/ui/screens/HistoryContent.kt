@@ -125,6 +125,12 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.selection.SelectionTopBar
 import com.metrolist.shared.ui.theme.MdSpacing
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -264,10 +270,12 @@ fun HistoryContent(
             CollapsingTopAppBar(
                 title = stringResource(Res.string.history),
                 navigationIcon = {
-                    IconButton(
+                    NuclearIconButton(
                         onClick = onNavigateBack,
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
-                        shapes = IconButtonDefaults.shapes(),
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = 44.dp,
+                        shape = NuclearShapes.medium,
+                        modifier = Modifier.padding(start = 6.dp).tvFocusHighlight(NuclearShapes.medium),
                     ) {
                         Icon(
                             MetrolistIcons.AutoMirrored.Filled.ArrowBack,
@@ -278,8 +286,8 @@ fun HistoryContent(
                 actions = { headerActions() },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor = NuclearTheme.colors.background,
+                        scrolledContainerColor = NuclearTheme.colors.background,
                     ),
                 scrollBehavior = scrollBehavior,
             )
@@ -289,7 +297,14 @@ fun HistoryContent(
         if (error != null && !showFullScreenState) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(error, color = MaterialTheme.colorScheme.error, modifier = Modifier.weight(1f))
-                TextButton(onClick = onRefresh, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                NuclearButton(
+                    onClick = onRefresh,
+                    variant = NuclearButtonVariant.Primary,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    size = NuclearButtonSize.Small,
+                    shape = NuclearShapes.medium,
+                ) { Text(stringResource(Res.string.retry), fontWeight = FontWeight.Bold) }
             }
         }
         val historyBodyContent = @Composable {
@@ -298,10 +313,17 @@ fun HistoryContent(
                     Column(
                         Modifier.fillMaxSize(),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+                        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                     ) {
                         Text(error, color = MaterialTheme.colorScheme.error)
-                        Button(onClick = onRefresh, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
+                        NuclearButton(
+                            onClick = onRefresh,
+                            variant = NuclearButtonVariant.Primary,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            size = NuclearButtonSize.Default,
+                            shape = NuclearShapes.medium,
+                        ) { Text(stringResource(Res.string.retry), fontWeight = FontWeight.Bold) }
                     }
                 }
 
@@ -559,9 +581,17 @@ private fun EmptyHistory(onRefresh: (() -> Unit)?) {
             style = MaterialTheme.typography.titleMedium,
         )
         if (onRefresh != null) {
-            Spacer(Modifier.height(MdSpacing.xs))
-            FilledTonalIconButton(onClick = onRefresh, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.Outlined.Refresh, stringResource(Res.string.history_refresh))
+            Spacer(Modifier.height(MdSpacing.md))
+            NuclearButton(
+                onClick = onRefresh,
+                variant = NuclearButtonVariant.Primary,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                size = NuclearButtonSize.Default,
+                shape = NuclearShapes.medium,
+            ) {
+                Icon(MetrolistIcons.Outlined.Refresh, contentDescription = null)
+                Text(stringResource(Res.string.history_refresh), fontWeight = FontWeight.Bold)
             }
         }
     }

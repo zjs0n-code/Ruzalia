@@ -97,6 +97,9 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.AlbumContent
 import com.metrolist.shared.ui.screens.albumContentText
 import com.metrolist.shared.ui.selection.rememberSelectionState
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.ShareUrls
 import kotlinx.coroutines.CancellationException
@@ -297,10 +300,12 @@ fun AlbumScreen(
                         )
                     },
                     navigationIcon = {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = onBackClick,
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.padding(start = 6.dp).tvFocusHighlight(NuclearShapes.medium),
                         ) {
                             Icon(
                                 MetrolistIcons.AutoMirrored.Filled.ArrowBack,
@@ -309,10 +314,12 @@ fun AlbumScreen(
                         }
                     },
                     actions = {
-                        IconButton(
-                            modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
+                        NuclearIconButton(
+                            modifier = Modifier.padding(end = 6.dp).tvFocusHighlight(NuclearShapes.medium).navigationPopupSource(),
                             onClick = { showMenu = true },
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
                         ) {
                             Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_actions))
                         }

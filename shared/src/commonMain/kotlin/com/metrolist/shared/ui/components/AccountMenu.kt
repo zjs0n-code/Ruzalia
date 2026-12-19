@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,17 +24,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -88,12 +82,15 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.settings.SettingsNavigationRow
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
-import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
+import com.metrolist.shared.ui.theme.nuclear.nuclearOutlineOverlay
 import com.metrolist.shared.ui.utils.rememberCopyAppDiagnostics
-import com.metrolist.shared.ui.utils.segmentedGroupShape
-import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -175,10 +172,9 @@ fun AccountMenu(
             modifier =
                 Modifier
                     .width(menuWidth)
-                    .heightIn(max = maxMenuHeight)
-                    .nuclearBorder(NuclearShapes.large),
+                    .heightIn(max = maxMenuHeight),
             shape = NuclearShapes.large,
-            color = NuclearTheme.colors.backgroundSecondary,
+            color = NuclearTheme.colors.background,
         ) {
             AccountMenuContent(
                 isSignedIn = isSignedIn,
@@ -267,36 +263,35 @@ internal fun AccountMenuContent(
                 initialFocusRequester = initialFocusRequester,
                 focusModifier = focusModifier,
             )
-            val tokenInteraction = remember { MutableInteractionSource() }
-            val tokenPressed by tokenInteraction.collectIsPressedAsState()
-            val tokenShape = segmentedGroupShape(isFirst = false, isLast = true, pressed = tokenPressed)
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .then(focusModifier(tokenShape))
-                        .clip(tokenShape)
-                        .background(colorScheme.surfaceContainer)
-                        .clickable(interactionSource = tokenInteraction, indication = ripple(), role = Role.Button) {
-                            onDismiss(onTokenLogin)
-                        }.padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            NuclearSurface(
+                onClick = { onDismiss(onTokenLogin) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).then(focusModifier(NuclearShapes.medium)),
+                shape = NuclearShapes.medium,
+                color = NuclearTheme.colors.backgroundSecondary,
+                contentColor = NuclearTheme.colors.foreground,
+                shadow = true,
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             ) {
-                Icon(
-                    MetrolistIcons.Outlined.Token,
-                    contentDescription = null,
-                    tint = colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-                Text(
-                    stringResource(
-                        if (isSignedIn) Res.string.account_login_with_token_hint else Res.string.account_login_with_token,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colorScheme.onSurfaceVariant,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        MetrolistIcons.Outlined.Token,
+                        contentDescription = null,
+                        tint = NuclearTheme.colors.foreground,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        stringResource(
+                            if (isSignedIn) Res.string.account_login_with_token_hint else Res.string.account_login_with_token,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = NuclearTheme.colors.foreground,
+                    )
+                }
             }
         }
 
@@ -306,8 +301,8 @@ internal fun AccountMenuContent(
                     SettingsNavigationRow(
                         title = stringResource(Res.string.menu_history),
                         icon = MetrolistIcons.Filled.MusicHistory,
-                        iconSize = 28.dp,
-                        iconTint = colorScheme.primary,
+                        iconSize = 26.dp,
+                        iconTint = NuclearTheme.colors.foreground,
                         trailingContent = null,
                         first = true,
                         last = !statisticsVisible,
@@ -321,8 +316,8 @@ internal fun AccountMenuContent(
                     SettingsNavigationRow(
                         title = stringResource(Res.string.statistics),
                         icon = MetrolistIcons.Filled.SsidChart,
-                        iconSize = 28.dp,
-                        iconTint = colorScheme.primary,
+                        iconSize = 26.dp,
+                        iconTint = NuclearTheme.colors.foreground,
                         trailingContent = null,
                         first = !showHistory,
                         last = true,
@@ -340,8 +335,8 @@ internal fun AccountMenuContent(
                 SettingsNavigationRow(
                     title = stringResource(Res.string.integrations),
                     icon = MetrolistIcons.Outlined.Api,
-                    iconSize = 28.dp,
-                    iconTint = colorScheme.primary,
+                    iconSize = 26.dp,
+                    iconTint = NuclearTheme.colors.foreground,
                     trailingContent = null,
                     first = true,
                     last = false,
@@ -354,8 +349,8 @@ internal fun AccountMenuContent(
             SettingsNavigationRow(
                 title = stringResource(Res.string.settings),
                 icon = MetrolistIcons.Outlined.Settings,
-                iconSize = 28.dp,
-                iconTint = colorScheme.primary,
+                iconSize = 26.dp,
+                iconTint = NuclearTheme.colors.foreground,
                 trailingContent = null,
                 first = !showIntegrations,
                 last = true,
@@ -375,15 +370,16 @@ internal fun AccountMenuContent(
         ) {
             Text(
                 stringResource(Res.string.account_menu_title, BuildConfig.APP_VERSION),
-                modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = copyDiagnostics).padding(12.dp),
+                modifier = Modifier.heightIn(min = 40.dp).clickable(role = Role.Button, onClick = copyDiagnostics).padding(8.dp),
                 style = MaterialTheme.typography.labelLarge,
-                color = colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+                color = NuclearTheme.colors.foreground,
                 textAlign = TextAlign.Center,
             )
             Text(
                 stringResource(Res.string.account_menu_license),
                 style = MaterialTheme.typography.bodySmall,
-                color = colorScheme.onSurfaceVariant,
+                color = NuclearTheme.colors.foregroundSecondary,
                 textAlign = TextAlign.Center,
             )
         }
@@ -392,22 +388,29 @@ internal fun AccountMenuContent(
     PopupVisibility(visible = showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text(stringResource(Res.string.account_logout_confirm)) },
+            title = { Text(stringResource(Res.string.account_logout_confirm), fontWeight = FontWeight.Bold) },
             text = { Text(stringResource(Res.string.account_logout_message)) },
             confirmButton = {
-                TextButton(
+                NuclearButton(
                     onClick = {
                         showLogoutDialog = false
                         onLogout()
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    variant = NuclearButtonVariant.Danger,
+                    size = NuclearButtonSize.Small,
+                    shape = NuclearShapes.medium,
                 ) {
-                    Text(stringResource(Res.string.action_logout), color = colorScheme.error)
+                    Text(stringResource(Res.string.action_logout), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showLogoutDialog = false }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.cancel))
+                NuclearButton(
+                    onClick = { showLogoutDialog = false },
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = NuclearButtonSize.Small,
+                    shape = NuclearShapes.medium,
+                ) {
+                    Text(stringResource(Res.string.cancel), fontWeight = FontWeight.Bold)
                 }
             },
         )
@@ -452,7 +455,7 @@ private fun AccountMenuGroup(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
 }
 
 @Composable
@@ -470,18 +473,12 @@ private fun AccountMenuHero(
     focusModifier: @Composable (Shape) -> Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val heroShape = segmentedGroupShape(isFirst = true, isLast = false, pressed = false)
-    val avatarShape = MaterialShapes.Cookie9Sided.toPolygonShape()
-    val reveal = remember { Animatable(0f) }
-    val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
-    LaunchedEffect(Unit) { reveal.animateTo(1f, spatial) }
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val pressScale by animateFloatAsState(
-        if (pressed) 0.94f else 1f,
-        MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "accountHeroPress",
-    )
+    val heroShape = NuclearShapes.medium
+    val avatarShape = CircleShape
+    val heroFill = if (!isSignedIn) colorScheme.primaryContainer else NuclearTheme.colors.backgroundSecondary
+    val heroInk = if (!isSignedIn) colorScheme.onPrimaryContainer else NuclearTheme.colors.foreground
+    val avatarFill = if (!isSignedIn) NuclearTheme.colors.backgroundSecondary else colorScheme.primaryContainer
+    val avatarInk = if (!isSignedIn) NuclearTheme.colors.foreground else colorScheme.onPrimaryContainer
     val title =
         if (isSignedIn) {
             accountName?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.account_user_icon)
@@ -492,83 +489,82 @@ private fun AccountMenuHero(
     val avatarAction = stringResource(if (isSignedIn) Res.string.switch_youtube_channel else Res.string.account_sign_in)
     val avatarDescription = stringResource(Res.string.account_user_icon)
 
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .then(focusModifier(heroShape))
-                .clip(heroShape)
-                .background(colorScheme.surfaceContainer)
-                .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
-                .padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = if (isSignedIn) 4.dp else 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    NuclearSurface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().then(focusModifier(heroShape)),
+        shape = heroShape,
+        color = heroFill,
+        contentColor = heroInk,
+        shadow = true,
+        contentPadding = PaddingValues(start = 16.dp, top = 14.dp, bottom = 14.dp, end = if (isSignedIn) 10.dp else 16.dp),
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(64.dp)
-                    .then(initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
-                    .then(focusModifier(avatarShape))
-                    .clip(avatarShape)
-                    .clickable(role = Role.Button, onClickLabel = avatarAction, onClick = onAvatarClick)
-                    .semantics { contentDescription = avatarDescription }
-                    .graphicsLayer {
-                        val value = reveal.value
-                        val scale = (0.6f + 0.4f * value) * pressScale
-                        scaleX = scale
-                        scaleY = scale
-                        rotationZ = (1f - value) * -45f
-                    },
-            contentAlignment = Alignment.Center,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.fillMaxSize().clip(avatarShape).background(colorScheme.primary))
-            if (isSignedIn && !accountImageUrl.isNullOrBlank()) {
-                AsyncImage(
-                    url = accountImageUrl,
-                    modifier = Modifier.size(56.dp).clip(avatarShape),
-                    shape = avatarShape,
-                )
-            } else {
-                Icon(
-                    MetrolistIcons.Outlined.AccountCircle,
-                    contentDescription = null,
-                    tint = colorScheme.onPrimary,
-                    modifier = Modifier.size(32.dp),
-                )
+            Box(
+                modifier =
+                    Modifier
+                        .size(56.dp)
+                        .then(initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
+                        .then(focusModifier(avatarShape))
+                        .clip(avatarShape)
+                        .background(avatarFill)
+                        .nuclearOutlineOverlay(avatarShape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth)
+                        .clickable(role = Role.Button, onClickLabel = avatarAction, onClick = onAvatarClick)
+                        .semantics { contentDescription = avatarDescription },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isSignedIn && !accountImageUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        url = accountImageUrl,
+                        modifier = Modifier.fillMaxSize().clip(avatarShape),
+                        shape = avatarShape,
+                    )
+                } else {
+                    Icon(
+                        MetrolistIcons.Outlined.AccountCircle,
+                        contentDescription = null,
+                        tint = avatarInk,
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
             }
-        }
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            subtitle?.let {
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colorScheme.onSurfaceVariant,
+                    title,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = heroInk,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                subtitle?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = NuclearTheme.colors.foregroundSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
-        }
-        if (isSignedIn) {
-            IconButton(
-                onClick = onLogout,
-                enabled = !isLoggingOut,
-                modifier = Modifier.size(48.dp).then(focusModifier(CircleShape)).navigationPopupSource(),
-                colors = IconButtonDefaults.iconButtonColors(contentColor = colorScheme.error),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                Icon(
-                    MetrolistIcons.AutoMirrored.Outlined.Logout,
-                    contentDescription = stringResource(Res.string.action_logout),
-                )
+            if (isSignedIn) {
+                NuclearIconButton(
+                    onClick = onLogout,
+                    enabled = !isLoggingOut,
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = 44.dp,
+                    shape = NuclearShapes.medium,
+                    contentColor = NuclearTheme.colors.accents.red,
+                    modifier = Modifier.then(focusModifier(NuclearShapes.medium)).navigationPopupSource(),
+                ) {
+                    Icon(
+                        MetrolistIcons.AutoMirrored.Outlined.Logout,
+                        contentDescription = stringResource(Res.string.action_logout),
+                    )
+                }
             }
         }
     }

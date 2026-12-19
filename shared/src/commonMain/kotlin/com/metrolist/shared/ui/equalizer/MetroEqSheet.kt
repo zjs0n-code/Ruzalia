@@ -32,6 +32,9 @@ import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -69,7 +72,13 @@ fun MetroEqSheet(
                     navigationIcon =
                         if (tempoPitch) {
                             {
-                                IconButton(onClick = { showTempoPitch = false }, shapes = IconButtonDefaults.shapes()) {
+                                NuclearIconButton(
+                                    onClick = { showTempoPitch = false },
+                                    variant = NuclearButtonVariant.Tertiary,
+                                    size = 44.dp,
+                                    shape = NuclearShapes.medium,
+                                    modifier = Modifier.padding(start = 6.dp),
+                                ) {
                                     Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                                 }
                             }

@@ -191,6 +191,15 @@ import com.metrolist.shared.ui.statistics.StatisticsShareDialog
 import com.metrolist.shared.ui.statistics.epochRange
 import com.metrolist.shared.ui.statistics.rememberStatisticsFormatter
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.contentColorOn
+import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
@@ -410,12 +419,18 @@ fun WrappedScreen(
     NavigationBackHandler(onBack = onBack)
     MaterialTheme(motionScheme = MotionScheme.expressive(), typography = wrappedTypography()) {
         val title = stringResource(Res.string.wrapped)
-        Surface(Modifier.fillMaxSize().semantics { paneTitle = title }) {
+        Surface(Modifier.fillMaxSize().semantics { paneTitle = title }, color = NuclearTheme.colors.background) {
             val result = snapshot
             if (loadFailed || result == null || result.totals.playCount == 0) {
                 Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
                     if (showBackButton || desktopLayout) {
-                        IconButton(onClick = onBack, modifier = Modifier.padding(8.dp)) {
+                        NuclearIconButton(
+                            onClick = onBack,
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.padding(8.dp),
+                        ) {
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                         }
                     }
@@ -741,21 +756,33 @@ private fun WrappedReport(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = onBack) {
+                    NuclearIconButton(
+                        onClick = onBack,
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = 44.dp,
+                        shape = NuclearShapes.medium,
+                    ) {
                         Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                     }
                     Text(
                         stringResource(Res.string.wrapped),
                         Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                        fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     WrappedSoundtrackButton(soundtrack, foreground, MaterialTheme.colorScheme.surface)
-                    FilledTonalButton(onClick = { sharing = true }, shapes = ButtonDefaults.shapes()) {
+                    NuclearButton(
+                        onClick = { sharing = true },
+                        variant = NuclearButtonVariant.Primary,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        size = NuclearButtonSize.Default,
+                        shape = NuclearShapes.medium,
+                    ) {
                         Icon(MetrolistIcons.Outlined.Share, null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(Res.string.wrapped_share_summary))
+                        Text(stringResource(Res.string.wrapped_share_summary), fontWeight = FontWeight.Bold)
                     }
                 }
                 val grid = rememberLazyGridState()
@@ -775,7 +802,11 @@ private fun WrappedReport(
                     items(chapters, key = { it.name }, span = {
                         GridItemSpan(if (it == WrappedChapter.COVER || it == WrappedChapter.SUMMARY) maxLineSpan else 1)
                     }) { chapter ->
-                        Surface(shape = RoundedCornerShape(32.dp), color = Color.Transparent) {
+                        Surface(
+                            modifier = Modifier.nuclearBorder(NuclearShapes.large),
+                            shape = NuclearShapes.large,
+                            color = Color.Transparent,
+                        ) {
                             Box {
                                 WrappedBackdrop(listOf(chapter), { 0f }, false, Modifier.matchParentSize())
                                 WrappedChapterContent(
@@ -911,7 +942,13 @@ private fun WrappedReport(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (showBackButton) {
-                    IconButton(onClick = onBack) {
+                    NuclearIconButton(
+                        onClick = onBack,
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = 44.dp,
+                        shape = NuclearShapes.medium,
+                        modifier = Modifier.padding(start = 4.dp),
+                    ) {
                         Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                     }
                 }
@@ -973,24 +1010,16 @@ private fun WrappedSoundtrackButton(
     background: Color,
 ) {
     val label = stringResource(Res.string.wrapped_soundtrack)
-    FilledIconToggleButton(
-        checked = soundtrack.enabled,
-        onCheckedChange = { soundtrack.toggle() },
+    NuclearIconButton(
+        onClick = { soundtrack.toggle() },
         enabled = soundtrack.enabled || (soundtrack.available && !soundtrack.loading),
-        shapes = IconButtonDefaults.toggleableShapes(),
-        colors =
-            IconButtonDefaults.filledIconToggleButtonColors(
-                containerColor = foreground.copy(alpha = 0.14f),
-                contentColor = foreground,
-                checkedContainerColor = foreground,
-                checkedContentColor = background,
-                disabledContainerColor = foreground.copy(alpha = 0.08f),
-                disabledContentColor = foreground.copy(alpha = 0.38f),
-            ),
+        variant = if (soundtrack.enabled) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+        size = 44.dp,
+        shape = NuclearShapes.medium,
         modifier = Modifier.semantics { contentDescription = label },
     ) {
         if (soundtrack.enabled && soundtrack.loading) {
-            LoadingIndicator(Modifier.size(28.dp), color = background)
+            LoadingIndicator(Modifier.size(24.dp), color = NuclearTheme.colors.contentColorOn(NuclearTheme.colors.primary))
         } else {
             Icon(
                 if (soundtrack.enabled) MetrolistIcons.AutoMirrored.Filled.VolumeUp else MetrolistIcons.AutoMirrored.Filled.VolumeOff,
@@ -1792,34 +1821,50 @@ private fun WrappedRankings(
     motionEnabled: Boolean,
 ) {
     val formatter = rememberStatisticsFormatter()
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEachIndexed { index, item ->
-            Row(
-                Modifier.fillMaxWidth().wrappedEntrance(visible, motionEnabled, index + 5).padding(vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            NuclearSurface(
+                modifier = Modifier.fillMaxWidth().wrappedEntrance(visible, motionEnabled, index + 5),
+                shape = NuclearShapes.medium,
+                color = NuclearTheme.colors.backgroundSecondary,
+                contentColor = NuclearTheme.colors.foreground,
+                shadow = true,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
             ) {
-                Text(
-                    formatter.number((startRank + index).toLong()),
-                    Modifier.widthIn(min = 32.dp),
-                    style = wrappedNumberStyle().copy(fontSize = 28.sp),
-                )
-                WrappedArtwork(
-                    item,
-                    Modifier.size(52.dp),
-                    if (item.circularArtwork) statisticsArtworkShape(item, startRank + index - 1) else RoundedCornerShape(10.dp),
-                )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
-                        item.title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        formatter.number((startRank + index).toLong()),
+                        Modifier.widthIn(min = 28.dp),
+                        color = NuclearTheme.colors.foreground,
+                        style = wrappedNumberStyle().copy(fontSize = 24.sp, fontWeight = FontWeight.Black),
                     )
-                    Text(item.subtitle, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    WrappedArtwork(
+                        item,
+                        Modifier.size(48.dp),
+                        if (item.circularArtwork) CircleShape else NuclearShapes.small,
+                    )
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            item.title,
+                            color = NuclearTheme.colors.foreground,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            item.subtitle,
+                            color = NuclearTheme.colors.foregroundSecondary,
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
-            if (index < items.lastIndex) HorizontalDivider(thickness = 2.dp, color = palette.ink.copy(alpha = 0.18f))
         }
     }
 }
@@ -1883,14 +1928,20 @@ private fun WrappedSummary(
         visible,
         motionEnabled,
     )
-    Button(
+    NuclearButton(
         onClick = onShare,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-        shapes = ButtonDefaults.shapes(),
-        colors = ButtonDefaults.buttonColors(containerColor = palette.ink, contentColor = palette.background),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        variant = NuclearButtonVariant.Primary,
+        color = palette.ink,
+        contentColor = palette.background,
+        size = NuclearButtonSize.Large,
+        shape = NuclearShapes.medium,
     ) {
         Icon(MetrolistIcons.Outlined.Share, null)
-        Spacer(Modifier.width(10.dp))
-        Text(stringResource(Res.string.wrapped_share_summary), style = wrappedLabelStyle(), maxLines = 1)
+        Text(
+            stringResource(Res.string.wrapped_share_summary),
+            style = wrappedLabelStyle().copy(fontWeight = FontWeight.ExtraBold),
+            maxLines = 1,
+        )
     }
 }

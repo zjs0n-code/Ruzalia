@@ -2,14 +2,7 @@
 
 package com.metrolist.shared.ui.listentogether
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,22 +14,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -46,7 +33,11 @@ import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.utils.segmentedGroupShape
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
 
@@ -63,12 +54,19 @@ fun SettingsSubScreen(
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = NuclearTheme.colors.background,
         topBar = {
             CollapsingTopAppBar(
                 title = title,
                 navigationIcon = {
                     if (onNavigateBack != null) {
-                        IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+                        NuclearIconButton(
+                            onClick = onNavigateBack,
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.padding(start = 6.dp),
+                        ) {
                             Icon(
                                 MetrolistIcons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.back),
@@ -78,8 +76,8 @@ fun SettingsSubScreen(
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = NuclearTheme.colors.background,
+                        scrolledContainerColor = NuclearTheme.colors.background,
                     ),
                 scrollBehavior = scrollBehavior,
             )
@@ -114,9 +112,9 @@ internal fun SettingsSubScreenGroup(
         title?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, end = 32.dp, top = 24.dp, bottom = 12.dp),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = NuclearTheme.colors.foreground,
+                modifier = Modifier.padding(start = 16.dp, end = 32.dp, top = 20.dp, bottom = 10.dp),
             )
         }
         content()
@@ -132,13 +130,11 @@ internal fun SettingsSubScreenGroup(
     SettingsSubScreenGroup(title) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items.forEachIndexed { index, item ->
+            items.forEach { item ->
                 SettingsSubScreenItemRow(
                     item = item,
-                    isFirst = index == 0,
-                    isLast = index == items.lastIndex,
                     horizontalPadding = horizontalPadding,
                 )
             }
@@ -146,61 +142,47 @@ internal fun SettingsSubScreenGroup(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SettingsSubScreenItemRow(
     item: SettingsSubScreenItem,
-    isFirst: Boolean,
-    isLast: Boolean,
     horizontalPadding: Dp = 16.dp,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val shape = segmentedGroupShape(isFirst, isLast, isPressed)
-    val isFocused by interactionSource.collectIsFocusedAsState()
-    val backgroundColor by animateColorAsState(
-        if (isPressed || isFocused) {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
-    )
-
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = horizontalPadding)
-                .clip(shape)
-                .background(backgroundColor)
-                .focusOutline(shape)
-                .clickable(
-                    interactionSource = interactionSource,
-                    enabled = item.onClick != null,
-                    onClick = { item.onClick?.invoke() },
-                ).padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val shape = NuclearShapes.medium
+    NuclearSurface(
+        onClick = item.onClick,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding).focusOutline(shape),
+        shape = shape,
+        color = NuclearTheme.colors.backgroundSecondary,
+        contentColor = NuclearTheme.colors.foreground,
+        shadow = true,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
     ) {
-        item.leadingContent?.let {
-            it()
-            Spacer(Modifier.width(16.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Medium),
-            )
-            item.description?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            item.leadingContent?.let {
+                it()
+                Spacer(Modifier.width(14.dp))
             }
-        }
-        item.trailingContent?.let {
-            Spacer(Modifier.width(8.dp))
-            it()
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = NuclearTheme.colors.foreground,
+                )
+                item.description?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NuclearTheme.colors.foregroundSecondary,
+                    )
+                }
+            }
+            item.trailingContent?.let {
+                Spacer(Modifier.width(8.dp))
+                it()
+            }
         }
     }
 }

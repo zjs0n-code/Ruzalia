@@ -3,14 +3,12 @@
 package com.metrolist.shared.ui.menu
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.more_options
@@ -28,6 +27,9 @@ import com.metrolist.shared.ui.components.DropdownMenuPopup
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,10 +58,12 @@ fun BuiltinPlaylistMenuButton(
     var expanded by remember { mutableStateOf(false) }
     val playlist = builtin.playlist(stringResource(builtin.title))
     Box {
-        IconButton(
-            modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
+        NuclearIconButton(
+            modifier = Modifier.padding(end = 6.dp).tvFocusHighlight(NuclearShapes.medium).navigationPopupSource(),
             onClick = { expanded = true },
-            shapes = IconButtonDefaults.shapes(),
+            variant = NuclearButtonVariant.Tertiary,
+            size = 44.dp,
+            shape = NuclearShapes.medium,
         ) {
             Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
         }

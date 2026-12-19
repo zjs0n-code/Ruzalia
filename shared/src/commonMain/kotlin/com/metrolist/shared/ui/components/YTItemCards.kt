@@ -891,7 +891,7 @@ fun YTListItem(
     clickableMetadata: Boolean = true,
     enabled: Boolean = !item.isUnavailable,
     compactSongSubtitle: Boolean = false,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
     onAlbumPlay: (() -> Unit)? = null,
 ) {
     if (item.isHiddenByAiLabel()) return
@@ -1098,7 +1098,7 @@ fun YTListItem(
             } else if (onShowMenu != null) {
                 Spacer(Modifier.width(8.dp))
                 NuclearIconButton(
-                    modifier = Modifier.padding(end = 4.dp).navigationPopupSource(),
+                    modifier = Modifier.padding(end = 2.dp).navigationPopupSource(),
                     onClick = onShowMenu,
                     variant = NuclearButtonVariant.Tertiary,
                     size = 40.dp,
@@ -1116,7 +1116,7 @@ fun YTListItem(
         rowContent()
     } else {
         NuclearSurface(
-            modifier = modifier.padding(horizontal = 8.dp, vertical = 3.dp).fillMaxWidth(),
+            modifier = modifier.padding(vertical = 2.dp).fillMaxWidth(),
             shape = rowShape,
             color = rowContainerColor,
             contentColor = contentColor,

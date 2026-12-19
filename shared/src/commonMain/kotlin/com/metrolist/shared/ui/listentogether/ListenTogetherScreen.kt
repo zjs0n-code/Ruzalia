@@ -275,9 +275,18 @@ import com.metrolist.shared.ui.settings.SettingsTone
 import com.metrolist.shared.ui.settings.SettingsUiRegistryBuilder
 import com.metrolist.shared.ui.settings.integrationStatus
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.bottomRule
+import com.metrolist.shared.ui.theme.nuclear.contentColorOn
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
+import com.metrolist.shared.ui.theme.nuclear.nuclearOutlineOverlay
+import com.metrolist.shared.ui.theme.nuclear.rememberNuclearSpaceMono
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -644,22 +653,29 @@ fun ListenTogetherServerScreen(
         onNavigateBack = onNavigateBack,
         bottomInset = bottomInset,
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            NuclearButton(
                 modifier = Modifier.navigationPopupSource(),
                 onClick = { showCustomServerDialog = true },
-                shape = ButtonRadius,
-                icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
-                text = { Text(stringResource(Res.string.listen_together_add_custom_server)) },
-            )
+                variant = NuclearButtonVariant.Primary,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                size = NuclearButtonSize.Large,
+                shape = NuclearShapes.medium,
+            ) {
+                Icon(MetrolistIcons.Default.Add, contentDescription = null)
+                Text(stringResource(Res.string.listen_together_add_custom_server), fontWeight = FontWeight.Bold)
+            }
         },
     ) {
         SettingsSubScreenGroup(title = stringResource(Res.string.listen_together_servers)) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 servers.forEach { server ->
-                    Surface(
+                    NuclearSurface(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                         shape = GroupShape,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        color = NuclearTheme.colors.backgroundSecondary,
+                        contentColor = NuclearTheme.colors.foreground,
+                        shadow = true,
                     ) {
                         ServerRow(
                             server = server,
@@ -795,13 +811,18 @@ fun ListenTogetherBlockedUsersScreen(
         onNavigateBack = onNavigateBack,
         bottomInset = bottomInset,
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            NuclearButton(
                 modifier = Modifier.navigationPopupSource(),
                 onClick = { showBlockDialog = true },
-                shape = ButtonRadius,
-                icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
-                text = { Text(stringResource(Res.string.block)) },
-            )
+                variant = NuclearButtonVariant.Primary,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                size = NuclearButtonSize.Large,
+                shape = NuclearShapes.medium,
+            ) {
+                Icon(MetrolistIcons.Default.Add, contentDescription = null)
+                Text(stringResource(Res.string.block), fontWeight = FontWeight.Bold)
+            }
         },
     ) {
         if (blockedUsers.isEmpty()) {
@@ -819,7 +840,12 @@ fun ListenTogetherBlockedUsersScreen(
                         SettingsSubScreenItem(
                             title = username,
                             trailingContent = {
-                                IconButton(onClick = { manager.unblockUser(username) }, shapes = IconButtonDefaults.shapes()) {
+                                NuclearIconButton(
+                                    onClick = { manager.unblockUser(username) },
+                                    variant = NuclearButtonVariant.Tertiary,
+                                    size = 40.dp,
+                                    shape = NuclearShapes.medium,
+                                ) {
                                     Icon(MetrolistIcons.Rounded.LockOpen, contentDescription = stringResource(Res.string.unblock))
                                 }
                             },
@@ -871,12 +897,15 @@ fun ListenTogetherLogsScreen(
         onNavigateBack = onNavigateBack,
         bottomInset = bottomInset,
         floatingActionButton = {
-            ExtendedFloatingActionButton(
+            NuclearButton(
                 onClick = { manager.clearLogs() },
-                shape = ButtonRadius,
-                icon = { Icon(MetrolistIcons.Filled.Close, contentDescription = null) },
-                text = { Text(stringResource(Res.string.clear)) },
-            )
+                variant = NuclearButtonVariant.Tertiary,
+                size = NuclearButtonSize.Large,
+                shape = NuclearShapes.medium,
+            ) {
+                Icon(MetrolistIcons.Filled.Close, contentDescription = null)
+                Text(stringResource(Res.string.clear), fontWeight = FontWeight.Bold)
+            }
         },
     ) {
         Row(
@@ -885,14 +914,17 @@ fun ListenTogetherLogsScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             onShareText?.let { shareText ->
-                Button(
+                NuclearButton(
                     onClick = { shareText(logText) },
+                    variant = NuclearButtonVariant.Primary,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    size = NuclearButtonSize.Large,
+                    shape = NuclearShapes.medium,
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Icon(MetrolistIcons.Outlined.Share, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(Res.string.listen_together_share_logs))
+                    Text(stringResource(Res.string.listen_together_share_logs), fontWeight = FontWeight.Bold)
                 }
             }
             val logsLabel = stringResource(Res.string.listen_together_logs)
@@ -1111,18 +1143,19 @@ private fun TabHeading(
     hint: String,
 ) {
     Column(
-        modifier = Modifier.padding(top = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineMediumEmphasized,
             fontWeight = FontWeight.ExtraBold,
+            color = NuclearTheme.colors.foreground,
         )
         Text(
             text = hint,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = NuclearTheme.colors.foregroundSecondary,
         )
     }
 }
@@ -1132,18 +1165,22 @@ private fun ExpressiveButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: ButtonColors = ButtonDefaults.buttonColors(),
+    colors: ButtonColors? = null,
     content: @Composable () -> Unit,
 ) {
-    Button(
+    val fill = colors?.containerColor ?: MaterialTheme.colorScheme.primaryContainer
+    val ink = colors?.contentColor ?: MaterialTheme.colorScheme.onPrimaryContainer
+    NuclearButton(
         onClick = onClick,
-        modifier = modifier.heightIn(min = ButtonDefaults.MediumContainerHeight).tvFocusHighlight(CircleShape),
+        modifier = modifier.heightIn(min = 52.dp).tvFocusHighlight(NuclearShapes.medium),
         enabled = enabled,
-        shapes = ButtonDefaults.shapes(),
-        colors = colors,
-        contentPadding = ButtonDefaults.MediumContentPadding,
+        variant = NuclearButtonVariant.Primary,
+        color = fill,
+        contentColor = ink,
+        size = NuclearButtonSize.Large,
+        shape = NuclearShapes.medium,
     ) {
-        ProvideTextStyle(MaterialTheme.typography.titleMedium) { content() }
+        ProvideTextStyle(MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold)) { content() }
     }
 }
 
@@ -1154,13 +1191,15 @@ private fun ExpressiveOutlinedButton(
     enabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    OutlinedButton(
+    NuclearButton(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp).tvFocusHighlight(CircleShape),
+        modifier = modifier.heightIn(min = 44.dp).tvFocusHighlight(NuclearShapes.medium),
         enabled = enabled,
-        shapes = ButtonDefaults.shapes(),
+        variant = NuclearButtonVariant.Tertiary,
+        size = NuclearButtonSize.Default,
+        shape = NuclearShapes.medium,
     ) {
-        ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
+        ProvideTextStyle(MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)) { content() }
     }
 }
 
@@ -1169,7 +1208,6 @@ private fun HeroHeader(
     compact: Boolean,
     onIconDoubleTap: (() -> Unit)?,
 ) {
-    val cookie = MaterialShapes.Cookie9Sided.toPolygonShape()
     val currentDoubleTap by rememberUpdatedState(onIconDoubleTap)
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -1178,36 +1216,44 @@ private fun HeroHeader(
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(
                 text = stringResource(Res.string.listen_together).replaceFirst(' ', '\n'),
-                style = if (compact) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineLarge,
+                style =
+                    if (compact) {
+                        MaterialTheme.typography.headlineMediumEmphasized
+                    } else {
+                        MaterialTheme.typography.headlineLargeEmphasized
+                    },
                 fontWeight = FontWeight.ExtraBold,
+                color = NuclearTheme.colors.foreground,
                 lineHeight = if (compact) 30.sp else 36.sp,
             )
             Text(
                 text = stringResource(Res.string.listen_together_entry_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = NuclearTheme.colors.foregroundSecondary,
             )
         }
-        Box(
+        NuclearSurface(
+            shape = NuclearShapes.large,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            shadow = true,
+            contentAlignment = Alignment.Center,
             modifier =
                 Modifier
-                    .size(if (compact) 64.dp else 80.dp)
-                    .clip(cookie)
-                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .size(if (compact) 64.dp else 76.dp)
                     .pointerInput(Unit) {
                         detectTapGestures(onDoubleTap = { currentDoubleTap?.invoke() })
                     },
-            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = MetrolistIcons.Outlined.Group,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(if (compact) 32.dp else 40.dp),
+                modifier = Modifier.size(if (compact) 30.dp else 36.dp),
             )
         }
     }
@@ -1230,13 +1276,16 @@ private fun UsernameRow(
     onEdit: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Surface(
-            modifier = Modifier.fillMaxWidth().nuclearBorder(NuclearShapes.medium),
+        NuclearSurface(
+            modifier = Modifier.fillMaxWidth(),
             shape = NuclearShapes.medium,
             color = NuclearTheme.colors.backgroundSecondary,
+            contentColor = NuclearTheme.colors.foreground,
+            shadow = true,
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -1245,7 +1294,8 @@ private fun UsernameRow(
                         Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .nuclearOutlineOverlay(CircleShape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -1256,6 +1306,7 @@ private fun UsernameRow(
                                 ?.toString()
                                 .orEmpty(),
                         style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
@@ -1263,31 +1314,33 @@ private fun UsernameRow(
                     Text(
                         text = username.ifBlank { stringResource(Res.string.not_set) },
                         style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
+                        color = NuclearTheme.colors.foreground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = stringResource(Res.string.username),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = NuclearTheme.colors.foregroundSecondary,
                     )
                 }
-                OutlinedButton(
+                NuclearButton(
                     onClick = onEdit,
-                    modifier = Modifier.heightIn(min = ButtonDefaults.MinHeight).tvFocusHighlight(CircleShape),
-                    shapes = ButtonDefaults.shapes(),
-                    contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = NuclearButtonSize.Small,
+                    shape = NuclearShapes.medium,
+                    modifier = Modifier.tvFocusHighlight(NuclearShapes.medium),
                 ) {
                     Icon(
                         imageVector = MetrolistIcons.Outlined.Edit,
                         contentDescription = null,
-                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                        modifier = Modifier.size(16.dp),
                     )
-                    Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
                     Text(
                         text = stringResource(Res.string.edit),
                         style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
@@ -1337,28 +1390,30 @@ private fun HostJoinTabs(
     onSelectHost: () -> Unit,
     onSelectJoin: () -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(NuclearShapes.medium)
-                .background(NuclearTheme.colors.backgroundSecondary)
-                .nuclearBorder(NuclearShapes.medium)
-                .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    NuclearSurface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = NuclearShapes.medium,
+        color = NuclearTheme.colors.backgroundSecondary,
+        shadow = true,
+        contentPadding = PaddingValues(4.dp),
     ) {
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_host_action),
-            selected = !joinSelected,
-            onClick = onSelectHost,
-            modifier = Modifier.weight(1f),
-        )
-        ExpressiveTab(
-            text = stringResource(Res.string.listen_together_join_tab),
-            selected = joinSelected,
-            onClick = onSelectJoin,
-            modifier = Modifier.weight(1f),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            ExpressiveTab(
+                text = stringResource(Res.string.listen_together_host_action),
+                selected = !joinSelected,
+                onClick = onSelectHost,
+                modifier = Modifier.weight(1f),
+            )
+            ExpressiveTab(
+                text = stringResource(Res.string.listen_together_join_tab),
+                selected = joinSelected,
+                onClick = onSelectJoin,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 
@@ -1369,33 +1424,21 @@ private fun ExpressiveTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ToggleButton(
-        checked = selected,
-        onCheckedChange = { onClick() },
-        shapes =
-            ToggleButtonShapes(
-                shape = ToggleButtonDefaults.shape,
-                pressedShape = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight).pressedShape,
-                checkedShape = ToggleButtonDefaults.shape,
-            ),
-        colors =
-            ToggleButtonDefaults.colors(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                checkedContainerColor = MaterialTheme.colorScheme.primary,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-        modifier =
-            modifier
-                .heightIn(
-                    min = ButtonDefaults.MediumContainerHeight,
-                ).tvFocusHighlight(CircleShape)
-                .clip(ToggleButtonDefaults.shape),
+    NuclearSurface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 46.dp).tvFocusHighlight(NuclearShapes.medium),
+        shape = NuclearShapes.medium,
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else NuclearTheme.colors.foregroundSecondary,
+        borderColor = if (selected) NuclearTheme.colors.border else Color.Transparent,
+        borderWidth = if (selected) NuclearTheme.metrics.borderWidth else 0.dp,
+        shadow = selected,
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold,
             maxLines = 1,
         )
     }
@@ -1486,30 +1529,43 @@ private fun RoomCodeInput(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(cellSpacing),
                         ) {
+                            val monoFamily = rememberNuclearSpaceMono()
                             repeat(length) { index ->
                                 val isActive = focused && index == value.length.coerceAtMost(length - 1)
                                 val borderColor =
                                     when {
                                         error != null -> MaterialTheme.colorScheme.error
-                                        isActive || index < value.length -> MaterialTheme.colorScheme.primary
-                                        else -> MaterialTheme.colorScheme.outlineVariant
+                                        isActive -> NuclearTheme.colors.border
+                                        else -> NuclearTheme.colors.border
                                     }
                                 Box(
                                     modifier =
                                         Modifier
                                             .weight(1f)
                                             .height(cellHeight)
-                                            .clip(RoundedCornerShape(14.dp))
+                                            .clip(NuclearShapes.small)
                                             .background(
-                                                if (isActive) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent,
-                                            ).border(if (isActive) 2.dp else 1.dp, borderColor, RoundedCornerShape(14.dp)),
+                                                if (isActive) {
+                                                    MaterialTheme.colorScheme.primaryContainer
+                                                } else if (index < value.length) {
+                                                    NuclearTheme.colors.backgroundSecondary
+                                                } else {
+                                                    NuclearTheme.colors.backgroundInput
+                                                },
+                                            ).border(NuclearTheme.metrics.borderWidth, borderColor, NuclearShapes.small),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
                                         text = value.getOrNull(index)?.toString().orEmpty(),
                                         style = cellStyle,
-                                        fontFamily = FontFamily.Monospace,
+                                        fontFamily = monoFamily,
                                         fontWeight = FontWeight.Bold,
+                                        color =
+                                            if (isActive) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                NuclearTheme.colors.foreground
+                                            },
                                         maxLines = 1,
                                         softWrap = false,
                                     )
@@ -1529,8 +1585,8 @@ private fun SectionTitle(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.Bold,
+        color = NuclearTheme.colors.foreground,
         modifier = Modifier.padding(start = 4.dp),
     )
 }
@@ -1578,7 +1634,7 @@ private fun ListenTogetherRoomScreen(
                 val link = manager.roomLink(useParty = false) ?: ShareUrls.party(roomState.roomCode, false)
                 onCopyText(copyLinkLabel, link)
             }
-            IconButton(
+            NuclearIconButton(
                 onClick = {
                     if (isShiftPressed) {
                         shareParty()
@@ -1586,10 +1642,13 @@ private fun ListenTogetherRoomScreen(
                         shareNormal()
                     }
                 },
-                shapes = IconButtonDefaults.shapes(),
+                variant = NuclearButtonVariant.Tertiary,
+                size = 44.dp,
+                shape = NuclearShapes.medium,
                 modifier =
                     Modifier
-                        .tvFocusHighlight(CircleShape)
+                        .padding(end = 6.dp)
+                        .tvFocusHighlight(NuclearShapes.medium)
                         .pointerInput(Unit) {
                             awaitPointerEventScope {
                                 while (true) {
@@ -1866,8 +1925,8 @@ private fun LeaveRoomButton(
             modifier = Modifier.widthIn(min = 200.dp),
             colors =
                 ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    containerColor = NuclearTheme.colors.accents.red,
+                    contentColor = NuclearTheme.colors.contentColorOn(NuclearTheme.colors.accents.red),
                 ),
         ) {
             Icon(
@@ -1896,26 +1955,44 @@ private fun ListenTogetherScaffold(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val navigationIcon: @Composable () -> Unit = {
         if (onNavigateBack != null) {
-            IconButton(onClick = onNavigateBack, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = IconButtonDefaults.shapes()) {
+            NuclearIconButton(
+                onClick = onNavigateBack,
+                variant = NuclearButtonVariant.Tertiary,
+                size = 44.dp,
+                shape = NuclearShapes.medium,
+                modifier = Modifier.padding(start = 6.dp).tvFocusHighlight(NuclearShapes.medium),
+            ) {
                 Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
             }
         }
     }
     val colors =
         TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = NuclearTheme.colors.background,
+            scrolledContainerColor = NuclearTheme.colors.background,
+            navigationIconContentColor = NuclearTheme.colors.foreground,
+            titleContentColor = NuclearTheme.colors.foreground,
+            actionIconContentColor = NuclearTheme.colors.foreground,
         )
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = NuclearTheme.colors.background,
         topBar = {
             if (onNavigateBack != null || title.isNotBlank() || actions != null) {
                 TopAppBar(
-                    title = { Text(title, fontWeight = FontWeight.SemiBold) },
+                    title = {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.titleLargeEmphasized,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.padding(start = 6.dp),
+                        )
+                    },
                     navigationIcon = navigationIcon,
                     actions = actions ?: {},
                     colors = colors,
                     scrollBehavior = scrollBehavior,
+                    modifier = Modifier.bottomRule(NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
                 )
             }
         },
@@ -1958,28 +2035,32 @@ private fun RoomCodeCard(
     roomCode: String,
     onCopyCode: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().nuclearBorder(NuclearShapes.large),
+    val monoFamily = rememberNuclearSpaceMono()
+    NuclearSurface(
+        modifier = Modifier.fillMaxWidth(),
         shape = NuclearShapes.large,
         color = NuclearTheme.colors.backgroundSecondary,
+        contentColor = NuclearTheme.colors.foreground,
+        shadow = true,
+        contentPadding = PaddingValues(20.dp),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
                 stringResource(Res.string.listen_together_room_code),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = NuclearTheme.colors.foregroundSecondary,
             )
             Text(
                 text = roomCode.chunked(4).joinToString(" "),
                 style = MaterialTheme.typography.headlineLarge,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = monoFamily,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 3.sp,
-                color = MaterialTheme.colorScheme.primary,
+                color = NuclearTheme.colors.foreground,
                 maxLines = 1,
                 softWrap = false,
             )
@@ -2000,10 +2081,12 @@ private fun ConnectedUsersCard(
     onBlock: (UserInfo) -> Unit,
 ) {
     val scrollState = rememberScrollState()
-    Surface(
-        modifier = Modifier.fillMaxWidth().nuclearBorder(NuclearShapes.medium),
+    NuclearSurface(
+        modifier = Modifier.fillMaxWidth(),
         shape = NuclearShapes.medium,
-        color = NuclearTheme.colors.background,
+        color = NuclearTheme.colors.backgroundSecondary,
+        contentColor = NuclearTheme.colors.foreground,
+        shadow = true,
     ) {
         Row(
             modifier =
@@ -2221,32 +2304,34 @@ private fun PendingActionRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Surface(
+        NuclearSurface(
             modifier = Modifier.weight(1f).fillMaxHeight(),
-            shape =
-                RoundedCornerShape(
-                    topStart = PendingOuterRadius,
-                    bottomStart = PendingOuterRadius,
-                    topEnd = PendingInnerRadius,
-                    bottomEnd = PendingInnerRadius,
-                ),
-            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            shape = NuclearShapes.medium,
+            color = NuclearTheme.colors.backgroundSecondary,
+            contentColor = NuclearTheme.colors.foreground,
+            shadow = true,
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 leading()
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     subtitle?.let {
                         Text(
                             it,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = NuclearTheme.colors.foregroundSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -2259,24 +2344,18 @@ private fun PendingActionRow(
             onClick = onApprove,
             icon = MetrolistIcons.Filled.Check,
             contentDescription = stringResource(Res.string.approve),
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            shape = RoundedCornerShape(PendingInnerRadius),
+            containerColor = NuclearTheme.colors.accents.green,
+            contentColor = NuclearTheme.colors.contentColorOn(NuclearTheme.colors.accents.green),
+            shape = NuclearShapes.medium,
         )
         PendingActionButton(
             enabled = enabled,
             onClick = onReject,
             icon = MetrolistIcons.Filled.Close,
             contentDescription = stringResource(Res.string.reject),
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            shape =
-                RoundedCornerShape(
-                    topStart = PendingInnerRadius,
-                    bottomStart = PendingInnerRadius,
-                    topEnd = PendingOuterRadius,
-                    bottomEnd = PendingOuterRadius,
-                ),
+            containerColor = NuclearTheme.colors.accents.red,
+            contentColor = NuclearTheme.colors.contentColorOn(NuclearTheme.colors.accents.red),
+            shape = NuclearShapes.medium,
         )
     }
 }
@@ -2291,17 +2370,17 @@ private fun PendingActionButton(
     contentColor: Color,
     shape: Shape,
 ) {
-    Surface(
+    NuclearSurface(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.width(56.dp).fillMaxHeight(),
+        modifier = Modifier.width(52.dp).fillMaxHeight(),
         shape = shape,
         color = containerColor,
         contentColor = contentColor,
+        shadow = true,
+        contentAlignment = Alignment.Center,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(24.dp))
-        }
+        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -2411,16 +2490,18 @@ private fun ListenTogetherTextDialog(
         }
     }
     Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            modifier = Modifier.fillMaxWidth().nuclearBorder(NuclearShapes.large),
+        NuclearSurface(
+            modifier = Modifier.fillMaxWidth(),
             shape = NuclearShapes.large,
             color = NuclearTheme.colors.backgroundSecondary,
+            contentColor = NuclearTheme.colors.foreground,
+            shadow = true,
         ) {
             Column(
-                modifier = Modifier.verticalScrollWithDrag(rememberScrollState()).padding(28.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
+                modifier = Modifier.verticalScrollWithDrag(rememberScrollState()).padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                Text(title, style = MaterialTheme.typography.headlineSmall)
+                Text(title, style = MaterialTheme.typography.headlineSmallEmphasized, fontWeight = FontWeight.ExtraBold)
                 OutlinedTextField(
                     state = text,
                     label = { Text(label) },
@@ -2439,10 +2520,15 @@ private fun ListenTogetherTextDialog(
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 ) {
-                    TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
-                    Button(
+                    NuclearButton(
+                        onClick = onDismiss,
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = NuclearButtonSize.Small,
+                        shape = NuclearShapes.medium,
+                    ) { Text(stringResource(Res.string.cancel), fontWeight = FontWeight.Bold) }
+                    NuclearButton(
                         onClick = {
                             val submitted = text.text.toString()
                             if (!isValid(submitted.trim())) {
@@ -2451,8 +2537,12 @@ private fun ListenTogetherTextDialog(
                                 onConfirm(submitted.trim())
                             }
                         },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(confirmText) }
+                        variant = NuclearButtonVariant.Primary,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        size = NuclearButtonSize.Small,
+                        shape = NuclearShapes.medium,
+                    ) { Text(confirmText, fontWeight = FontWeight.Bold) }
                 }
             }
         }

@@ -127,9 +127,12 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.gridCellShape
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.bottomRule
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -228,12 +231,15 @@ fun PodcastContent(
                 },
                 navigationIcon = {
                     if (onBackClick != null) {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = onBackClick,
-                            // The list starts behind this bar, so D-pad focus search never treats it as below.
-                            // The loading placeholder has nothing to focus, so Down keeps the default search until the page arrives.
-                            modifier = Modifier.focusProperties { if (isTv && !(isLoading && page == null)) down = contentFocusRequester },
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier =
+                                Modifier
+                                    .padding(start = 6.dp)
+                                    .focusProperties { if (isTv && !(isLoading && page == null)) down = contentFocusRequester },
                         ) {
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                         }
@@ -241,9 +247,10 @@ fun PodcastContent(
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = NuclearTheme.colors.background,
+                        scrolledContainerColor = NuclearTheme.colors.background,
                     ),
+                modifier = Modifier.bottomRule(NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
             )
         },
     ) { scaffoldPadding ->

@@ -1,18 +1,14 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
-
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.carousel.CarouselDefaults
-import androidx.compose.material3.carousel.CarouselState
-import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
-import androidx.compose.material3.carousel.rememberCarouselState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -21,9 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.model.SongItem
@@ -50,52 +44,51 @@ fun VideoShelf(
     onItemsVisible: ((List<YTItem>) -> Unit)? = null,
     continuationContent: (@Composable () -> Unit)? = null,
     showDurationBadge: Boolean = false,
-    state: CarouselState = rememberCarouselState { items.size + if (continuationContent != null) 1 else 0 },
+    state: LazyListState = rememberLazyListState(),
 ) {
-    // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
-    val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(state))
-    HorizontalMultiBrowseCarousel(
+    val flingBehavior = rememberGalleryFlingBehavior()
+    val cardWidth = if (isWide) 320.dp else 264.dp
+    LazyRow(
         state = state,
-        flingBehavior = carouselFling,
-        preferredItemWidth = if (isWide) 320.dp else 280.dp,
-        itemSpacing = 12.dp,
-        contentPadding = PaddingValues(0.dp),
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(contentPadding)
-                .clip(RoundedCornerShape(CarouselItemCornerRadius))
-                .carouselScroll(state, carouselFling),
-    ) { index ->
-        if (index == items.size) {
-            Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
-                continuationContent?.invoke()
-            }
-        } else {
+        flingBehavior = flingBehavior,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = contentPadding,
+        modifier = modifier.fillMaxWidth().carouselScroll(state, flingBehavior),
+    ) {
+        items(items.size, key = { index -> "${items[index].id}_$index" }) { index ->
             val item = items[index]
             val enabled = isItemEnabled(item)
             val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
             if (onItemsVisible != null) {
                 LaunchedEffect(item.id, (item as? SongItem)?.duration) { onItemsVisible(listOf(item)) }
             }
-            YTGridItem(
-                item = item,
-                showDurationBadge = showDurationBadge,
-                onClick = { onItemClick(item) },
-                onLongClick = onItemLongClick?.let { callback -> { callback(item) } },
-                menuActionLabel = menuActionLabel,
-                onArtistClick = onArtistClick.takeIf { enabled },
-                onAlbumClick = onAlbumClick.takeIf { enabled },
-                fillWidth = true,
-                artworkAspectRatio = 16f / 9f,
-                artworkModifier = Modifier.maskClip(RoundedCornerShape(CarouselItemCornerRadius)),
-                carouselItemDrawInfo = carouselItemDrawInfo,
-                isCurrent = playback.isCurrent,
-                isPlaying = playback.isPlaying,
-                enabled = enabled,
-                largeText = isWide,
-                clickableMetadata = isWide && !LocalIsTv.current,
-            )
+            Box(Modifier.width(cardWidth)) {
+                YTGridItem(
+                    item = item,
+                    showDurationBadge = showDurationBadge,
+                    onClick = { onItemClick(item) },
+                    onLongClick = onItemLongClick?.let { callback -> { callback(item) } },
+                    menuActionLabel = menuActionLabel,
+                    onArtistClick = onArtistClick.takeIf { enabled },
+                    onAlbumClick = onAlbumClick.takeIf { enabled },
+                    fillWidth = true,
+                    artworkAspectRatio = 16f / 9f,
+                    artworkModifier = Modifier,
+                    carouselItemDrawInfo = null,
+                    isCurrent = playback.isCurrent,
+                    isPlaying = playback.isPlaying,
+                    enabled = enabled,
+                    largeText = isWide,
+                    clickableMetadata = isWide && !LocalIsTv.current,
+                )
+            }
+        }
+        if (continuationContent != null) {
+            item(key = "video_shelf_continuation") {
+                Box(Modifier.width(cardWidth).height(160.dp), contentAlignment = Alignment.Center) {
+                    continuationContent.invoke()
+                }
+            }
         }
     }
 }

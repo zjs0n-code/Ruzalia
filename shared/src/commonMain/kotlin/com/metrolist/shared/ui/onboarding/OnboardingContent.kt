@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -31,18 +32,12 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -54,13 +49,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -72,7 +66,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.graphics.shapes.Morph
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
@@ -93,6 +86,13 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
 
@@ -200,18 +200,28 @@ private fun OnboardingPageLayout(
                     val pageWelcome = pageContent.page == OnboardingPage.WELCOME
                     val scrollState = rememberScrollState()
                     Column(
-                        Modifier.fillMaxSize().background(if (pageWelcome) Color.Transparent else MaterialTheme.colorScheme.surface),
+                        Modifier.fillMaxSize().background(if (pageWelcome) Color.Transparent else NuclearTheme.colors.background),
                     ) {
                         if (pageWelcome) {
                             Row(
-                                Modifier.fillMaxWidth().padding(start = gutter, end = gutter - 12.dp, top = 12.dp),
+                                Modifier.fillMaxWidth().padding(start = gutter, end = gutter, top = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                welcomeContent(Modifier.size(24.dp))
-                                Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleMedium)
+                                welcomeContent(Modifier.size(28.dp))
+                                Text(
+                                    stringResource(Res.string.app_name),
+                                    style = MaterialTheme.typography.titleLargeEmphasized,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = NuclearTheme.colors.foreground,
+                                )
                                 Spacer(Modifier.weight(1f))
-                                IconButton(onClick = { onPausedChange(!paused) }, shapes = IconButtonDefaults.shapes()) {
+                                NuclearIconButton(
+                                    onClick = { onPausedChange(!paused) },
+                                    variant = NuclearButtonVariant.Tertiary,
+                                    size = 44.dp,
+                                    shape = NuclearShapes.medium,
+                                ) {
                                     Icon(
                                         if (paused) MetrolistIcons.Filled.PlayArrow else MetrolistIcons.Filled.Pause,
                                         contentDescription = stringResource(if (paused) Res.string.play else Res.string.pause),
@@ -230,33 +240,52 @@ private fun OnboardingPageLayout(
                                 verticalArrangement = if (pageWelcome) Arrangement.Bottom else Arrangement.Top,
                             ) {
                                 if (!pageWelcome) {
-                                    Icon(
-                                        pageContent.icon,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(32.dp),
+                                    NuclearSurface(
+                                        shape = NuclearShapes.medium,
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        shadow = true,
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.size(52.dp),
+                                    ) {
+                                        Icon(
+                                            pageContent.icon,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.size(28.dp),
+                                        )
+                                    }
+                                    Spacer(Modifier.height(20.dp))
+                                }
+                                NuclearSurface(
+                                    shape = NuclearShapes.small,
+                                    color = NuclearTheme.colors.backgroundSecondary,
+                                    contentColor = NuclearTheme.colors.foreground,
+                                    shadow = false,
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                    modifier = Modifier.padding(bottom = 12.dp),
+                                ) {
+                                    Text(
+                                        stringResource(Res.string.onboarding_step_of, pageContent.step, pageContent.stepCount),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = NuclearTheme.colors.foreground,
                                     )
-                                    Spacer(Modifier.height(24.dp))
                                 }
                                 Text(
-                                    stringResource(Res.string.onboarding_step_of, pageContent.step, pageContent.stepCount),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(bottom = 8.dp),
-                                )
-                                Text(
                                     pageContent.title,
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.Normal,
+                                    style = MaterialTheme.typography.headlineLargeEmphasized,
+                                    fontWeight = FontWeight.ExtraBold,
                                     fontSize = 32.sp,
                                     lineHeight = 40.sp,
+                                    color = NuclearTheme.colors.foreground,
                                     modifier = Modifier.widthIn(max = 540.dp).semantics { heading() },
                                 )
                                 Text(
                                     pageContent.description,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = 16.dp).widthIn(max = 540.dp),
+                                    color = NuclearTheme.colors.foregroundSecondary,
+                                    modifier = Modifier.padding(top = 12.dp).widthIn(max = 540.dp),
                                 )
                                 val details =
                                     when (pageContent.page) {
@@ -282,16 +311,24 @@ private fun OnboardingPageLayout(
                                         }
                                     }
                                 if (details.isNotEmpty()) {
-                                    Column(Modifier.fillMaxWidth().padding(top = 32.dp)) {
+                                    Column(
+                                        Modifier.fillMaxWidth().padding(top = 24.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
                                         details.forEachIndexed { index, (icon, label) ->
                                             GroupedListItem(index = index, count = details.size) {
                                                 Row(
                                                     Modifier.fillMaxWidth().padding(16.dp),
                                                     verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                                                 ) {
-                                                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                                    Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                                                    Icon(icon, contentDescription = null, tint = NuclearTheme.colors.foreground)
+                                                    Text(
+                                                        label,
+                                                        modifier = Modifier.weight(1f),
+                                                        style = MaterialTheme.typography.bodyLarge,
+                                                        color = NuclearTheme.colors.foreground,
+                                                    )
                                                 }
                                             }
                                         }
@@ -333,17 +370,19 @@ private fun PrivacyLink() {
     val privacyUrl = "https://metrolist.cc/privacy"
     var openFailed by remember { mutableStateOf(false) }
     Column {
-        TextButton(
+        NuclearButton(
             onClick = { openFailed = runCatching { uriHandler.openUri(privacyUrl) }.isFailure },
-            shapes = ButtonDefaults.shapes(),
+            variant = NuclearButtonVariant.Tertiary,
+            size = NuclearButtonSize.Small,
+            shape = NuclearShapes.medium,
         ) {
-            Text(stringResource(Res.string.onboarding_privacy_policy))
+            Text(stringResource(Res.string.onboarding_privacy_policy), fontWeight = FontWeight.Bold)
         }
         if (openFailed) {
             Text(
                 stringResource(Res.string.onboarding_privacy_open_failed),
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
             )
             SelectionContainer { Text(privacyUrl) }
         }
@@ -361,34 +400,46 @@ private fun OnboardingBottomActions(
         animationSpec = tween(320),
         label = "Onboarding primary button width",
     )
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         content.onBack?.let { back ->
-            IconButton(onClick = back, enabled = !content.isWorking, shapes = IconButtonDefaults.shapes()) {
+            NuclearIconButton(
+                onClick = back,
+                enabled = !content.isWorking,
+                variant = NuclearButtonVariant.Tertiary,
+                size = 48.dp,
+                shape = NuclearShapes.medium,
+            ) {
                 Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = content.backLabel)
             }
         }
         if (content.page != OnboardingPage.WELCOME) {
             content.secondaryLabel?.let { secondary ->
-                TextButton(
+                NuclearButton(
                     onClick = content.onSecondary ?: {},
                     enabled = !content.isWorking,
-                    modifier = preferredActionModifier.weight(secondaryWeight.coerceAtLeast(0.001f)).heightIn(min = 56.dp),
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(secondary) }
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = NuclearButtonSize.Large,
+                    shape = NuclearShapes.medium,
+                    modifier = preferredActionModifier.weight(secondaryWeight.coerceAtLeast(0.001f)).heightIn(min = 52.dp),
+                ) { Text(secondary, fontWeight = FontWeight.Bold) }
             } ?: run {
                 if (secondaryWeight > 0f) Spacer(Modifier.weight(secondaryWeight))
             }
         }
-        Button(
+        NuclearButton(
             onClick = content.onPrimary,
             enabled = !content.isWorking,
+            variant = NuclearButtonVariant.Primary,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            size = NuclearButtonSize.Large,
+            shape = NuclearShapes.medium,
             modifier =
                 (if (content.secondaryLabel == null) preferredActionModifier else Modifier)
                     .weight(if (content.page == OnboardingPage.WELCOME) 1f else 3f - secondaryWeight)
-                    .heightIn(min = if (content.page == OnboardingPage.WELCOME) 64.dp else 56.dp),
-            shapes = ButtonDefaults.shapes(),
+                    .heightIn(min = if (content.page == OnboardingPage.WELCOME) 58.dp else 52.dp),
         ) {
-            Text(content.primaryLabel)
+            Text(content.primaryLabel, fontWeight = FontWeight.ExtraBold)
             if (content.page == OnboardingPage.WELCOME) {
                 Spacer(Modifier.width(8.dp))
                 Icon(MetrolistIcons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
@@ -397,7 +448,6 @@ private fun OnboardingBottomActions(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun WelcomeBackdrop(
     paused: Boolean,
@@ -406,11 +456,12 @@ private fun WelcomeBackdrop(
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val motionEnabled = !paused && lifecycleState == Lifecycle.State.RESUMED
     val motion = remember { Animatable(0f) }
-    val morph = remember { Morph(MaterialShapes.Cookie7Sided, MaterialShapes.Cookie9Sided) }
-    val path = remember { Path() }
-    val outline = MaterialTheme.colorScheme.outlineVariant
-    val accent = MaterialTheme.colorScheme.primary
-    val surface = MaterialTheme.colorScheme.surface
+    val pageColor = NuclearTheme.colors.background
+    val border = NuclearTheme.colors.border
+    val borderWidth = NuclearTheme.metrics.borderWidth
+    val primary = MaterialTheme.colorScheme.primaryContainer
+    val pink = NuclearTheme.colors.accents.purple
+    val blue = NuclearTheme.colors.accents.blue
     LaunchedEffect(motionEnabled, paused) {
         if (motionEnabled) {
             motion.animateTo(0f, tween((9000 * motion.value).toInt(), easing = FastOutSlowInEasing))
@@ -418,26 +469,30 @@ private fun WelcomeBackdrop(
             onFinished()
         }
     }
-    Canvas(Modifier.fillMaxSize()) {
+    Canvas(Modifier.fillMaxSize().background(pageColor)) {
         val progress = motion.value
-        val diameter = minOf(size.width * 1.15f, size.height * 0.9f)
-        rotate(-24f + progress * 8f, pivot = Offset(size.width * 0.2f, size.height * 0.85f)) {
-            drawOval(
-                outline,
-                topLeft = Offset(-size.width * 0.7f, size.height * (0.43f + progress * 0.04f)),
-                size = Size(size.width * 2.3f, size.height * 1.3f),
-                style = Stroke(1.5.dp.toPx()),
-            )
+        val stroke = Stroke(borderWidth.toPx())
+        // Top-right chunky rounded square accent
+        val sqSize = minOf(size.width, size.height) * 0.56f
+        rotate(14f + progress * 10f, pivot = Offset(size.width * 0.85f, size.height * 0.16f)) {
+            val topLeft = Offset(size.width * 0.85f - sqSize / 2f, size.height * 0.16f - sqSize / 2f)
+            val corner = CornerRadius(32.dp.toPx(), 32.dp.toPx())
+            drawRoundRect(primary.copy(alpha = 0.55f), topLeft, Size(sqSize, sqSize), corner)
+            drawRoundRect(border, topLeft, Size(sqSize, sqSize), corner, style = stroke)
         }
-        morph.toPath(progress, path)
-        withTransform({
-            translate(size.width * 0.8f - diameter / 2, -diameter * (0.48f - progress * 0.12f))
-            scale(diameter, diameter, pivot = Offset.Zero)
-            rotate(progress * 45f, pivot = Offset(0.5f, 0.5f))
-        }) {
-            drawPath(path, surface)
-            drawPath(path, accent.copy(alpha = 0.06f))
-            drawPath(path, outline, style = Stroke(1.5.dp.toPx() / diameter))
+        // Mid-left outlined pink circle
+        val cRadius = minOf(size.width, size.height) * 0.24f
+        val cCenter = Offset(size.width * 0.08f, size.height * (0.42f + progress * 0.04f))
+        drawCircle(pink.copy(alpha = 0.42f), cRadius, cCenter)
+        drawCircle(border, cRadius, cCenter, style = stroke)
+        // Lower-right soft blue pill block
+        val blockW = size.width * 0.72f
+        val blockH = size.height * 0.26f
+        rotate(-10f + progress * 6f, pivot = Offset(size.width * 0.75f, size.height * 0.72f)) {
+            val topLeft = Offset(size.width * 0.42f, size.height * (0.62f - progress * 0.03f))
+            val corner = CornerRadius(28.dp.toPx(), 28.dp.toPx())
+            drawRoundRect(blue.copy(alpha = 0.3f), topLeft, Size(blockW, blockH), corner)
+            drawRoundRect(border, topLeft, Size(blockW, blockH), corner, style = stroke)
         }
     }
 }

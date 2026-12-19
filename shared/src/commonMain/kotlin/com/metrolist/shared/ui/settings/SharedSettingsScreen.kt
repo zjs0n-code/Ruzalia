@@ -124,9 +124,12 @@ import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.bottomRule
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -287,7 +290,13 @@ internal fun SharedSettingsRegistryScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (canNavigateBackFromSettings(pageStack, expanded = true)) {
-                                IconButton(onClick = ::closePage, shapes = IconButtonDefaults.shapes()) {
+                                NuclearIconButton(
+                                    onClick = ::closePage,
+                                    variant = NuclearButtonVariant.Tertiary,
+                                    size = 44.dp,
+                                    shape = NuclearShapes.medium,
+                                    modifier = Modifier.padding(end = 8.dp),
+                                ) {
                                     Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                                 }
                             }
@@ -419,13 +428,17 @@ private fun CompactSettingsHome(
                 title = host.title ?: stringResource(Res.string.settings).takeUnless { host.platform == SettingsPlatform.DESKTOP },
                 navigationIcon = {
                     if (host.platform != SettingsPlatform.DESKTOP) {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = host.onClose,
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
                             modifier =
-                                Modifier.focusProperties {
-                                    if (isTv) down = contentFocusRequester
-                                },
-                            shapes = IconButtonDefaults.shapes(),
+                                Modifier
+                                    .padding(start = 6.dp)
+                                    .focusProperties {
+                                        if (isTv) down = contentFocusRequester
+                                    },
                         ) {
                             Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                         }
@@ -441,8 +454,8 @@ private fun CompactSettingsHome(
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor = NuclearTheme.colors.background,
+                        scrolledContainerColor = NuclearTheme.colors.background,
                     ),
                 scrollBehavior = scrollBehavior,
             )
@@ -502,18 +515,22 @@ private fun CompactSettingsDetail(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = NuclearTheme.colors.background,
         topBar = {
             CollapsingTopAppBar(
                 title = page.title,
                 navigationIcon = {
-                    IconButton(
+                    NuclearIconButton(
                         onClick = onBack,
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = 44.dp,
+                        shape = NuclearShapes.medium,
                         modifier =
-                            Modifier.focusProperties {
-                                if (isTv) down = contentFocusRequester
-                            },
-                        shapes = IconButtonDefaults.shapes(),
+                            Modifier
+                                .padding(start = 6.dp)
+                                .focusProperties {
+                                    if (isTv) down = contentFocusRequester
+                                },
                     ) {
                         Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
                     }
@@ -525,8 +542,8 @@ private fun CompactSettingsDetail(
                 },
                 colors =
                     TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor = NuclearTheme.colors.background,
+                        scrolledContainerColor = NuclearTheme.colors.background,
                     ),
                 scrollBehavior = scrollBehavior,
             )
@@ -1034,59 +1051,61 @@ internal fun SettingsNavigationRow(
     iconTint: Color? = null,
     titleFontSize: TextUnit = TextUnit.Unspecified,
     trailingContent: (@Composable () -> Unit)? = {
-        Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = iconTint ?: NuclearTheme.colors.foregroundSecondary)
     },
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val shape = segmentedGroupShape(first, last, pressed)
-    val containerColor by animateColorAsState(
-        if (pressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
-        label = "settingsRootRow",
-    )
-    Row(
+    val shape = NuclearShapes.medium
+    val resolvedIconTint = iconTint ?: NuclearTheme.colors.foreground
+    NuclearSurface(
+        onClick = onClick,
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = 72.dp)
+                .heightIn(min = 64.dp)
                 .then(focusModifier(shape))
-                .clip(shape)
-                .background(containerColor)
-                .focusOutline(shape)
-                .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+                .focusOutline(shape),
+        shape = shape,
+        color = NuclearTheme.colors.backgroundSecondary,
+        contentColor = NuclearTheme.colors.foreground,
+        shadow = true,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
     ) {
-        val resolvedIconTint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
-        Box(
-            modifier = Modifier.size(iconSize + 8.dp),
-            contentAlignment = Alignment.Center,
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (customIcon != null) {
-                customIcon(resolvedIconTint)
-            } else {
-                Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(iconSize))
+            Box(
+                modifier = Modifier.size(iconSize + 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (customIcon != null) {
+                    customIcon(resolvedIconTint)
+                } else {
+                    Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(iconSize))
+                }
             }
-        }
-        Spacer(Modifier.width(16.dp))
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontSize = titleFontSize,
-            )
-            subtitle?.let {
+            Spacer(Modifier.width(14.dp))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = NuclearTheme.colors.foreground,
+                    fontSize = titleFontSize,
                 )
+                subtitle?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = NuclearTheme.colors.foregroundSecondary,
+                    )
+                }
             }
-        }
-        trailingContent?.let {
-            Spacer(Modifier.width(12.dp))
-            it()
+            trailingContent?.let {
+                Spacer(Modifier.width(12.dp))
+                it()
+            }
         }
     }
 }

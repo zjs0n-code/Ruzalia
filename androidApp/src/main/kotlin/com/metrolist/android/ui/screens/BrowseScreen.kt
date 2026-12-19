@@ -74,8 +74,8 @@ fun BrowseScreen(
     val scope = rememberCoroutineScope()
     val pageTitle = page.title ?: title
     val songs = page.sections.flatMap { it.items }.filterIsInstance<SongItem>()
-    // Song-only pages get the same Play and Shuffle row as expanded Home shelves.
-    val showSongActions = songs.isNotEmpty() && page.sections.all { section -> section.items.all { it is SongItem } }
+    // Show Play and Shuffle whenever a page has playable songs (Moods, Genres, Charts, etc.).
+    val showSongActions = songs.isNotEmpty()
 
     BrowseContent(
         page = page,

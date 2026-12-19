@@ -116,7 +116,11 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.bottomRule
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.utils.Logger
@@ -534,13 +538,27 @@ fun AboutArtistContent(
             Scaffold(
                 topBar = {
                     TopAppBar(
-                        title = { Text(artistName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        title = {
+                            Text(
+                                artistName,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(start = 6.dp),
+                            )
+                        },
                         navigationIcon = {
-                            IconButton(onClick = onBackClick, shapes = IconButtonDefaults.shapes()) {
+                            NuclearIconButton(
+                                onClick = onBackClick,
+                                variant = NuclearButtonVariant.Tertiary,
+                                size = 44.dp,
+                                shape = NuclearShapes.medium,
+                                modifier = Modifier.padding(start = 6.dp),
+                            ) {
                                 Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
                             }
                         },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = NuclearTheme.colors.background),
+                        modifier = Modifier.bottomRule(NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
                     )
                 },
             ) { padding ->

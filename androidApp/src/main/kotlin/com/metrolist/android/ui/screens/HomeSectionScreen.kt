@@ -8,16 +8,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.metrolist.android.LocalMiniPlayerBottomInset
@@ -55,6 +53,11 @@ import com.metrolist.shared.ui.screens.HomeShelfBuilder
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -129,7 +132,7 @@ fun HomeSectionScreen(
             .flatMap { it.items }
             .filterIsInstance<SongItem>()
             .filter(isItemEnabled)
-    val showSongActions = songs.isNotEmpty() && visiblePage.sections.all { shelf -> shelf.items.all { it is SongItem } }
+    val showSongActions = songs.isNotEmpty()
     val loadError = stringResource(Res.string.error)
 
     BrowseContent(
@@ -196,31 +199,39 @@ internal fun HomeSectionActions(
     onPlayAll: () -> Unit,
     onShuffle: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Button(
+            NuclearButton(
                 onClick = onPlayAll,
-                modifier = Modifier.weight(1f).tvFocusHighlight(),
-                shapes = ButtonDefaults.shapes(),
+                variant = NuclearButtonVariant.Primary,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                size = NuclearButtonSize.Large,
+                shape = NuclearShapes.medium,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusHighlight(NuclearShapes.medium),
             ) {
                 Icon(MetrolistIcons.Default.PlayArrow, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(Res.string.play))
+                Text(stringResource(Res.string.play), fontWeight = FontWeight.ExtraBold)
             }
-            FilledTonalButton(
+            NuclearButton(
                 onClick = onShuffle,
-                modifier = Modifier.weight(1f).tvFocusHighlight(),
-                shapes = ButtonDefaults.shapes(),
+                variant = NuclearButtonVariant.Tertiary,
+                size = NuclearButtonSize.Large,
+                shape = NuclearShapes.medium,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).tvFocusHighlight(NuclearShapes.medium),
             ) {
                 Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(Res.string.shuffle))
+                Text(stringResource(Res.string.shuffle), fontWeight = FontWeight.Bold)
             }
         }
 
-        HorizontalDivider(Modifier.padding(top = 18.dp))
+        HorizontalDivider(
+            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+            thickness = NuclearTheme.metrics.borderWidth,
+            color = NuclearTheme.colors.border,
+        )
     }
 }

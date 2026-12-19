@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -95,6 +96,11 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.screens.StatisticsItem
 import com.metrolist.shared.ui.statistics.StatisticsImageColors
 import com.metrolist.shared.ui.statistics.StatisticsImageSection
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.contentColorOn
+import com.metrolist.shared.ui.theme.nuclear.nuclearOutlineOverlay
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.utils.settled
 import kotlinx.coroutines.delay
@@ -133,56 +139,65 @@ internal data class WrappedPalette(
 
 @Composable
 internal fun wrappedPalette(chapter: WrappedChapter): WrappedPalette {
-    val c = MaterialTheme.colorScheme
-    val pureBlack = c.surface == Color.Black && c.surfaceContainer == Color.Black
-    val darkTheme = c.surface.luminance() < 0.5f
-    val light: Color
-    val deep: Color
-    val container: Color
-    val onContainer: Color
-    val accent: Color
-    // Posters alternate light and dark and rotate through the three accent hues in chapter order.
+    val n = NuclearTheme.colors
+    val primary = MaterialTheme.colorScheme.primaryContainer
+    val darkTheme = n.background.luminance() < 0.5f
+    val fg = n.foreground
+    val card = n.backgroundSecondary
+    val accent =
+        when (chapter.ordinal % 5) {
+            0 -> primary
+            1 -> n.accents.purple
+            2 -> n.accents.blue
+            3 -> n.accents.yellow
+            else -> n.accents.green
+        }
+    val onAccent = n.contentColorOn(accent)
+    val sticker =
+        when (chapter.ordinal % 4) {
+            0 -> n.accents.yellow
+            1 -> n.accents.blue
+            2 -> n.accents.purple
+            else -> n.accents.green
+        }
+    val onSticker = n.contentColorOn(sticker)
     val inverted = chapter.ordinal % 2 == 1
-    when (chapter.ordinal % 3) {
-        0 -> {
-            light = c.primaryFixed
-            deep = c.onPrimaryFixed
-            container = c.primaryContainer
-            onContainer = c.onPrimaryContainer
-            accent = c.tertiaryFixedDim
-        }
-
-        1 -> {
-            light = c.tertiaryFixed
-            deep = c.onTertiaryFixed
-            container = c.tertiaryContainer
-            onContainer = c.onTertiaryContainer
-            accent = c.primaryFixedDim
-        }
-
-        else -> {
-            light = c.secondaryFixed
-            deep = c.onSecondaryFixed
-            container = c.secondaryContainer
-            onContainer = c.onSecondaryContainer
-            accent = if (inverted) c.tertiaryFixedDim else c.primaryFixedDim
-        }
-    }
-    return when {
-        pureBlack || inverted -> {
-            val background = if (pureBlack) Color.Black else deep
-            WrappedPalette(background, light, accent, accent, deep, light, deep, accent, accent)
-        }
-
-        // In dark theme the light posters move to the theme's dark containers instead of glowing pastel grounds.
-        // High-contrast dark schemes have light containers, so those keep the light poster.
-        darkTheme && container.luminance() < 0.5f -> {
-            WrappedPalette(container, onContainer, accent, accent, deep, onContainer, container, deep, accent)
-        }
-
-        else -> {
-            WrappedPalette(light, deep, deep, deep, accent, deep, light, deep, accent)
-        }
+    return if (!darkTheme && inverted) {
+        WrappedPalette(
+            background = accent,
+            ink = onAccent,
+            fill = onAccent,
+            sticker = card,
+            onSticker = fg,
+            pill = card,
+            onPill = fg,
+            vinyl = onAccent,
+            glow = n.background,
+        )
+    } else if (darkTheme && inverted) {
+        WrappedPalette(
+            background = n.background,
+            ink = fg,
+            fill = accent,
+            sticker = accent,
+            onSticker = onAccent,
+            pill = card,
+            onPill = fg,
+            vinyl = accent,
+            glow = accent,
+        )
+    } else {
+        WrappedPalette(
+            background = n.background,
+            ink = fg,
+            fill = if (darkTheme) accent else fg,
+            sticker = sticker,
+            onSticker = onSticker,
+            pill = card,
+            onPill = fg,
+            vinyl = fg,
+            glow = accent,
+        )
     }
 }
 
@@ -643,22 +658,29 @@ internal fun WrappedSticker(
         rememberWrappedReveal(visible, motionEnabled, delayMillis, Spring.StiffnessMedium, 0.6f) {
             haptics.perform(HapticEvent.SEGMENT_TICK)
         }
-    Text(
-        text,
-        modifier
-            .graphicsLayer {
+    NuclearSurface(
+        modifier =
+            modifier.graphicsLayer {
                 val v = reveal.value
                 scaleX = 1.25f - 0.25f * v
                 scaleY = scaleX
                 rotationZ = tilt - 6f * (1f - v)
                 alpha = (v * 4f).coerceIn(0f, 1f)
-            }.background(palette.sticker, RoundedCornerShape(8.dp))
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-        color = palette.onSticker,
-        style = wrappedLabelStyle(),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
+            },
+        shape = NuclearShapes.small,
+        color = palette.sticker,
+        contentColor = palette.onSticker,
+        shadow = true,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+    ) {
+        Text(
+            text,
+            color = palette.onSticker,
+            style = wrappedLabelStyle().copy(fontWeight = FontWeight.Black),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
 }
 
 @Composable
@@ -673,19 +695,26 @@ internal fun WrappedPills(
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         labels.forEachIndexed { index, label ->
             val reveal = rememberWrappedReveal(visible, motionEnabled, delayMillis + index * 80L, Spring.StiffnessMedium, 0.5f)
-            Text(
-                label,
-                Modifier
-                    .graphicsLayer {
+            NuclearSurface(
+                modifier =
+                    Modifier.graphicsLayer {
                         scaleX = reveal.value
                         scaleY = reveal.value
-                    }.background(palette.pill, CircleShape)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                color = palette.onPill,
-                style = wrappedNumberStyle(),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+                    },
+                shape = NuclearShapes.medium,
+                color = palette.pill,
+                contentColor = palette.onPill,
+                shadow = true,
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    label,
+                    color = palette.onPill,
+                    style = wrappedNumberStyle().copy(fontWeight = FontWeight.Bold),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -759,6 +788,7 @@ internal fun WrappedShapedArtwork(
     val squish = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
     val haptics = rememberMetrolistHaptics()
+    val artShape = if (item.circularArtwork) CircleShape else NuclearShapes.large
     Box(
         modifier
             // Without motion the artwork takes no taps, so they reach chapter navigation.
@@ -774,7 +804,7 @@ internal fun WrappedShapedArtwork(
                                 // A press that turned into a scroll or swipe only springs back.
                                 if (released) {
                                     haptics.perform(HapticEvent.CONFIRM)
-                                    scope.launch { poke.animateTo(poke.targetValue + 120f, spring(0.55f, Spring.StiffnessLow)) }
+                                    scope.launch { poke.animateTo(poke.targetValue + 12f, spring(0.55f, Spring.StiffnessLow)) }
                                 }
                             },
                         )
@@ -787,23 +817,22 @@ internal fun WrappedShapedArtwork(
                 val scale = (0.35f + 0.65f * v) * squish.value
                 scaleX = scale
                 scaleY = scale
-                rotationZ = tilt - 50f * (1f - v)
+                rotationZ = tilt - 16f * (1f - v)
                 alpha = (v * 3f).coerceIn(0f, 1f)
-            }.graphicsLayer {
-                shape = WrappedMorphShape(morph, reveal.value, turn.value * 360f + poke.value)
-                clip = true
-            }.background(MaterialTheme.colorScheme.secondaryContainer),
+            }.clip(artShape)
+            .background(NuclearTheme.colors.backgroundSecondary, artShape)
+            .nuclearOutlineOverlay(artShape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
         contentAlignment = Alignment.Center,
     ) {
         if (item.thumbnailUrl == null) {
-            Icon(MetrolistIcons.Outlined.MusicNote, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Icon(MetrolistIcons.Outlined.MusicNote, null, Modifier.size(48.dp), tint = NuclearTheme.colors.foreground)
         } else {
             AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize(), contentDescription = null)
         }
     }
 }
 
-/** A spinning burst badge carrying a rank. */
+/** A tilted nuclear badge carrying a rank. */
 @Composable
 internal fun WrappedRankBadge(
     rank: String,
@@ -813,18 +842,17 @@ internal fun WrappedRankBadge(
     modifier: Modifier = Modifier,
 ) {
     val reveal = rememberWrappedReveal(visible, motionEnabled, 520, Spring.StiffnessMedium, 0.4f)
-    val turn = rememberDecorativeAnimationPhase(cycleMillis = 14_000, running = visible && motionEnabled)
-    val morph = remember { Morph(MaterialShapes.SoftBurst, MaterialShapes.SoftBurst) }
-    Box(
-        modifier
-            .graphicsLayer {
+    NuclearSurface(
+        modifier =
+            modifier.graphicsLayer {
                 scaleX = reveal.value
                 scaleY = reveal.value
-                rotationZ = -12f
-            }.graphicsLayer {
-                shape = WrappedMorphShape(morph, 1f, turn.value * 360f)
-                clip = true
-            }.background(palette.sticker),
+                rotationZ = -8f
+            },
+        shape = NuclearShapes.medium,
+        color = palette.sticker,
+        contentColor = palette.onSticker,
+        shadow = true,
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -848,9 +876,15 @@ internal fun WrappedArtwork(
     modifier: Modifier,
     shape: Shape,
 ) {
-    Box(modifier.background(MaterialTheme.colorScheme.secondaryContainer, shape), contentAlignment = Alignment.Center) {
+    Box(
+        modifier
+            .clip(shape)
+            .background(NuclearTheme.colors.backgroundSecondary, shape)
+            .nuclearOutlineOverlay(shape, NuclearTheme.colors.border, NuclearTheme.metrics.borderWidth),
+        contentAlignment = Alignment.Center,
+    ) {
         if (item.thumbnailUrl == null) {
-            Icon(MetrolistIcons.Outlined.MusicNote, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Icon(MetrolistIcons.Outlined.MusicNote, null, Modifier.size(28.dp), tint = NuclearTheme.colors.foreground)
         } else {
             AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize(), contentDescription = null, shape = shape)
         }
