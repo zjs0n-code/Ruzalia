@@ -41,6 +41,7 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.FocusOutlineProvider
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
 import com.metrolist.shared.ui.theme.DefaultThemeColor
+import com.metrolist.shared.ui.theme.LocalPlayerArtworkAccentColor
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.MetrolistShapes
 import com.metrolist.shared.ui.theme.ThemeColorExtractor
@@ -82,21 +83,17 @@ fun MetrolistTheme(
     val playerDarkPalette = rememberNuclearPalette(true).withPureBlack(pureBlack)
     val accentOverride = themeColor.takeIf { themeColorFromArtwork }
 
-    val baseColorScheme = nuclearColorScheme(effectivePalette, accentOverride = accentOverride)
+    val baseColorScheme = nuclearColorScheme(effectivePalette)
     val colorScheme =
         remember(baseColorScheme, applyPureBlack) {
             baseColorScheme.applyNuclearPureBlack(applyPureBlack)
         }
     val playerDarkColorScheme =
-        nuclearColorScheme(playerDarkPalette, accentOverride = accentOverride)
+        nuclearColorScheme(playerDarkPalette)
             .let { scheme -> remember(scheme, pureBlack) { scheme.applyNuclearPureBlack(pureBlack) } }
 
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
-    val themedPalette =
-        remember(effectivePalette, animatedColorScheme.primaryContainer) {
-            effectivePalette.copy(primary = animatedColorScheme.primaryContainer)
-        }
     val background = colorScheme.surface.toArgb()
     DisposableEffect(context, background) {
         context.findActivity()?.window?.setBackgroundDrawable(background.toDrawable())
@@ -104,9 +101,10 @@ fun MetrolistTheme(
     }
 
     CompositionLocalProvider(
-        LocalNuclearPalette provides themedPalette,
+        LocalNuclearPalette provides effectivePalette,
         LocalNuclearMetrics provides DefaultNuclearMetrics,
         LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme,
+        LocalPlayerArtworkAccentColor provides accentOverride,
     ) {
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,

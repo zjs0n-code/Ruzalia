@@ -1,4 +1,27 @@
-<?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/app_icon_aurum_dark_foreground"
-    android:inset="12%" />
+﻿<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M37,32L64,32L78,41L78,51L64,60L79,80L64,80L50,60L50,80L37,80Z" />
+    <path
+        android:fillType="evenOdd"
+        android:pathData="M32,27L59,27L73,36L73,46L59,55L74,75L59,75L45,55L45,75L32,75Z M45,35L59,35L62,41L59,47L45,47Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="32"
+                android:startY="27"
+                android:endX="74"
+                android:endY="75">
+                <item android:color="#FFF6E0A0" android:offset="0" />
+                <item android:color="#FFDCAE4C" android:offset="0.45" />
+                <item android:color="#FFB27F26" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

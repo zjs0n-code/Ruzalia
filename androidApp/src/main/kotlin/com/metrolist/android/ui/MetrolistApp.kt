@@ -947,11 +947,8 @@ fun MetrolistApp(
             maxOf(navigationBottomInset, hiddenMiniPlayerBottomOffset) -
                 if (navigationConsumesSpace) navigationBottomInset else 0.dp
         val miniPlayerRailPadding = {
-            if (
-                adaptiveFormFactor == AdaptiveFormFactor.TOUCH &&
-                useNavigationRail
-            ) {
-                WideNavigationRailCollapsedWidth * navigationVisibilityProgress.value
+            if (useNavigationRail && !useDesktopMiniPlayer) {
+                84.dp * navigationVisibilityProgress.value
             } else {
                 0.dp
             }

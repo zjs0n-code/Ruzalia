@@ -10,6 +10,7 @@ package com.metrolist.shared.ui.theme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -52,6 +53,40 @@ import kotlinx.coroutines.withContext
 val DefaultThemeColor = NuclearDefaultSeedColor
 
 val LocalPlayerDarkThemeColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
+
+val LocalPlayerArtworkAccentColor = staticCompositionLocalOf<Color?> { null }
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun PlayerArtworkAccentTheme(
+    darkBackdrop: Boolean? = null,
+    content: @Composable () -> Unit,
+) {
+    val accent = LocalPlayerArtworkAccentColor.current
+    if (accent == null) {
+        content()
+        return
+    }
+    val basePalette = LocalNuclearPalette.current
+    val effectivePalette =
+        if (darkBackdrop != null && darkBackdrop != basePalette.isDark) {
+            rememberNuclearPalette(darkBackdrop)
+        } else {
+            basePalette
+        }
+    val motionScheme = remember { MotionScheme.expressive() }
+    val overriddenScheme = animateColorScheme(nuclearColorScheme(effectivePalette, accentOverride = accent), motionScheme)
+    val accentedPalette =
+        remember(effectivePalette, overriddenScheme.primaryContainer) {
+            effectivePalette.copy(primary = overriddenScheme.primaryContainer)
+        }
+    CompositionLocalProvider(LocalNuclearPalette provides accentedPalette) {
+        MaterialTheme(
+            colorScheme = overriddenScheme,
+            content = content,
+        )
+    }
+}
 
 // Official material-color-utilities Score fallback (Google Blue), used when the artwork has no usable colour.
 val ArtworkFallbackSeedColor = Color(0xFF4285F4)
@@ -111,10 +146,10 @@ fun MetrolistTheme(
     val accentOverride = seedColor.takeIf { seedFromArtwork }
 
     val baseColorScheme =
-        colorScheme ?: nuclearColorScheme(effectivePalette, accentOverride = accentOverride)
+        colorScheme ?: nuclearColorScheme(effectivePalette)
     val darkPlayerColorScheme =
         playerDarkColorScheme
-            ?: nuclearColorScheme(playerDarkPalette, accentOverride = accentOverride).applyNuclearPureBlack(pureBlack)
+            ?: nuclearColorScheme(playerDarkPalette).applyNuclearPureBlack(pureBlack)
 
     val resolvedColorScheme =
         remember(baseColorScheme, applyPureBlack) {
@@ -123,15 +158,12 @@ fun MetrolistTheme(
 
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(resolvedColorScheme, motionScheme)
-    val themedPalette =
-        remember(effectivePalette, animatedColorScheme.primaryContainer) {
-            effectivePalette.copy(primary = animatedColorScheme.primaryContainer)
-        }
 
     CompositionLocalProvider(
-        LocalNuclearPalette provides themedPalette,
+        LocalNuclearPalette provides effectivePalette,
         LocalNuclearMetrics provides DefaultNuclearMetrics,
         LocalPlayerDarkThemeColorScheme provides darkPlayerColorScheme,
+        LocalPlayerArtworkAccentColor provides accentOverride,
     ) {
         IosAppearanceProvider {
             MaterialExpressiveTheme(

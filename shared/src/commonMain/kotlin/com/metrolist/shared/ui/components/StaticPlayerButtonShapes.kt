@@ -24,6 +24,7 @@ import com.metrolist.shared.ui.player.asStaticShape
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.contentColorOn
 
 internal fun ToggleButtonShapes.withStaticCorners(): ToggleButtonShapes =
     copy(
@@ -64,12 +65,14 @@ fun PlayerGroupToggleButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val colorSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val activeFill = NuclearTheme.colors.primary
+    val activeContent = NuclearTheme.colors.contentColorOn(activeFill)
     val containerColor by animateColorAsState(
-        targetValue = if (checked) NuclearTheme.colors.foreground else MaterialTheme.colorScheme.primaryContainer,
+        targetValue = if (checked) activeFill else NuclearTheme.colors.backgroundSecondary,
         animationSpec = colorSpec,
     )
     val contentColor by animateColorAsState(
-        targetValue = if (checked) NuclearTheme.colors.background else MaterialTheme.colorScheme.onPrimaryContainer,
+        targetValue = if (checked) activeContent else NuclearTheme.colors.foreground,
         animationSpec = colorSpec,
     )
     val shape = NuclearShapes.medium

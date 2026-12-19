@@ -190,6 +190,13 @@ fun rememberMetrolistSettingsRegistry(
         SettingsTone.PURPLE,
     )
     customPage(
+        SettingsPageId.ADVANCED_THEME,
+        stringResource(Res.string.nuclear_advanced_theme),
+        stringResource(Res.string.nuclear_advanced_theme_desc),
+        MetrolistIcons.Outlined.Palette,
+        SettingsTone.ORANGE,
+    )
+    customPage(
         SettingsPageId.ANDROID_AUTO,
         stringResource(Res.string.android_auto_title),
         stringResource(Res.string.settings_android_auto_overview),

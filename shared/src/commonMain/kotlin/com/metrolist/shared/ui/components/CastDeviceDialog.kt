@@ -55,6 +55,12 @@ import com.metrolist.shared.generated.resources.google_cast
 import com.metrolist.shared.generated.resources.sonos
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -88,17 +94,17 @@ fun CastDeviceDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.widthIn(max = 480.dp),
     ) {
-        Surface(
-            shape = AlertDialogDefaults.shape,
-            color = AlertDialogDefaults.containerColor,
-            tonalElevation = AlertDialogDefaults.TonalElevation,
+        NuclearSurface(
+            shape = NuclearShapes.large,
+            color = NuclearTheme.colors.backgroundSecondary,
+            shadow = true,
         ) {
             Column(Modifier.heightIn(max = 640.dp)) {
                 if (Settings.shared.castEnabled && castNotice != null) {
                     Text(
                         castNotice,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = NuclearTheme.colors.foregroundSecondary,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                     )
                 }
@@ -116,7 +122,13 @@ fun CastDeviceDialog(
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (Settings.shared.castEnabled && onAddManualDevice != null) {
-                    TextButton(onClick = { showManualEntry = true }, modifier = Modifier.padding(horizontal = 16.dp)) {
+                    NuclearButton(
+                        onClick = { showManualEntry = true },
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = NuclearButtonSize.Small,
+                        shape = NuclearShapes.medium,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    ) {
                         Text(stringResource(Res.string.cast_add_device_url))
                     }
                 }
@@ -159,8 +171,11 @@ fun CastDeviceDialog(
                     )
                 },
                 confirmButton = {
-                    TextButton(
+                    NuclearButton(
                         enabled = endpoint.text.isNotBlank(),
+                        variant = NuclearButtonVariant.Primary,
+                        size = NuclearButtonSize.Small,
+                        shape = NuclearShapes.medium,
                         onClick = {
                             addDevice(endpoint.text.toString().trim())
                             showManualEntry = false
@@ -168,7 +183,12 @@ fun CastDeviceDialog(
                     ) { Text(stringResource(Res.string.add)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showManualEntry = false }) { Text(stringResource(Res.string.cancel)) }
+                    NuclearButton(
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = NuclearButtonSize.Small,
+                        shape = NuclearShapes.medium,
+                        onClick = { showManualEntry = false },
+                    ) { Text(stringResource(Res.string.cancel)) }
                 },
             )
         }

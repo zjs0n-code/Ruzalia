@@ -169,6 +169,7 @@ import com.metrolist.shared.ui.haptics.MetrolistHaptics
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
+import com.metrolist.shared.ui.theme.PlayerArtworkAccentTheme
 import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
 import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
@@ -366,7 +367,7 @@ fun MiniPlayer(
                         MiniPlayerHeight
                     },
                 ).then(
-                    if (isModern || isExpressiveMiniPlayer) {
+                    if (!useDesktopLayout) {
                         Modifier
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                             .padding(horizontal = ModernMiniPlayerHorizontalPadding)
@@ -657,254 +658,238 @@ internal fun MiniPlayerCard(
     val nextLabel = stringResource(Res.string.next)
     val isTv = LocalIsTv.current
     val artworkUrl = currentSong.previewThumbnailUrl
-    val useBlurMiniPlayer =
-        Settings.shared.miniPlayerBackgroundStyle == "BLURRED_ARTWORK" && artworkUrl != null
-    val useGradientMiniPlayer =
-        Settings.shared.miniPlayerBackgroundStyle == "GRADIENT" && artworkUrl != null
-    val useSolidBlackMiniPlayer = Settings.shared.miniPlayerBackgroundStyle == "SOLID_BLACK"
-    val context = LocalContext.current
-    var gradientColors by remember(artworkUrl) { mutableStateOf<List<Color>>(emptyList()) }
-    LaunchedEffect(artworkUrl, useGradientMiniPlayer, active) {
-        if (!useGradientMiniPlayer) {
-            gradientColors = emptyList()
-        } else if (active) {
-            gradientColors =
-                try {
-                    PlayerColorExtractor.extractColors(context, context.imageLoader, artworkUrl, Color.Black)?.gradient.orEmpty()
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    emptyList()
-                }
-        }
-    }
-    val backgroundColor =
-        if (useSolidBlackMiniPlayer) Color.Black else NuclearTheme.colors.backgroundSecondary
-    val contentColor =
-        if (useSolidBlackMiniPlayer || useGradientMiniPlayer || useBlurMiniPlayer) Color.White else NuclearTheme.colors.foreground
-    val secondaryContentColor = contentColor.copy(alpha = 0.7f)
-    val buttonBorderColor = NuclearTheme.colors.border
-    val interactionSource = remember { MutableInteractionSource() }
-    val isFocused by interactionSource.collectIsFocusedAsState()
-    val isPressed by interactionSource.collectIsPressedAsState()
+    val useBlurMiniPlayer = false
+    val useGradientMiniPlayer = false
+    val useSolidBlackMiniPlayer = false
+    val gradientColors = emptyList<Color>()
+    PlayerArtworkAccentTheme {
+        val backgroundColor = NuclearTheme.colors.backgroundSecondary
+        val contentColor = NuclearTheme.colors.foreground
+        val secondaryContentColor = contentColor.copy(alpha = 0.7f)
+        val buttonBorderColor = NuclearTheme.colors.border
+        val interactionSource = remember { MutableInteractionSource() }
+        val isFocused by interactionSource.collectIsFocusedAsState()
+        val isPressed by interactionSource.collectIsPressedAsState()
 
-    val miniPlayerType = Settings.shared.miniPlayerType
-    val isModern = miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
+        val miniPlayerType = Settings.shared.miniPlayerType
+        val isModern = miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
 
-    val cornerRadius = if (useDesktopLayout) 0.dp else 12.dp
+        val cornerRadius = if (useDesktopLayout) 0.dp else 12.dp
 
-    PlayerSheetSurface(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .height(
-                    if (useDesktopLayout) {
-                        DesktopMiniPlayerHeight
-                    } else if (isModern) {
-                        modernMiniPlayerHeight(LocalDensity.current)
-                    } else {
-                        MiniPlayerHeight
-                    },
-                ).graphicsLayer {
-                    translationX = dragOffset.value.x
-                }.clip(RoundedCornerShape(cornerRadius))
-                .then(if (!isTv && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-                .focusProperties { canFocus = !isTv }
-                .testTag("mini_player_card")
-                .focusOutline(RoundedCornerShape(cornerRadius), borderWidth = 4.dp)
-                .semantics { selected = isFocused }
-                .onPreviewKeyEvent { event ->
-                    if (isFocused && event.type == KeyEventType.KeyUp && (event.key == Key.Enter || event.key == Key.DirectionCenter)) {
-                        onDpadExpand()
-                        true
-                    } else {
-                        false
-                    }
-                }.clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = onExpand,
-                ).semantics {
-                    customActions =
-                        buildList {
-                            if (canSkipPrevious) {
-                                add(
-                                    CustomAccessibilityAction(previousLabel) {
-                                        onSkipPrevious()
-                                        true
-                                    },
-                                )
-                            }
-                            if (canSkipNext) {
-                                add(
-                                    CustomAccessibilityAction(nextLabel) {
-                                        onSkipNext()
-                                        true
-                                    },
-                                )
-                            }
+        PlayerSheetSurface(
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .height(
+                        if (useDesktopLayout) {
+                            DesktopMiniPlayerHeight
+                        } else if (isModern) {
+                            modernMiniPlayerHeight(LocalDensity.current)
+                        } else {
+                            MiniPlayerHeight
+                        },
+                    ).graphicsLayer {
+                        translationX = dragOffset.value.x
+                    }.clip(RoundedCornerShape(cornerRadius))
+                    .then(if (!isTv && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+                    .focusProperties { canFocus = !isTv }
+                    .testTag("mini_player_card")
+                    .focusOutline(RoundedCornerShape(cornerRadius), borderWidth = 4.dp)
+                    .semantics { selected = isFocused }
+                    .onPreviewKeyEvent { event ->
+                        if (isFocused && event.type == KeyEventType.KeyUp && (event.key == Key.Enter || event.key == Key.DirectionCenter)) {
+                            onDpadExpand()
+                            true
+                        } else {
+                            false
                         }
-                },
-        cornerRadius = cornerRadius,
-        elevation = 0.dp,
-        color = backgroundColor,
-        border =
-            if (!useDesktopLayout) {
-                BorderStroke(NuclearTheme.metrics.borderWidth, NuclearTheme.colors.border)
-            } else {
-                null
-            },
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            if (useBlurMiniPlayer) {
-                if (!supportsNativeBlur()) {
-                    BlurredArtworkBackground(
-                        url = artworkUrl,
-                        modifier = Modifier.matchParentSize(),
-                        blurRadiusPx = miniPlayerBlurRadiusPx,
-                        crossfade = true,
-                    )
+                    }.clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        onClick = onExpand,
+                    ).semantics {
+                        customActions =
+                            buildList {
+                                if (canSkipPrevious) {
+                                    add(
+                                        CustomAccessibilityAction(previousLabel) {
+                                            onSkipPrevious()
+                                            true
+                                        },
+                                    )
+                                }
+                                if (canSkipNext) {
+                                    add(
+                                        CustomAccessibilityAction(nextLabel) {
+                                            onSkipNext()
+                                            true
+                                        },
+                                    )
+                                }
+                            }
+                    },
+            cornerRadius = cornerRadius,
+            elevation = 0.dp,
+            color = backgroundColor,
+            border =
+                if (!useDesktopLayout) {
+                    BorderStroke(NuclearTheme.metrics.borderWidth, NuclearTheme.colors.border)
                 } else {
-                    AsyncImage(
-                        url = artworkUrl,
-                        contentDescription = null,
+                    null
+                },
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                if (useBlurMiniPlayer) {
+                    if (!supportsNativeBlur()) {
+                        BlurredArtworkBackground(
+                            url = artworkUrl,
+                            modifier = Modifier.matchParentSize(),
+                            blurRadiusPx = miniPlayerBlurRadiusPx,
+                            crossfade = true,
+                        )
+                    } else {
+                        AsyncImage(
+                            url = artworkUrl,
+                            contentDescription = null,
+                            modifier =
+                                Modifier
+                                    .matchParentSize()
+                                    .nativeBlurCompat(miniPlayerBlurRadiusPx),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                    Box(
                         modifier =
                             Modifier
                                 .matchParentSize()
-                                .nativeBlurCompat(miniPlayerBlurRadiusPx),
-                        contentScale = ContentScale.Crop,
+                                .background(
+                                    Color.Black.copy(alpha = 0.45f),
+                                ),
                     )
                 }
-                Box(
-                    modifier =
-                        Modifier
-                            .matchParentSize()
-                            .background(
-                                Color.Black.copy(alpha = 0.45f),
-                            ),
-                )
-            }
 
-            if (useGradientMiniPlayer) {
-                val colors =
-                    if (gradientColors.isNotEmpty()) {
-                        gradientColors
-                    } else {
-                        listOf(
-                            MaterialTheme.colorScheme.surfaceContainer,
-                            MaterialTheme.colorScheme.surfaceContainer,
-                        )
-                    }
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.horizontalGradient(colors),
-                        ).background(Color.Black.copy(alpha = 0.15f)),
-                )
-            }
-
-            val subscribeDatabase: MusicDatabase = koinInject()
-            val subscribeArtist = currentSong.artists.firstOrNull { !it.id.isNullOrBlank() }
-            val subscribeArtistId = subscribeArtist?.id
-            val isArtistSubscribed =
-                if (active && (isModern || useDesktopLayout) &&
-                    Settings.shared.showMiniPlayerSubscribeButton
-                ) {
-                    rememberArtistSubscription(subscribeDatabase, subscribeArtistId)
-                } else {
-                    false
-                }
-            val subscribeScope = rememberCoroutineScope()
-            val subscribeHaptics = rememberMetrolistHaptics()
-            val subscribedMessage = stringResource(Res.string.subscribed_to_artist, subscribeArtist?.displayName.orEmpty())
-            val subscriptionError = stringResource(Res.string.error_occurred)
-            val addToPlaylist = LocalPlaylistAdder.current
-
-            MiniPlayerContent(
-                useDesktopLayout = useDesktopLayout,
-                active = active,
-                isLive = isLive,
-                metadataModifier =
-                    if (isTv) {
-                        Modifier
-                            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-                            .tvFocusHighlight(scale = 1f)
-                            .clickable(onClick = onDpadExpand)
-                    } else {
-                        Modifier
-                    },
-                currentSong = currentSong,
-                marqueeModifier = marqueeModifier,
-                artworkUrl = artworkUrl,
-                nextArtworkUrl = nextArtworkUrl,
-                artworkCrossfadeProgress = artworkCrossfadeProgress,
-                isPlaying = isPlaying,
-                isPlaybackLoading = isPlaybackLoading,
-                progress = progress,
-                arcAlpha = arcAlpha,
-                contentColor = contentColor,
-                secondaryContentColor = secondaryContentColor,
-                buttonBorderColor = buttonBorderColor,
-                miniPlayerType = miniPlayerType,
-                onTogglePlayPause = onTogglePlayPause,
-                canSkipNext = canSkipNext,
-                onSkipNext = onSkipNext,
-                isListenTogetherGuest = isListenTogetherGuest,
-                isMuted = isMuted,
-                onLike = onLike,
-                onAddToPlaylist = { addToPlaylist(listOf(currentSong)) },
-                artistId = subscribeArtistId,
-                isArtistSubscribed = isArtistSubscribed,
-                onSubscribeToggle =
-                    if (subscribeArtistId != null) {
-                        {
-                            subscribeHaptics.toggle(!isArtistSubscribed)
-                            toggleArtistSubscription(
-                                subscribeScope,
-                                subscribeDatabase,
-                                GlobalYouTubeRepository.instance,
-                                subscribeArtistId,
-                                subscribeArtist.displayName,
-                                onSubscriptionChanged = { subscribed ->
-                                    if (subscribed) Toast.makeText(context, subscribedMessage, Toast.LENGTH_SHORT).show()
-                                },
-                                onError = { Toast.makeText(context, subscriptionError, Toast.LENGTH_SHORT).show() },
+                if (useGradientMiniPlayer) {
+                    val colors =
+                        if (gradientColors.isNotEmpty()) {
+                            gradientColors
+                        } else {
+                            listOf(
+                                MaterialTheme.colorScheme.surfaceContainer,
+                                MaterialTheme.colorScheme.surfaceContainer,
                             )
                         }
-                    } else {
-                        null
-                    },
-                videoPlayer = videoPlayer,
-                showVideo = showVideo,
-            )
-
-            if (!isModern && !useDesktopLayout) {
-                val progressColor = MaterialTheme.colorScheme.primary
-                Box(
-                    modifier =
+                    Box(
                         Modifier
-                            .align(Alignment.BottomStart)
-                            .fillMaxWidth()
-                            .height(3.dp)
-                            .graphicsLayer()
-                            .background(contentColor.copy(alpha = 0.08f))
-                            .drawBehind {
-                                fun drawProgress(
-                                    fraction: Float,
-                                    color: Color,
-                                ) {
-                                    val width = size.width * fraction.coerceIn(0f, 1f)
-                                    drawRect(
-                                        color = color,
-                                        topLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f, 0f),
-                                        size = Size(width, size.height),
-                                    )
-                                }
-                                drawProgress(bufferedProgress(), progressColor.copy(alpha = 0.38f))
-                                drawProgress(progress(), progressColor)
-                            },
+                            .fillMaxSize()
+                            .background(
+                                Brush.horizontalGradient(colors),
+                            ).background(Color.Black.copy(alpha = 0.15f)),
+                    )
+                }
+
+                val subscribeDatabase: MusicDatabase = koinInject()
+                val subscribeArtist = currentSong.artists.firstOrNull { !it.id.isNullOrBlank() }
+                val subscribeArtistId = subscribeArtist?.id
+                val isArtistSubscribed =
+                    if (active && (isModern || useDesktopLayout) &&
+                        Settings.shared.showMiniPlayerSubscribeButton
+                    ) {
+                        rememberArtistSubscription(subscribeDatabase, subscribeArtistId)
+                    } else {
+                        false
+                    }
+                val subscribeScope = rememberCoroutineScope()
+                val context = LocalContext.current
+                val subscribeHaptics = rememberMetrolistHaptics()
+                val subscribedMessage = stringResource(Res.string.subscribed_to_artist, subscribeArtist?.displayName.orEmpty())
+                val subscriptionError = stringResource(Res.string.error_occurred)
+                val addToPlaylist = LocalPlaylistAdder.current
+
+                MiniPlayerContent(
+                    useDesktopLayout = useDesktopLayout,
+                    active = active,
+                    isLive = isLive,
+                    metadataModifier =
+                        if (isTv) {
+                            Modifier
+                                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+                                .tvFocusHighlight(scale = 1f)
+                                .clickable(onClick = onDpadExpand)
+                        } else {
+                            Modifier
+                        },
+                    currentSong = currentSong,
+                    marqueeModifier = marqueeModifier,
+                    artworkUrl = artworkUrl,
+                    nextArtworkUrl = nextArtworkUrl,
+                    artworkCrossfadeProgress = artworkCrossfadeProgress,
+                    isPlaying = isPlaying,
+                    isPlaybackLoading = isPlaybackLoading,
+                    progress = progress,
+                    arcAlpha = arcAlpha,
+                    contentColor = contentColor,
+                    secondaryContentColor = secondaryContentColor,
+                    buttonBorderColor = buttonBorderColor,
+                    miniPlayerType = miniPlayerType,
+                    onTogglePlayPause = onTogglePlayPause,
+                    canSkipNext = canSkipNext,
+                    onSkipNext = onSkipNext,
+                    isListenTogetherGuest = isListenTogetherGuest,
+                    isMuted = isMuted,
+                    onLike = onLike,
+                    onAddToPlaylist = { addToPlaylist(listOf(currentSong)) },
+                    artistId = subscribeArtistId,
+                    isArtistSubscribed = isArtistSubscribed,
+                    onSubscribeToggle =
+                        if (subscribeArtistId != null) {
+                            {
+                                subscribeHaptics.toggle(!isArtistSubscribed)
+                                toggleArtistSubscription(
+                                    subscribeScope,
+                                    subscribeDatabase,
+                                    GlobalYouTubeRepository.instance,
+                                    subscribeArtistId,
+                                    subscribeArtist.displayName,
+                                    onSubscriptionChanged = { subscribed ->
+                                        if (subscribed) Toast.makeText(context, subscribedMessage, Toast.LENGTH_SHORT).show()
+                                    },
+                                    onError = { Toast.makeText(context, subscriptionError, Toast.LENGTH_SHORT).show() },
+                                )
+                            }
+                        } else {
+                            null
+                        },
+                    videoPlayer = videoPlayer,
+                    showVideo = showVideo,
                 )
+
+                if (!isModern && !useDesktopLayout) {
+                    val progressColor = MaterialTheme.colorScheme.primary
+                    Box(
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .fillMaxWidth()
+                                .height(3.dp)
+                                .graphicsLayer()
+                                .background(contentColor.copy(alpha = 0.08f))
+                                .drawBehind {
+                                    fun drawProgress(
+                                        fraction: Float,
+                                        color: Color,
+                                    ) {
+                                        val width = size.width * fraction.coerceIn(0f, 1f)
+                                        drawRect(
+                                            color = color,
+                                            topLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f, 0f),
+                                            size = Size(width, size.height),
+                                        )
+                                    }
+                                    drawProgress(bufferedProgress(), progressColor.copy(alpha = 0.38f))
+                                    drawProgress(progress(), progressColor)
+                                },
+                    )
+                }
             }
         }
     }

@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.utils.AppIcon
@@ -65,6 +66,9 @@ import com.metrolist.shared.generated.resources.appearance_app_icon_credit
 import com.metrolist.shared.generated.resources.apply
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.ui.components.Dialog
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
@@ -218,17 +222,11 @@ fun AppIconSelectorDialog(
                                     modifier =
                                         Modifier
                                             .size(54.dp)
-                                            .clip(RoundedCornerShape(14.dp))
-                                            .then(
-                                                if (isSelected) {
-                                                    Modifier.border(
-                                                        width = 2.5.dp,
-                                                        color = MaterialTheme.colorScheme.primary,
-                                                        shape = RoundedCornerShape(14.dp),
-                                                    )
-                                                } else {
-                                                    Modifier
-                                                },
+                                            .clip(NuclearShapes.medium)
+                                            .nuclearBorder(
+                                                shape = NuclearShapes.medium,
+                                                color = if (isSelected) NuclearTheme.colors.primary else NuclearTheme.colors.border,
+                                                width = if (isSelected) 3.dp else NuclearTheme.metrics.borderWidth,
                                             ),
                                 ) {
                                     AppIconPreview(
@@ -239,7 +237,12 @@ fun AppIconSelectorDialog(
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = stringResource(icon.labelRes),
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style =
+                                        MaterialTheme.typography.labelSmall.copy(
+                                            fontSize = 10.sp,
+                                            lineHeight = 12.sp,
+                                            letterSpacing = (-0.2).sp,
+                                        ),
                                     color =
                                         if (isSelected) {
                                             MaterialTheme.colorScheme.primary
@@ -278,14 +281,22 @@ fun AppIconSelectorDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    TextButton(onClick = onDismiss) {
+                    NuclearButton(
+                        onClick = onDismiss,
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = NuclearButtonSize.Small,
+                        shape = NuclearShapes.medium,
+                    ) {
                         Text(stringResource(Res.string.cancel))
                     }
-                    Button(
+                    NuclearButton(
                         onClick = {
                             if (hasExplicitSelection) onApply(selectedIcon)
                         },
                         enabled = hasExplicitSelection,
+                        variant = NuclearButtonVariant.Primary,
+                        size = NuclearButtonSize.Small,
+                        shape = NuclearShapes.medium,
                     ) {
                         Text(stringResource(Res.string.apply))
                     }
@@ -308,13 +319,8 @@ private fun AppIconPreview(
                 modifier = Modifier.matchParentSize(),
             )
         }
-        // Adaptive foreground uses a 108dp canvas; launchers crop to the inner 72dp viewport.
-        val foregroundScale =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && icon == AppIcon.ORIGINAL) {
-                1.5f
-            } else {
-                1f
-            }
+        // All 19 launcher icons use 108dp Ruzália adaptive vector foregrounds; launchers crop to the inner 72dp viewport.
+        val foregroundScale = 1.5f
         Image(
             painter = painterResource(icon.previewRes),
             contentDescription = null,

@@ -64,6 +64,7 @@ fun NuclearSurface(
     shadow: Boolean = true,
     shadowColor: Color = NuclearTheme.colors.shadow,
     enabled: Boolean = true,
+    pressable: Boolean? = null,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -76,12 +77,13 @@ fun NuclearSurface(
     val source = if (isClickable) interactionSource ?: remember { MutableInteractionSource() } else null
 
     val pressState = rememberNuclearPressState()
-    val isPressed = pressState.pressed && enabled
+    val isPressable = pressable ?: isClickable
+    val isPressed = pressState.pressed && enabled && isPressable
     val press: State<Dp> = nuclearPressOffset(isPressed, gap, shadow)
 
     val faceModifier =
         Modifier
-            .nuclearPressObserver(pressState, enabled = shadow && enabled)
+            .nuclearPressObserver(pressState, enabled = shadow && enabled && isPressable)
             .clip(shape)
             .background(color)
             .border(borderWidth, borderColor, shape)

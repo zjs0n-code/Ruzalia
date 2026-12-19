@@ -1244,6 +1244,7 @@ private fun SettingsItemRow(
             shape = shape,
             color = background,
             shadow = true,
+            pressable = interactive,
             contentPadding = PaddingValues(0.dp),
         ) {
             Row(

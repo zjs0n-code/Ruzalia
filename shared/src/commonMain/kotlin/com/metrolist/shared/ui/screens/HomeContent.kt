@@ -241,7 +241,7 @@ fun HomeContent(
             cacheWindow = if (isDesktop) LazyListDefaults.cacheWindow(listState) else mobileCacheWindow,
             modifier = Modifier.fillMaxSize().nestedScroll(scrollConnection).desktopArrowScroll(listState),
             contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
+            verticalArrangement = Arrangement.spacedBy(if (isWide) 12.dp else 4.dp),
         ) {
             header?.invoke(this, horizontalShelves)
 
@@ -895,9 +895,9 @@ private fun HomeGridShelf(
     val imageSize = if (isWide) 180.dp else currentGridThumbnailHeight()
     val rowHeight =
         if (useCards) {
-            imageSize + gridCaptionHeight(isWide)
+            imageSize + gridCaptionHeight(isWide) + 28.dp
         } else {
-            maxOf(76.dp, with(LocalDensity.current) { 58.sp.toDp() })
+            maxOf(64.dp, with(LocalDensity.current) { 52.sp.toDp() })
         }
 
     @Composable
@@ -915,9 +915,10 @@ private fun HomeGridShelf(
             rows,
             itemWidth,
             rowHeight,
-            if (useCards) (if (isWide) 10.dp else GridTileSpacing) else 10.dp,
-            rowSpacing = if (useCards) 8.dp else 4.dp,
+            if (useCards) (if (isWide) 10.dp else GridTileSpacing) else 8.dp,
+            rowSpacing = if (useCards) 6.dp else 4.dp,
             isWide = isWide,
+            isCardGrid = useCards,
         ) { _, item ->
             if (useCards) {
                 CarouselItem(
@@ -1058,11 +1059,13 @@ private fun HomeGallery(
     pageSpacing: Dp,
     rowSpacing: Dp = 8.dp,
     isWide: Boolean,
+    isCardGrid: Boolean = false,
     content: @Composable (Int, YTItem) -> Unit,
 ) {
     val pageCount = (shelf.items.size + rows - 1) / rows
     val effectiveRowHeight =
-        if (Settings.shared.multilineSongTitles &&
+        if (isCardGrid &&
+            Settings.shared.multilineSongTitles &&
             shelf.items.any { it is SongItem && !it.isPodcast }
         ) {
             val standardCaptionHeight = gridCaptionHeight(isWide)

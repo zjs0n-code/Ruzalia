@@ -6055,7 +6055,7 @@
     <string name="nuclear_theme_arctic_moss">Arctic Moss</string>
     <string name="cd_nuclear_theme_item">%1$s theme</string>
     <string name="album_art_accent">Album art accent</string>
-    <string name="album_art_accent_desc">Recolour the accent from the artwork of the playing track. Borders, type and shadows stay the same.</string>
+    <string name="album_art_accent_desc">Recolour the accent on the player and mini player from the artwork of the playing track. The rest of the app stays on your chosen theme.</string>
 
     <!-- Ruzalia: custom and advanced themes -->
     <string name="nuclear_theme_custom">Custom</string>

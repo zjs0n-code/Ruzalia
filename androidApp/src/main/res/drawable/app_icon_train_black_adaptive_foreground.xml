@@ -1,4 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/app_icon_train_black_foreground"
-    android:inset="12%" />
+﻿<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF3A3A3A"
+        android:pathData="M37,32L64,32L78,41L78,51L64,60L79,80L64,80L50,60L50,80L37,80Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M32,27L59,27L73,36L73,46L59,55L74,75L59,75L45,55L45,75L32,75Z M45,35L59,35L62,41L59,47L45,47Z" />
+</vector>

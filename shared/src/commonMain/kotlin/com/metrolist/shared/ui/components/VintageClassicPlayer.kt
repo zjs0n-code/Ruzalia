@@ -70,6 +70,7 @@ import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.contentColorOn
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
@@ -533,32 +534,28 @@ fun VintageAudioVideoModeSwitcher(
     containerColor: Color? = null,
     contentColor: Color? = null,
 ) {
-    val capsuleShape = NuclearShapes.medium
+    val buttonShape = NuclearShapes.medium
     val isLightAppTheme = isLightPlayerAppTheme()
     val monochromeControls = Settings.shared.monochromePlayerControls
     val adaptive = usesAdaptiveMonochromePlayerControls()
-    val trackColor =
-        containerColor ?: if (adaptive) {
-            adaptivePlayerControlContainerColor()
-        } else if (darkBackdrop) {
-            MaterialTheme.colorScheme.secondaryContainer
+    val inactiveColor =
+        if (adaptive) {
+            containerColor ?: adaptivePlayerControlContainerColor()
         } else {
-            classicPlayerControlContainerColor()
+            NuclearTheme.colors.backgroundSecondary
         }
-    val iconColor =
-        contentColor ?: if (adaptive) {
-            adaptivePlayerControlContentColor()
-        } else if (darkBackdrop) {
-            MaterialTheme.colorScheme.onSecondaryContainer
+    val inactiveIconColor =
+        if (adaptive) {
+            contentColor ?: adaptivePlayerControlContentColor()
         } else {
-            classicPlayerControlContentColor()
+            NuclearTheme.colors.foreground
         }
     val lightSolidBackground =
         monochromeControls &&
             isLightAppTheme &&
             !darkBackdrop &&
             Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID
-    val selectedColor =
+    val activeColor =
         if (adaptive) {
             Color.White
         } else if (lightSolidBackground) {
@@ -566,9 +563,9 @@ fun VintageAudioVideoModeSwitcher(
         } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.White
         } else {
-            MaterialTheme.colorScheme.primaryContainer
+            NuclearTheme.colors.primary
         }
-    val selectedIconColor =
+    val activeIconColor =
         if (adaptive) {
             Color.Black
         } else if (lightSolidBackground) {
@@ -576,74 +573,53 @@ fun VintageAudioVideoModeSwitcher(
         } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.Black
         } else {
-            MaterialTheme.colorScheme.onPrimaryContainer
+            NuclearTheme.colors.contentColorOn(NuclearTheme.colors.primary)
         }
+    val songSelected = !isVideoActive
     Row(
-        modifier =
-            modifier
-                .width(96.dp)
-                .height(38.dp)
-                .clip(capsuleShape)
-                .background(trackColor)
-                .nuclearBorder(capsuleShape)
-                .padding(3.dp),
+        modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        VintageAudioVideoModeItem(
-            selected = !isVideoActive,
-            enabled = !isResolving,
-            description = songDescription,
-            icon = if (isVideoActive) MetrolistIcons.Outlined.Headphones else MetrolistIcons.Filled.Headphones,
-            showProgress = isResolving && isVideoActive,
-            contentColor = iconColor,
-            selectedContentColor = selectedIconColor,
-            selectedColor = selectedColor,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
+        NuclearIconButton(
             onClick = onSongClick,
-        )
-        VintageAudioVideoModeItem(
-            selected = isVideoActive,
             enabled = !isResolving,
-            description = videoDescription,
-            icon = if (isVideoActive) MetrolistIcons.Filled.SmartDisplay else MetrolistIcons.Outlined.SmartDisplay,
-            showProgress = isResolving && !isVideoActive,
-            contentColor = iconColor,
-            selectedContentColor = selectedIconColor,
-            selectedColor = selectedColor,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
+            variant = if (songSelected) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+            color = if (songSelected) activeColor else inactiveColor,
+            contentColor = if (songSelected) activeIconColor else inactiveIconColor,
+            size = 40.dp,
+            shape = buttonShape,
+            modifier = Modifier.tvFocusHighlight(buttonShape, color = if (songSelected) activeIconColor else inactiveIconColor),
+        ) {
+            if (isResolving && isVideoActive) {
+                LoadingIndicator(modifier = Modifier.size(18.dp), color = if (songSelected) activeIconColor else inactiveIconColor)
+            } else {
+                Icon(
+                    imageVector = if (songSelected) MetrolistIcons.Filled.Headphones else MetrolistIcons.Outlined.Headphones,
+                    contentDescription = songDescription,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+        NuclearIconButton(
             onClick = onVideoClick,
-        )
-    }
-}
-
-@Composable
-private fun VintageAudioVideoModeItem(
-    selected: Boolean,
-    enabled: Boolean,
-    description: String,
-    icon: ImageVector,
-    showProgress: Boolean,
-    contentColor: Color,
-    selectedContentColor: Color,
-    selectedColor: Color,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    val shape = NuclearShapes.small
-    val iconTint = if (selected) selectedContentColor else contentColor
-    Box(
-        modifier =
-            modifier
-                .clip(shape)
-                .background(if (selected) selectedColor else Color.Transparent)
-                .tvFocusHighlight(shape, color = iconTint)
-                .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (showProgress) {
-            LoadingIndicator(modifier = Modifier.size(18.dp), color = iconTint)
-        } else {
-            Icon(imageVector = icon, contentDescription = description, tint = iconTint, modifier = Modifier.size(18.dp))
+            enabled = !isResolving,
+            variant = if (isVideoActive) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+            color = if (isVideoActive) activeColor else inactiveColor,
+            contentColor = if (isVideoActive) activeIconColor else inactiveIconColor,
+            size = 40.dp,
+            shape = buttonShape,
+            modifier = Modifier.tvFocusHighlight(buttonShape, color = if (isVideoActive) activeIconColor else inactiveIconColor),
+        ) {
+            if (isResolving && !isVideoActive) {
+                LoadingIndicator(modifier = Modifier.size(18.dp), color = if (isVideoActive) activeIconColor else inactiveIconColor)
+            } else {
+                Icon(
+                    imageVector = if (isVideoActive) MetrolistIcons.Filled.SmartDisplay else MetrolistIcons.Outlined.SmartDisplay,
+                    contentDescription = videoDescription,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }

@@ -99,6 +99,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.PlayerArtworkAccentTheme
 import com.metrolist.shared.ui.theme.getGradientColors
 import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
 import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
@@ -176,339 +177,337 @@ fun MiniPlayer(
     val isVideoSong = song.isVideoSong
     val cornerRadius = 12.dp
 
-    val bgStyle = Settings.shared.miniPlayerBackgroundStyle
-    val useSolidBlack = bgStyle == "SOLID_BLACK"
-    val useBlur = bgStyle == "BLURRED_ARTWORK" && song.thumbnail != null
-    val useGradient = bgStyle == "GRADIENT"
-    val baseSeedColor = MaterialTheme.colorScheme.primary
-    val artworkSeedColor = if (useGradient && active) rememberArtworkSeedColor(song.thumbnail) else null
-    val effectiveSeedColor = artworkSeedColor ?: baseSeedColor
-    val gradientColors = remember(effectiveSeedColor) { getGradientColors(effectiveSeedColor) }
+    val useSolidBlack = false
+    val useBlur = false
+    val useGradient = false
+    val gradientColors = emptyList<Color>()
 
-    val backgroundColor =
-        if (useSolidBlack) Color.Black else com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.backgroundSecondary
-    val contentColor =
-        if (useSolidBlack || useBlur || useGradient) {
-            Color.White
-        } else {
-            com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.foreground
-        }
-    val secondaryContentColor = if (useBlur) contentColor else contentColor.copy(alpha = 0.7f)
-    val buttonBorderColor = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.border
+    PlayerArtworkAccentTheme {
+        val backgroundColor = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.backgroundSecondary
+        val contentColor = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.foreground
+        val secondaryContentColor = contentColor.copy(alpha = 0.7f)
+        val buttonBorderColor = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.border
 
-    val layoutDirection = LocalLayoutDirection.current
-    val playbackAction = stringResource(if (isPlaying) Res.string.pause else Res.string.play)
-    val coroutineScope = rememberCoroutineScope()
-    var dragOffsetX by remember { mutableFloatStateOf(0f) }
-    var returnAnimation by remember { mutableStateOf<Job?>(null) }
-    val sensitivityFactor = (173f - Settings.shared.swipeSensitivity.coerceIn(0f, 100f)) / 100f
-    val swipeThreshold = with(LocalDensity.current) { 80.dp.toPx() } * sensitivityFactor
-    val progress = { if (durationMs > 0L) (positionMs().toFloat() / durationMs).coerceIn(0f, 1f) else 0f }
+        val layoutDirection = LocalLayoutDirection.current
+        val playbackAction = stringResource(if (isPlaying) Res.string.pause else Res.string.play)
+        val coroutineScope = rememberCoroutineScope()
+        var dragOffsetX by remember { mutableFloatStateOf(0f) }
+        var returnAnimation by remember { mutableStateOf<Job?>(null) }
+        val sensitivityFactor = (173f - Settings.shared.swipeSensitivity.coerceIn(0f, 100f)) / 100f
+        val swipeThreshold = with(LocalDensity.current) { 80.dp.toPx() } * sensitivityFactor
+        val progress = { if (durationMs > 0L) (positionMs().toFloat() / durationMs).coerceIn(0f, 1f) else 0f }
 
-    PlayerSheetSurface(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .height(if (isModern) modernMiniPlayerHeight(LocalDensity.current) else MiniPlayerHeight)
-                .padding(horizontal = if (isModern) ModernMiniPlayerHorizontalPadding else 0.dp)
-                .graphicsLayer {
-                    translationX = dragOffsetX
-                }.pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThreshold) {
-                    detectHorizontalDragGestures(
-                        onDragStart = {
-                            returnAnimation?.cancel()
-                            dragOffsetX = 0f
-                        },
-                        onDragEnd = {
-                            val logicalOffset = if (layoutDirection == LayoutDirection.Rtl) -dragOffsetX else dragOffsetX
-                            if (logicalOffset < -swipeThreshold && canSkipNext) {
-                                onSkipNext()
-                            } else if (logicalOffset > swipeThreshold && canSkipPrevious) {
-                                onSkipPrevious()
-                            }
-                            returnAnimation?.cancel()
-                            returnAnimation =
-                                coroutineScope.launch {
-                                    Animatable(dragOffsetX).animateTo(
-                                        targetValue = 0f,
-                                        animationSpec =
-                                            spring(
-                                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                stiffness = Spring.StiffnessLow,
-                                            ),
-                                    ) {
-                                        dragOffsetX = value
+        PlayerSheetSurface(
+            modifier =
+                modifier
+                    .fillMaxWidth()
+                    .height(if (isModern) modernMiniPlayerHeight(LocalDensity.current) else MiniPlayerHeight)
+                    .padding(horizontal = ModernMiniPlayerHorizontalPadding)
+                    .graphicsLayer {
+                        translationX = dragOffsetX
+                    }.pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThreshold) {
+                        detectHorizontalDragGestures(
+                            onDragStart = {
+                                returnAnimation?.cancel()
+                                dragOffsetX = 0f
+                            },
+                            onDragEnd = {
+                                val logicalOffset = if (layoutDirection == LayoutDirection.Rtl) -dragOffsetX else dragOffsetX
+                                if (logicalOffset < -swipeThreshold && canSkipNext) {
+                                    onSkipNext()
+                                } else if (logicalOffset > swipeThreshold && canSkipPrevious) {
+                                    onSkipPrevious()
+                                }
+                                returnAnimation?.cancel()
+                                returnAnimation =
+                                    coroutineScope.launch {
+                                        Animatable(dragOffsetX).animateTo(
+                                            targetValue = 0f,
+                                            animationSpec =
+                                                spring(
+                                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                                    stiffness = Spring.StiffnessLow,
+                                                ),
+                                        ) {
+                                            dragOffsetX = value
+                                        }
                                     }
-                                }
-                        },
-                        onDragCancel = {
-                            returnAnimation?.cancel()
-                            returnAnimation =
-                                coroutineScope.launch {
-                                    Animatable(dragOffsetX).animateTo(0f) { dragOffsetX = value }
-                                }
-                        },
-                        onHorizontalDrag = { change, dragAmount ->
-                            dragOffsetX += dragAmount
-                            change.consume()
-                        },
-                    )
-                },
-        onClick = onExpand,
-        cornerRadius = cornerRadius,
-        elevation = 0.dp,
-        color = backgroundColor,
-        border =
-            BorderStroke(
-                width = NuclearTheme.metrics.borderWidth,
-                color = NuclearTheme.colors.border,
-            ),
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            if (useBlur) {
-                if (!supportsNativeBlur()) {
-                    BlurredArtworkBackground(
-                        url = song.previewThumbnailUrl,
-                        modifier = Modifier.fillMaxSize(),
-                        blurRadiusPx = with(LocalDensity.current) { 24.dp.toPx() },
-                        crossfade = true,
-                    )
-                } else {
-                    AsyncImage(
-                        url = song.previewThumbnailUrl,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize().artworkBlur(24.dp, backgroundColor),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)),
-                )
-            } else if (useGradient) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .background(Brush.horizontalGradient(gradientColors))
-                            .background(Color.Black.copy(alpha = 0.2f)),
-                )
-            }
-
-            if (isModern) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                ) {
-                    val trackColor = buttonBorderColor.copy(alpha = 0.2f)
-                    val primaryColor = MaterialTheme.colorScheme.primary
-                    val artShape = NuclearShapes.small
+                            },
+                            onDragCancel = {
+                                returnAnimation?.cancel()
+                                returnAnimation =
+                                    coroutineScope.launch {
+                                        Animatable(dragOffsetX).animateTo(0f) { dragOffsetX = value }
+                                    }
+                            },
+                            onHorizontalDrag = { change, dragAmount ->
+                                dragOffsetX += dragAmount
+                                change.consume()
+                            },
+                        )
+                    },
+            onClick = onExpand,
+            cornerRadius = cornerRadius,
+            elevation = 0.dp,
+            color = backgroundColor,
+            border =
+                BorderStroke(
+                    width = NuclearTheme.metrics.borderWidth,
+                    color = NuclearTheme.colors.border,
+                ),
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                if (useBlur) {
+                    if (!supportsNativeBlur()) {
+                        BlurredArtworkBackground(
+                            url = song.previewThumbnailUrl,
+                            modifier = Modifier.fillMaxSize(),
+                            blurRadiusPx = with(LocalDensity.current) { 24.dp.toPx() },
+                            crossfade = true,
+                        )
+                    } else {
+                        AsyncImage(
+                            url = song.previewThumbnailUrl,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize().artworkBlur(24.dp, backgroundColor),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
                     Box(
-                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)),
+                    )
+                } else if (useGradient) {
+                    Box(
                         modifier =
                             Modifier
-                                .size(48.dp)
-                                .drawWithCache {
-                                    val strokeWidthPx = 3.dp.toPx()
-                                    val inset = strokeWidthPx / 2
-                                    val cornerPx = 8.dp.toPx()
-                                    val outline =
-                                        Path().apply {
-                                            addRoundRect(
-                                                RoundRect(inset, inset, size.width - inset, size.height - inset, CornerRadius(cornerPx)),
-                                                direction = Path.Direction.Clockwise,
-                                            )
+                                .fillMaxSize()
+                                .background(Brush.horizontalGradient(gradientColors))
+                                .background(Color.Black.copy(alpha = 0.2f)),
+                    )
+                }
+
+                if (isModern) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                    ) {
+                        val trackColor = buttonBorderColor.copy(alpha = 0.2f)
+                        val primaryColor = MaterialTheme.colorScheme.primary
+                        val artShape = NuclearShapes.small
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier =
+                                Modifier
+                                    .size(48.dp)
+                                    .drawWithCache {
+                                        val strokeWidthPx = 3.dp.toPx()
+                                        val inset = strokeWidthPx / 2
+                                        val cornerPx = 8.dp.toPx()
+                                        val outline =
+                                            Path().apply {
+                                                addRoundRect(
+                                                    RoundRect(
+                                                        inset,
+                                                        inset,
+                                                        size.width - inset,
+                                                        size.height - inset,
+                                                        CornerRadius(cornerPx),
+                                                    ),
+                                                    direction = Path.Direction.Clockwise,
+                                                )
+                                            }
+                                        val measure = PathMeasure().apply { setPath(outline, false) }
+                                        val playedOutline = Path()
+                                        onDrawWithContent {
+                                            drawContent()
+                                            drawPath(outline, trackColor, style = Stroke(strokeWidthPx))
+                                            playedOutline.reset()
+                                            measure.getSegment(0f, measure.length * progress(), playedOutline)
+                                            drawPath(playedOutline, primaryColor, style = Stroke(strokeWidthPx, cap = StrokeCap.Round))
                                         }
-                                    val measure = PathMeasure().apply { setPath(outline, false) }
-                                    val playedOutline = Path()
-                                    onDrawWithContent {
-                                        drawContent()
-                                        drawPath(outline, trackColor, style = Stroke(strokeWidthPx))
-                                        playedOutline.reset()
-                                        measure.getSegment(0f, measure.length * progress(), playedOutline)
-                                        drawPath(playedOutline, primaryColor, style = Stroke(strokeWidthPx, cap = StrokeCap.Round))
-                                    }
-                                }.clip(artShape)
-                                .semantics { contentDescription = playbackAction }
-                                .clickable(enabled = playbackEnabled, role = Role.Button, onClick = {
-                                    haptics.toggle(!isPlaying)
-                                    onTogglePlay()
-                                }),
+                                    }.clip(artShape)
+                                    .semantics { contentDescription = playbackAction }
+                                    .clickable(enabled = playbackEnabled, role = Role.Button, onClick = {
+                                        haptics.toggle(!isPlaying)
+                                        onTogglePlay()
+                                    }),
+                        ) {
+                            AsyncImage(
+                                url = song.previewThumbnailUrl,
+                                contentDescription = null,
+                                modifier = Modifier.size(38.dp).clip(artShape).nuclearBorder(artShape),
+                                contentScale = ContentScale.Crop,
+                            )
+
+                            if (isLoading && active) {
+                                val loadingText = stringResource(Res.string.loading)
+                                LoadingIndicator(
+                                    modifier = Modifier.size(22.dp).semantics { contentDescription = loadingText },
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            } else if (!isPlaying) {
+                                Box(
+                                    modifier = Modifier.size(38.dp).clip(artShape).background(Color.Black.copy(alpha = 0.35f)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = MetrolistIcons.Outlined.PlayArrow,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(14.dp))
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(
+                                text = song.title,
+                                color = contentColor,
+                                fontSize = 13.sp,
+                                lineHeight = 16.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = marqueeModifier,
+                            )
+
+                            Text(
+                                text = song.artists.displayNames(),
+                                color = secondaryContentColor,
+                                fontSize = 11.sp,
+                                lineHeight = 14.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = marqueeModifier,
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.width(10.dp))
+
+                        MiniPlayerActions(
+                            isLiked = isLiked,
+                            isArtistSubscribed = isArtistSubscribed,
+                            onAddToPlaylist = onAddToPlaylist,
+                            onLike = onLike,
+                            onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
+                            borderColor = buttonBorderColor,
+                            contentColor = secondaryContentColor,
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         AsyncImage(
                             url = song.previewThumbnailUrl,
                             contentDescription = null,
-                            modifier = Modifier.size(38.dp).clip(artShape).nuclearBorder(artShape),
+                            modifier =
+                                Modifier
+                                    .size(44.dp)
+                                    .clip(NuclearShapes.small)
+                                    .nuclearBorder(NuclearShapes.small),
                             contentScale = ContentScale.Crop,
                         )
 
-                        if (isLoading && active) {
-                            val loadingText = stringResource(Res.string.loading)
-                            LoadingIndicator(
-                                modifier = Modifier.size(22.dp).semantics { contentDescription = loadingText },
-                                color = MaterialTheme.colorScheme.primary,
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(
+                                text = song.title,
+                                color = contentColor,
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = marqueeModifier,
                             )
-                        } else if (!isPlaying) {
-                            Box(
-                                modifier = Modifier.size(38.dp).clip(artShape).background(Color.Black.copy(alpha = 0.35f)),
-                                contentAlignment = Alignment.Center,
+                            Text(
+                                text = song.artists.displayNames(),
+                                color = secondaryContentColor,
+                                fontSize = 11.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = marqueeModifier,
+                            )
+                        }
+
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            NuclearIconButton(
+                                onClick = {
+                                    haptics.toggle(!isPlaying)
+                                    onTogglePlay()
+                                },
+                                enabled = playbackEnabled,
+                                variant = NuclearButtonVariant.Primary,
+                                size = 38.dp,
+                                shape = NuclearShapes.medium,
+                            ) {
+                                if (isLoading && active) {
+                                    val loadingText = stringResource(Res.string.loading)
+                                    LoadingIndicator(
+                                        modifier = Modifier.size(20.dp).semantics { contentDescription = loadingText },
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    )
+                                } else {
+                                    Icon(
+                                        imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                                        contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+
+                            NuclearIconButton(
+                                onClick = onSkipNext,
+                                enabled = canSkipNext,
+                                variant = NuclearButtonVariant.Tertiary,
+                                size = 38.dp,
+                                shape = NuclearShapes.medium,
                             ) {
                                 Icon(
-                                    imageVector = MetrolistIcons.Outlined.PlayArrow,
-                                    contentDescription = null,
-                                    tint = Color.White,
+                                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                                    contentDescription = stringResource(Res.string.next),
                                     modifier = Modifier.size(20.dp),
                                 )
                             }
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(14.dp))
-
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            text = song.title,
-                            color = contentColor,
-                            fontSize = 13.sp,
-                            lineHeight = 16.sp,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
-                        )
-
-                        Text(
-                            text = song.artists.displayNames(),
-                            color = secondaryContentColor,
-                            fontSize = 11.sp,
-                            lineHeight = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(10.dp))
-
-                    MiniPlayerActions(
-                        isLiked = isLiked,
-                        isArtistSubscribed = isArtistSubscribed,
-                        onAddToPlaylist = onAddToPlaylist,
-                        onLike = onLike,
-                        onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
-                        borderColor = buttonBorderColor,
-                        contentColor = secondaryContentColor,
-                    )
-                }
-            } else {
-                Row(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AsyncImage(
-                        url = song.previewThumbnailUrl,
-                        contentDescription = null,
+                    val progressColor = MaterialTheme.colorScheme.primary
+                    Box(
                         modifier =
                             Modifier
-                                .size(44.dp)
-                                .clip(NuclearShapes.small)
-                                .nuclearBorder(NuclearShapes.small),
-                        contentScale = ContentScale.Crop,
+                                .align(Alignment.BottomStart)
+                                .fillMaxWidth()
+                                .height(3.dp)
+                                .background(contentColor.copy(alpha = 0.1f))
+                                .drawWithContent {
+                                    drawContent()
+                                    val width = size.width * progress()
+                                    val left = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
+                                    drawRect(progressColor, topLeft = Offset(left, 0f), size = Size(width, size.height))
+                                },
                     )
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            text = song.title,
-                            color = contentColor,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
-                        )
-                        Text(
-                            text = song.artists.displayNames(),
-                            color = secondaryContentColor,
-                            fontSize = 11.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = marqueeModifier,
-                        )
-                    }
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        NuclearIconButton(
-                            onClick = {
-                                haptics.toggle(!isPlaying)
-                                onTogglePlay()
-                            },
-                            enabled = playbackEnabled,
-                            variant = NuclearButtonVariant.Primary,
-                            size = 38.dp,
-                            shape = NuclearShapes.medium,
-                        ) {
-                            if (isLoading && active) {
-                                val loadingText = stringResource(Res.string.loading)
-                                LoadingIndicator(
-                                    modifier = Modifier.size(20.dp).semantics { contentDescription = loadingText },
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                                    contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
-                        }
-
-                        NuclearIconButton(
-                            onClick = onSkipNext,
-                            enabled = canSkipNext,
-                            variant = NuclearButtonVariant.Tertiary,
-                            size = 38.dp,
-                            shape = NuclearShapes.medium,
-                        ) {
-                            Icon(
-                                imageVector = MetrolistIcons.Rounded.SkipNext,
-                                contentDescription = stringResource(Res.string.next),
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                    }
                 }
-
-                val progressColor = MaterialTheme.colorScheme.primary
-                Box(
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .fillMaxWidth()
-                            .height(3.dp)
-                            .background(contentColor.copy(alpha = 0.1f))
-                            .drawWithContent {
-                                drawContent()
-                                val width = size.width * progress()
-                                val left = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
-                                drawRect(progressColor, topLeft = Offset(left, 0f), size = Size(width, size.height))
-                            },
-                )
             }
         }
     }

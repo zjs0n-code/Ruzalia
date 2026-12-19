@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -55,9 +56,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.carousel.CarouselDefaults
-import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
-import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -187,9 +185,12 @@ import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
 import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
 import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.theme.uiEnhanced
@@ -716,17 +717,25 @@ private fun ArtistScreenContent(
                 },
                 actions = {
                     if (onRefreshClick != null) {
-                        IconButton(onClick = onRefreshClick, modifier = buttonModifier, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.Outlined.Refresh, stringResource(Res.string.artist_refresh), tint = iconColor)
+                        NuclearIconButton(
+                            onClick = onRefreshClick,
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.padding(end = 4.dp).then(buttonModifier),
+                        ) {
+                            Icon(MetrolistIcons.Outlined.Refresh, stringResource(Res.string.artist_refresh))
                         }
                     }
                     if (barMenuClick != null) {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = barMenuClick,
-                            modifier = buttonModifier.navigationPopupSource(),
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 44.dp,
+                            shape = NuclearShapes.medium,
+                            modifier = Modifier.padding(end = 6.dp).then(buttonModifier).navigationPopupSource(),
                         ) {
-                            Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.artist_actions), tint = iconColor)
+                            Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.artist_actions))
                         }
                     }
                 },
@@ -1172,185 +1181,120 @@ private fun ArtistHeader(
                         // and shuffle and radio stay icon-only, so nothing is pushed into an overflow menu.
                         Row(
                             modifier = Modifier.weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (showSubscribe) {
-                                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                                    FilledTonalButton(
+                                Box(Modifier.weight(1.28f), contentAlignment = Alignment.Center) {
+                                    NuclearButton(
                                         onClick = onSubscribeClick,
                                         enabled = actionsEnabled,
+                                        variant = if (isSubscribed) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                                        size = NuclearButtonSize.Small,
+                                        shape = NuclearShapes.medium,
                                         modifier = Modifier.fillMaxWidth().height(pillHeight),
-                                        contentPadding = pillPadding,
-                                        shapes = leadingShapes,
-                                        colors = subscribeColors,
                                     ) {
                                         ArtistPillLabel(subscribeIcon, subscribeLabel, FontWeight.SemiBold, fitWidth = true)
                                     }
                                     SubscribeConfetti(subscribeSuccessCount, Modifier.matchParentSize())
                                 }
                             }
-                            Button(
+                            NuclearButton(
                                 onClick = onPlayAllClick,
                                 enabled = actionsEnabled,
-                                modifier = Modifier.weight(1f).height(pillHeight),
-                                contentPadding = pillPadding,
-                                shapes = playShapes,
-                                colors = playColors,
+                                variant = NuclearButtonVariant.Primary,
+                                size = NuclearButtonSize.Small,
+                                shape = NuclearShapes.medium,
+                                modifier = Modifier.weight(0.92f).height(pillHeight),
                             ) {
                                 ArtistPillLabel(MetrolistIcons.Filled.PlayArrow, playLabel, FontWeight.Bold, fitWidth = true)
                             }
-                            FilledTonalButton(
+                            NuclearIconButton(
                                 onClick = onShuffleClick,
                                 enabled = actionsEnabled,
-                                modifier = Modifier.size(pillHeight),
-                                contentPadding = PaddingValues(0.dp),
-                                shapes = middleShapes,
-                                colors = pillColors,
+                                variant = NuclearButtonVariant.Tertiary,
+                                size = pillHeight,
+                                shape = NuclearShapes.medium,
                             ) {
                                 Icon(
                                     imageVector = MetrolistIcons.Rounded.Shuffle,
                                     contentDescription = shuffleLabel,
-                                    modifier = Modifier.size(24.dp),
+                                    modifier = Modifier.size(22.dp),
                                 )
                             }
-                            FilledTonalButton(
+                            NuclearIconButton(
                                 onClick = onMixClick,
                                 enabled = actionsEnabled,
-                                modifier = Modifier.size(pillHeight),
-                                contentPadding = PaddingValues(0.dp),
-                                shapes = trailingShapes,
-                                colors = pillColors,
+                                variant = NuclearButtonVariant.Tertiary,
+                                size = pillHeight,
+                                shape = NuclearShapes.medium,
                             ) {
                                 Icon(
                                     imageVector = MetrolistIcons.Outlined.Radio,
                                     contentDescription = radioLabel,
-                                    modifier = Modifier.size(24.dp),
+                                    modifier = Modifier.size(22.dp),
                                 )
                             }
                         }
                     } else {
-                        ButtonGroup(
-                            overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+                        Row(
                             modifier = Modifier.weight(1f, fill = false),
-                            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             if (showSubscribe) {
-                                customItem(
-                                    buttonGroupContent = {
-                                        val interactionSource = remember { MutableInteractionSource() }
-                                        Box(contentAlignment = Alignment.Center) {
-                                            FilledTonalButton(
-                                                onClick = onSubscribeClick,
-                                                enabled = actionsEnabled,
-                                                interactionSource = interactionSource,
-                                                modifier = Modifier.animateWidth(interactionSource).height(pillHeight),
-                                                contentPadding = pillPadding,
-                                                shapes = leadingShapes,
-                                                colors = subscribeColors,
-                                            ) {
-                                                ArtistPillLabel(subscribeIcon, subscribeLabel, FontWeight.SemiBold)
-                                            }
-                                            SubscribeConfetti(subscribeSuccessCount, Modifier.matchParentSize())
-                                        }
-                                    },
-                                    menuContent = {
-                                        DropdownMenuItem(
-                                            text = { Text(subscribeLabel) },
-                                            onClick = onSubscribeClick,
-                                            enabled = actionsEnabled,
-                                        )
-                                    },
-                                )
+                                Box(contentAlignment = Alignment.Center) {
+                                    NuclearButton(
+                                        onClick = onSubscribeClick,
+                                        enabled = actionsEnabled,
+                                        variant = if (isSubscribed) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                                        shape = NuclearShapes.medium,
+                                        modifier = Modifier.height(pillHeight),
+                                    ) {
+                                        ArtistPillLabel(subscribeIcon, subscribeLabel, FontWeight.SemiBold)
+                                    }
+                                    SubscribeConfetti(subscribeSuccessCount, Modifier.matchParentSize())
+                                }
                             }
-
-                            customItem(
-                                buttonGroupContent = {
-                                    val interactionSource = remember { MutableInteractionSource() }
-                                    Button(
-                                        onClick = onPlayAllClick,
-                                        enabled = actionsEnabled,
-                                        interactionSource = interactionSource,
-                                        modifier = Modifier.animateWidth(interactionSource).height(pillHeight),
-                                        contentPadding = pillPadding,
-                                        shapes = playShapes,
-                                        colors = playColors,
-                                    ) {
-                                        ArtistPillLabel(MetrolistIcons.Filled.PlayArrow, playLabel, FontWeight.Bold)
-                                    }
-                                },
-                                menuContent = {
-                                    DropdownMenuItem(
-                                        text = { Text(playLabel) },
-                                        onClick = onPlayAllClick,
-                                        enabled = actionsEnabled,
-                                    )
-                                },
-                            )
-
-                            customItem(
-                                buttonGroupContent = {
-                                    val interactionSource = remember { MutableInteractionSource() }
-                                    FilledTonalButton(
-                                        onClick = onShuffleClick,
-                                        enabled = actionsEnabled,
-                                        interactionSource = interactionSource,
-                                        modifier = Modifier.animateWidth(interactionSource).height(pillHeight),
-                                        contentPadding = pillPadding,
-                                        shapes = middleShapes,
-                                        colors = pillColors,
-                                    ) {
-                                        ArtistPillLabel(MetrolistIcons.Rounded.Shuffle, shuffleLabel, FontWeight.SemiBold)
-                                    }
-                                },
-                                menuContent = {
-                                    DropdownMenuItem(
-                                        text = { Text(shuffleLabel) },
-                                        onClick = onShuffleClick,
-                                        enabled = actionsEnabled,
-                                    )
-                                },
-                            )
-
-                            customItem(
-                                buttonGroupContent = {
-                                    val interactionSource = remember { MutableInteractionSource() }
-                                    FilledTonalButton(
-                                        onClick = onMixClick,
-                                        enabled = actionsEnabled,
-                                        interactionSource = interactionSource,
-                                        modifier = Modifier.animateWidth(interactionSource).height(pillHeight),
-                                        contentPadding = pillPadding,
-                                        shapes = trailingShapes,
-                                        colors = pillColors,
-                                    ) {
-                                        ArtistPillLabel(MetrolistIcons.Outlined.Radio, radioLabel, FontWeight.SemiBold)
-                                    }
-                                },
-                                menuContent = {
-                                    DropdownMenuItem(
-                                        text = { Text(radioLabel) },
-                                        onClick = onMixClick,
-                                        enabled = actionsEnabled,
-                                    )
-                                },
-                            )
+                            NuclearButton(
+                                onClick = onPlayAllClick,
+                                enabled = actionsEnabled,
+                                variant = NuclearButtonVariant.Primary,
+                                shape = NuclearShapes.medium,
+                                modifier = Modifier.height(pillHeight),
+                            ) {
+                                ArtistPillLabel(MetrolistIcons.Filled.PlayArrow, playLabel, FontWeight.Bold)
+                            }
+                            NuclearButton(
+                                onClick = onShuffleClick,
+                                enabled = actionsEnabled,
+                                variant = NuclearButtonVariant.Tertiary,
+                                shape = NuclearShapes.medium,
+                                modifier = Modifier.height(pillHeight),
+                            ) {
+                                ArtistPillLabel(MetrolistIcons.Rounded.Shuffle, shuffleLabel, FontWeight.SemiBold)
+                            }
+                            NuclearButton(
+                                onClick = onMixClick,
+                                enabled = actionsEnabled,
+                                variant = NuclearButtonVariant.Tertiary,
+                                shape = NuclearShapes.medium,
+                                modifier = Modifier.height(pillHeight),
+                            ) {
+                                ArtistPillLabel(MetrolistIcons.Outlined.Radio, radioLabel, FontWeight.SemiBold)
+                            }
                         }
                     }
                 }
 
                 if (showInlineMenu && onMenuClick != null) {
-                    FilledTonalIconButton(
+                    NuclearIconButton(
                         onClick = onMenuClick,
                         enabled = isHeroVisible,
-                        modifier = Modifier.size(pillHeight).navigationPopupSource(),
-                        shape = CircleShape,
-                        colors =
-                            IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = pillContainer,
-                                contentColor = pillContent,
-                            ),
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = pillHeight,
+                        shape = NuclearShapes.medium,
+                        modifier = Modifier.navigationPopupSource(),
                     ) {
                         Icon(
                             imageVector = MetrolistIcons.Default.MoreVert,
@@ -1528,15 +1472,14 @@ private fun ArtistUnblockButton(
     horizontalPadding: Dp,
     enabled: Boolean = true,
 ) {
-    FilledTonalButton(
+    NuclearButton(
         onClick = onClick,
         enabled = enabled,
+        variant = NuclearButtonVariant.Tertiary,
+        shape = NuclearShapes.medium,
         modifier = Modifier.height(48.dp),
-        contentPadding = PaddingValues(horizontal = horizontalPadding),
-        shapes = ButtonDefaults.shapes(),
     ) {
         Icon(MetrolistIcons.Filled.Remove, null, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(8.dp))
         Text(stringResource(Res.string.unblock), fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
@@ -1586,10 +1529,13 @@ private fun ArtistSectionContent(
             AlbumArtworkSource(release, token) {
                 onAlbumArtworkClick?.invoke(release, token) ?: onItemClick(release)
             }
-        Surface(
+        NuclearSurface(
             modifier = if (isWide) Modifier.padding(horizontal = 24.dp).fillMaxWidth() else artistCardModifier(false),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = NuclearShapes.large,
+            color = NuclearTheme.colors.backgroundSecondary,
+            shadow = true,
+            onClick = { artworkSource.select() },
+            onLongClick = { onItemLongClick(release) },
         ) {
             Row(
                 modifier =
@@ -1597,18 +1543,17 @@ private fun ArtistSectionContent(
                         .fillMaxWidth()
                         .navigationPageSource(token)
                         .artworkMenuActions({ onItemLongClick(release) }, menuLabel)
-                        .combinedClickable(
-                            onClick = {
-                                artworkSource.select()
-                            },
-                            onLongClick = { onItemLongClick(release) },
-                            onLongClickLabel = menuLabel,
-                        ).padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        .padding(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 AsyncImage(
                     release.thumbnail.orEmpty(),
-                    modifier = artworkSource.modifier(uiEnhanced(6.dp, 12.dp)).size(imageSize),
+                    modifier =
+                        artworkSource
+                            .modifier(10.dp)
+                            .size(imageSize)
+                            .nuclearBorder(NuclearShapes.medium),
                     contentScale = ContentScale.Crop,
                 )
                 Column(Modifier.height(imageSize).weight(1f)) {
@@ -1616,13 +1561,14 @@ private fun ArtistSectionContent(
                         release.title,
                         style = if (isSpacious) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
+                        color = NuclearTheme.colors.foreground,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (release.isExplicit) ExplicitBadge()
                         listOfNotNull(release.type, release.year).joinToString(" • ").takeIf(String::isNotBlank)?.let {
-                            Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(it, color = NuclearTheme.colors.foregroundSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     Spacer(Modifier.weight(1f))
@@ -1632,10 +1578,14 @@ private fun ArtistSectionContent(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (onPlayItem != null) {
-                            Button(onClick = { onPlayItem(release) }, shapes = ButtonDefaults.shapes()) {
-                                Icon(MetrolistIcons.Filled.PlayArrow, null, modifier = Modifier.size(20.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text(stringResource(Res.string.play))
+                            NuclearButton(
+                                onClick = { onPlayItem(release) },
+                                variant = NuclearButtonVariant.Primary,
+                                size = NuclearButtonSize.Small,
+                                shape = NuclearShapes.medium,
+                            ) {
+                                Icon(MetrolistIcons.Filled.PlayArrow, null, modifier = Modifier.size(18.dp))
+                                Text(stringResource(Res.string.play), fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -1655,27 +1605,14 @@ private fun ArtistSectionContent(
             continuationContent = continuationContent,
         )
     } else if (isLibrary) {
-        val carouselState = rememberCarouselState { items.size + if (continuationContent != null) 1 else 0 }
-        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
-        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(carouselState))
-        HorizontalMultiBrowseCarousel(
-            state = carouselState,
-            flingBehavior = carouselFling,
-            preferredItemWidth = CarouselItemSize,
-            itemSpacing = CarouselItemSpacing,
-            contentPadding = PaddingValues(0.dp),
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = horizontalPadding)
-                    .clip(RoundedCornerShape(CarouselItemCornerRadius))
-                    .carouselScroll(carouselState, carouselFling),
-        ) { index ->
-            if (index == items.size) {
-                Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
-                    continuationContent?.invoke()
-                }
-            } else {
+        val listState = rememberLazyListState()
+        LazyRow(
+            state = listState,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(horizontal = horizontalPadding),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            items(items.size, key = { idx -> "lib:$sectionKey:$idx" }) { index ->
                 val item = items[index]
                 if (item is SongItem) {
                     LaunchedEffect(item.id, item.duration) { onItemsVisible?.invoke(listOf(item)) }
@@ -1684,14 +1621,22 @@ private fun ArtistSectionContent(
                     item = item,
                     onClick = { onItemClick(item) },
                     onLongClick = { onItemLongClick(item) },
-                    fillWidth = true,
+                    imageSize = CarouselItemSize,
                     squareArtwork = true,
-                    artworkModifier = Modifier.maskClip(carouselArtworkShape(item)),
-                    carouselItemDrawInfo = carouselItemDrawInfo,
+                    artworkModifier = Modifier.nuclearBorder(carouselArtworkShape(item)),
                     isCurrent = item.id == currentSongId,
                     isPlaying = isPlaying && item.id == currentSongId,
+                    contentPadding = 0.dp,
                     clickableMetadata = isSpacious,
+                    modifier = Modifier.width(CarouselItemSize),
                 )
+            }
+            if (continuationContent != null) {
+                item(key = "lib:$sectionKey:more") {
+                    Box(Modifier.width(CarouselItemSize).height(160.dp), contentAlignment = Alignment.Center) {
+                        continuationContent.invoke()
+                    }
+                }
             }
         }
     } else if (!isVideo && isSongShelf) {
@@ -1751,27 +1696,14 @@ private fun ArtistSectionContent(
             } else {
                 CarouselItemSize
             }
-        val carouselState = rememberCarouselState { items.size + if (continuationContent != null) 1 else 0 }
-        // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
-        val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(carouselState))
-        HorizontalMultiBrowseCarousel(
-            state = carouselState,
-            flingBehavior = carouselFling,
-            preferredItemWidth = imageSize,
-            itemSpacing = if (isVideo) 12.dp else CarouselItemSpacing,
-            contentPadding = PaddingValues(0.dp),
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = horizontalPadding)
-                    .clip(RoundedCornerShape(CarouselItemCornerRadius))
-                    .carouselScroll(carouselState, carouselFling),
-        ) { index ->
-            if (index == items.size) {
-                Box(Modifier.fillMaxWidth().height(imageSize), contentAlignment = Alignment.Center) {
-                    continuationContent?.invoke()
-                }
-            } else {
+        val listState = rememberLazyListState()
+        LazyRow(
+            state = listState,
+            horizontalArrangement = Arrangement.spacedBy(if (isVideo) 12.dp else 10.dp),
+            contentPadding = PaddingValues(horizontal = horizontalPadding),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            items(items.size, key = { idx -> "sec:$sectionKey:$idx" }) { index ->
                 val item = items[index]
                 if (item is SongItem) {
                     LaunchedEffect(item.id, item.duration) { onItemsVisible?.invoke(listOf(item)) }
@@ -1781,7 +1713,7 @@ private fun ArtistSectionContent(
                     (item as? AlbumItem)?.let { album ->
                         AlbumArtworkSource(album, token) { onAlbumArtworkClick?.invoke(album, token) ?: onItemClick(album) }
                     }
-                Box(Modifier.fillMaxWidth()) {
+                Box(Modifier.width(imageSize)) {
                     YTGridItem(
                         item = item,
                         onClick = {
@@ -1793,8 +1725,7 @@ private fun ArtistSectionContent(
                         imageSize = imageSize,
                         fillWidth = true,
                         squareArtwork = true,
-                        artworkModifier = Modifier.maskClip(carouselArtworkShape(item)),
-                        carouselItemDrawInfo = carouselItemDrawInfo,
+                        artworkModifier = Modifier.nuclearBorder(carouselArtworkShape(item)),
                         onAlbumPlay = onPlayItem?.let { play -> { play(item) } }.takeIf { item is AlbumItem },
                         contentPadding = 0.dp,
                         isCurrent = item is SongItem && item.id == currentSongId,
@@ -1824,6 +1755,13 @@ private fun ArtistSectionContent(
                             },
                         clickableMetadata = isSpacious,
                     )
+                }
+            }
+            if (continuationContent != null) {
+                item(key = "sec:$sectionKey:more") {
+                    Box(Modifier.width(imageSize).height(imageSize), contentAlignment = Alignment.Center) {
+                        continuationContent.invoke()
+                    }
                 }
             }
         }
@@ -1930,10 +1868,11 @@ private fun ArtistWideSpotlightSection(
                                 )
                             }
                             if (onPlayItem != null) {
-                                FilledTonalIconButton(
+                                NuclearIconButton(
                                     onClick = { onPlayItem(latestRelease) },
-                                    modifier = Modifier.size(36.dp),
-                                    shape = CircleShape,
+                                    variant = NuclearButtonVariant.Primary,
+                                    size = 36.dp,
+                                    shape = NuclearShapes.small,
                                 ) {
                                     Icon(
                                         imageVector = MetrolistIcons.Filled.PlayArrow,

@@ -125,6 +125,7 @@ import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.contentColorOn
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
@@ -154,8 +155,7 @@ internal fun playerInactiveControlContainerColor(): Color {
             Color.Black.copy(alpha = 0.14f)
         }
     }
-    val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f)
+    return NuclearTheme.colors.backgroundSecondary
 }
 
 internal fun usesSolidMonochromePlayerControls(): Boolean =
@@ -194,20 +194,20 @@ internal fun adaptivePlayerControlContentColor(): Color = if (adaptiveBackdropIs
 /** Filled accent buttons (play, checked toggles): white on a dark backdrop, black on a light one. */
 @Composable
 internal fun playerAccentContainerColor(): Color =
-    if (usesAdaptiveMonochromePlayerControls()) adaptivePlayerControlContentColor() else MaterialTheme.colorScheme.primary
+    if (usesAdaptiveMonochromePlayerControls()) adaptivePlayerControlContentColor() else NuclearTheme.colors.primary
 
 @Composable
 internal fun playerOnAccentContentColor(): Color =
     if (usesAdaptiveMonochromePlayerControls()) {
         if (adaptiveBackdropIsDark()) Color.Black else Color.White
     } else {
-        MaterialTheme.colorScheme.onPrimary
+        NuclearTheme.colors.contentColorOn(NuclearTheme.colors.primary)
     }
 
 /** Icon colour of tonal player buttons. */
 @Composable
 internal fun playerControlContentColor(): Color =
-    if (usesAdaptiveMonochromePlayerControls()) adaptivePlayerControlContentColor() else MaterialTheme.colorScheme.onSecondaryContainer
+    if (usesAdaptiveMonochromePlayerControls()) adaptivePlayerControlContentColor() else NuclearTheme.colors.foreground
 
 /** Colour of icons that sit on the backdrop without a container of their own. */
 @Composable
@@ -839,8 +839,10 @@ fun PlayerLikeShareButtons(
         }
     }
 
-    val accentFill = MaterialTheme.colorScheme.primaryContainer
-    val onAccent = MaterialTheme.colorScheme.onPrimaryContainer
+    val inactiveFill = NuclearTheme.colors.backgroundSecondary
+    val onInactive = NuclearTheme.colors.foreground
+    val accentFill = NuclearTheme.colors.primary
+    val onAccent = NuclearTheme.colors.contentColorOn(accentFill)
     val actionSize = maxOf(groupHeight, 40.dp)
     Row(
         modifier = modifier,
@@ -853,8 +855,8 @@ fun PlayerLikeShareButtons(
                 onClick = { handleShareClick() },
                 onLongClick = onAltShareClick?.let { { handleAltShareClick() } },
                 shape = shareShape,
-                color = accentFill,
-                contentColor = onAccent,
+                color = if (isCopied) accentFill else inactiveFill,
+                contentColor = if (isCopied) onAccent else onInactive,
                 shadow = true,
                 interactionSource = shareInteractionSource,
                 contentAlignment = Alignment.Center,
@@ -889,14 +891,14 @@ fun PlayerLikeShareButtons(
         }
         NuclearIconButton(
             onClick = onLikeClick,
-            variant = NuclearButtonVariant.Primary,
+            variant = if (isLiked) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
             size = actionSize,
             shape = NuclearShapes.medium,
-            color = accentFill,
-            contentColor = onAccent,
+            color = if (isLiked) accentFill else inactiveFill,
+            contentColor = if (isLiked) onAccent else onInactive,
             modifier =
                 Modifier
-                    .tvFocusHighlight(NuclearShapes.medium, scale = 1f, color = onAccent)
+                    .tvFocusHighlight(NuclearShapes.medium, scale = 1f, color = if (isLiked) onAccent else onInactive)
                     .semantics { contentDescription = likeDesc },
         ) {
             Icon(
@@ -908,11 +910,11 @@ fun PlayerLikeShareButtons(
         if (onMoreClick != null) {
             NuclearIconButton(
                 onClick = onMoreClick,
-                variant = NuclearButtonVariant.Primary,
+                variant = if (isMoreActive) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
                 size = actionSize,
                 shape = NuclearShapes.medium,
-                color = if (isMoreActive) NuclearTheme.colors.foreground else accentFill,
-                contentColor = if (isMoreActive) NuclearTheme.colors.background else onAccent,
+                color = if (isMoreActive) accentFill else inactiveFill,
+                contentColor = if (isMoreActive) onAccent else onInactive,
                 modifier =
                     Modifier
                         .semantics { contentDescription = moreDesc }

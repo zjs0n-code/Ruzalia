@@ -163,8 +163,11 @@ import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.theme.nuclear.NuclearButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
 import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.contentColorOn
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.tv.RequestTvFocus
@@ -521,47 +524,62 @@ private fun SearchEmptyState(
                         Spacer(Modifier.height(12.dp))
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             searchHistory.forEach { historyItem ->
-                                Row(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .heightIn(min = 60.dp)
-                                            .clip(RoundedCornerShape(ComponentShapes.SearchItemCornerRadius))
-                                            .combinedClickable(
-                                                onClick = { onHistoryItemClick(historyItem) },
-                                                onLongClickLabel = text.removeRecentSearchAction,
-                                                onLongClick = { historyItemToRemove = historyItem },
-                                            ).padding(horizontal = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                NuclearSurface(
+                                    shape = NuclearShapes.medium,
+                                    color = NuclearTheme.colors.backgroundSecondary,
+                                    shadow = true,
+                                    onClick = { onHistoryItemClick(historyItem) },
+                                    onLongClick = { historyItemToRemove = historyItem },
+                                    modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Icon(
-                                        MetrolistIcons.Outlined.History,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                    Text(
-                                        text = historyItem,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    IconButton(
-                                        onClick = { onHistoryItemInsert(historyItem) },
-                                        shapes = IconButtonDefaults.shapes(),
+                                    Row(
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = 56.dp)
+                                                .padding(start = 14.dp, end = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     ) {
-                                        Icon(
-                                            imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = text.useSearchText,
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(22.dp).rotate(45f),
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .size(34.dp)
+                                                    .background(NuclearTheme.colors.primary, NuclearShapes.small)
+                                                    .nuclearBorder(NuclearShapes.small),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                MetrolistIcons.Outlined.History,
+                                                contentDescription = null,
+                                                tint = NuclearTheme.colors.contentColorOn(NuclearTheme.colors.primary),
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                        }
+                                        Text(
+                                            text = historyItem,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f),
+                                            color = NuclearTheme.colors.foreground,
                                         )
+                                        NuclearIconButton(
+                                            onClick = { onHistoryItemInsert(historyItem) },
+                                            variant = NuclearButtonVariant.Tertiary,
+                                            size = 36.dp,
+                                            shape = NuclearShapes.small,
+                                        ) {
+                                            Icon(
+                                                imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                                contentDescription = text.useSearchText,
+                                                modifier = Modifier.size(18.dp).rotate(45f),
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -613,11 +631,16 @@ private fun RecentSectionTitle(
                 label = progressLabel,
             )
         } else {
-            IconButton(onClick = onClearClick, shapes = IconButtonDefaults.shapes()) {
+            NuclearIconButton(
+                onClick = onClearClick,
+                variant = NuclearButtonVariant.Tertiary,
+                size = 36.dp,
+                shape = NuclearShapes.small,
+            ) {
                 Icon(
                     imageVector = MetrolistIcons.Default.Close,
                     contentDescription = text.clearSection(title),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
                 )
             }
         }
@@ -831,9 +854,11 @@ private fun SearchSuggestionRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
 
-    Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    NuclearSurface(
+        shape = NuclearShapes.medium,
+        color = NuclearTheme.colors.backgroundSecondary,
+        shadow = true,
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
     ) {
         Row(
@@ -841,7 +866,7 @@ private fun SearchSuggestionRow(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .focusOutline(shape)
+                    .focusOutline(NuclearShapes.medium)
                     .onPreviewKeyEvent { event ->
                         if (isFocused &&
                             event.type == KeyEventType.KeyUp &&
@@ -852,45 +877,44 @@ private fun SearchSuggestionRow(
                         } else {
                             false
                         }
-                    }.clickable(
-                        interactionSource = interactionSource,
-                        indication = null,
-                        onClick = onClick,
-                    ).padding(horizontal = 14.dp),
+                    }.padding(start = 12.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Surface(
-                shape = NuclearShapes.small,
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                modifier = Modifier.size(32.dp).nuclearBorder(NuclearShapes.small),
+            Box(
+                modifier =
+                    Modifier
+                        .size(34.dp)
+                        .background(NuclearTheme.colors.primary, NuclearShapes.small)
+                        .nuclearBorder(NuclearShapes.small),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        MetrolistIcons.Outlined.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
+                Icon(
+                    MetrolistIcons.Outlined.Search,
+                    contentDescription = null,
+                    tint = NuclearTheme.colors.contentColorOn(NuclearTheme.colors.primary),
+                    modifier = Modifier.size(18.dp),
+                )
             }
             Text(
                 text = suggestion,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.SemiBold,
+                color = NuclearTheme.colors.foreground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(
+            NuclearIconButton(
                 onClick = onInsertClick,
-                shapes = IconButtonDefaults.shapes(),
+                variant = NuclearButtonVariant.Tertiary,
+                size = 36.dp,
+                shape = NuclearShapes.small,
             ) {
                 Icon(
                     imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = text.useSuggestion,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(22.dp).rotate(45f),
+                    modifier = Modifier.size(18.dp).rotate(45f),
                 )
             }
         }
@@ -914,29 +938,32 @@ private fun SearchRecommendationRow(
             else -> ComponentShapes.ThumbnailShape
         }
 
-    Surface(
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    NuclearSurface(
+        shape = NuclearShapes.medium,
+        color = NuclearTheme.colors.backgroundSecondary,
+        shadow = true,
+        onClick = onClick,
+        onLongClick = onMenuClick,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
     ) {
         Row(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 72.dp)
+                    .heightIn(min = 68.dp)
                     .onSecondaryClick(onMenuClick)
-                    .clickable(onClick = onClick)
-                    .padding(horizontal = 10.dp),
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
                 modifier =
                     Modifier
-                        .squareArtworkSlot(52.dp, item.thumbnailAspectRatio)
+                        .squareArtworkSlot(50.dp, item.thumbnailAspectRatio)
                         .clipToBounds()
                         .clip(artworkShape)
-                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .nuclearBorder(artworkShape),
                 contentAlignment = Alignment.Center,
             ) {
                 if (item is PlaylistItem) {
@@ -957,8 +984,8 @@ private fun SearchRecommendationRow(
                 Text(
                     text = item.displayTitle,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                    color = NuclearTheme.colors.foreground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -967,8 +994,24 @@ private fun SearchRecommendationRow(
                     text = subtitle,
                     compactText = if (item is SongItem) subtitle.withoutPlaybackCountLabel() else subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = NuclearTheme.colors.foregroundSecondary,
                 )
+            }
+
+            if (onMenuClick != null) {
+                NuclearIconButton(
+                    onClick = onMenuClick,
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = 36.dp,
+                    shape = NuclearShapes.small,
+                    modifier = Modifier.navigationPopupSource(),
+                ) {
+                    Icon(
+                        MetrolistIcons.Default.MoreVert,
+                        contentDescription = stringResource(Res.string.more_options),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
         }
     }
@@ -1284,45 +1327,16 @@ private fun TopResultCard(
     val saveLabel = if (podcastActions?.isSaved == true) stringResource(Res.string.saved) else text.save
     val canSave = podcastActions?.let { !it.isSaving && !it.isSaved } ?: true
 
-    Surface(
+    NuclearSurface(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp)
-                .nuclearBorder(NuclearShapes.medium),
-        shape = NuclearShapes.medium,
-        color = MaterialTheme.colorScheme.surfaceBright,
+                .padding(horizontal = 8.dp),
+        shape = NuclearShapes.large,
+        color = NuclearTheme.colors.backgroundSecondary,
+        shadow = true,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            if (mainItem.thumbnail != null) {
-                if (!supportsNativeBlur()) {
-                    BlurredArtworkBackground(
-                        url = mainItem.thumbnail,
-                        modifier = Modifier.matchParentSize().graphicsLayer(alpha = 0.38f),
-                        blurRadiusPx = with(LocalDensity.current) { 56.dp.toPx() },
-                        crossfade = true,
-                    )
-                } else {
-                    AsyncImage(
-                        url = mainItem.thumbnail,
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .artworkBlur(56.dp, MaterialTheme.colorScheme.surfaceBright)
-                                .graphicsLayer(alpha = 0.38f),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                Box(
-                    modifier =
-                        Modifier
-                            .matchParentSize()
-                            .background(
-                                MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.66f),
-                            ),
-                )
-            }
-
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val isWideCard = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
 
@@ -1384,66 +1398,39 @@ private fun TopResultCard(
                                 )
                                 Spacer(Modifier.height(24.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Surface(
+                                    NuclearButton(
                                         onClick = { onShuffleClick(mainItem) },
-                                        modifier =
-                                            Modifier
-                                                .weight(1f)
-                                                .height(48.dp),
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        variant = NuclearButtonVariant.Primary,
+                                        shape = NuclearShapes.medium,
+                                        modifier = Modifier.weight(1f).height(46.dp),
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxSize(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.Center,
-                                        ) {
-                                            Icon(
-                                                MetrolistIcons.Rounded.Shuffle,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(20.dp),
-                                            )
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(
-                                                text.shuffle,
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Bold,
-                                            )
-                                        }
+                                        Icon(
+                                            MetrolistIcons.Rounded.Shuffle,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Text(
+                                            text.shuffle,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                        )
                                     }
-                                    Surface(
+                                    NuclearButton(
                                         onClick = { onMixClick(mainItem) },
-                                        modifier =
-                                            Modifier
-                                                .weight(1f)
-                                                .height(48.dp),
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        border =
-                                            androidx.compose.foundation.BorderStroke(
-                                                1.dp,
-                                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                                            ),
+                                        variant = NuclearButtonVariant.Tertiary,
+                                        shape = NuclearShapes.medium,
+                                        modifier = Modifier.weight(1f).height(46.dp),
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxSize(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.Center,
-                                        ) {
-                                            Icon(
-                                                MetrolistIcons.Outlined.Sensors,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(20.dp),
-                                            )
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(
-                                                text.mix,
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Bold,
-                                            )
-                                        }
+                                        Icon(
+                                            MetrolistIcons.Outlined.Sensors,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Text(
+                                            text.mix,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                        )
                                     }
                                 }
                             }
@@ -1503,7 +1490,8 @@ private fun TopResultCard(
                                         Modifier
                                             .size(56.dp)
                                             .clip(artistArtworkShape(mainItem.id))
-                                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                                            .background(MaterialTheme.colorScheme.secondaryContainer)
+                                            .nuclearBorder(artistArtworkShape(mainItem.id)),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     if (mainItem.thumbnail != null) {
@@ -1520,6 +1508,7 @@ private fun TopResultCard(
                                         text = mainItem.displayTitle,
                                         style = if (isWide) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
                                         fontWeight = FontWeight.Bold,
+                                        color = NuclearTheme.colors.foreground,
                                     )
                                     Text(
                                         text =
@@ -1530,16 +1519,22 @@ private fun TopResultCard(
                                                 } ?: mainItem.subscribers,
                                             ).joinToString(" • "),
                                         style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = NuclearTheme.colors.foregroundSecondary,
                                     )
                                 }
                                 Spacer(Modifier.weight(1f))
-                                IconButton(
-                                    modifier = Modifier.navigationPopupSource(),
+                                NuclearIconButton(
                                     onClick = { onItemLongClick(mainItem) },
-                                    shapes = IconButtonDefaults.shapes(),
+                                    variant = NuclearButtonVariant.Tertiary,
+                                    size = 38.dp,
+                                    shape = NuclearShapes.small,
+                                    modifier = Modifier.navigationPopupSource(),
                                 ) {
-                                    Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_options))
+                                    Icon(
+                                        MetrolistIcons.Default.MoreVert,
+                                        contentDescription = stringResource(Res.string.more_options),
+                                        modifier = Modifier.size(18.dp),
+                                    )
                                 }
                             }
                             if (relatedItems.isNotEmpty()) {
@@ -1584,8 +1579,9 @@ private fun TopResultCard(
                                         modifier =
                                             Modifier
                                                 .size(if (isWide) 120.dp else 80.dp)
-                                                .clip(RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
-                                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                                                .clip(NuclearShapes.medium)
+                                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                                .nuclearBorder(NuclearShapes.medium),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         if (mainItem is PlaylistItem) {
@@ -1727,12 +1723,18 @@ private fun TopResultCard(
                                         }
                                     }
 
-                                    IconButton(
-                                        modifier = Modifier.navigationPopupSource(),
+                                    NuclearIconButton(
                                         onClick = { onItemLongClick(mainItem) },
-                                        shapes = IconButtonDefaults.shapes(),
+                                        variant = NuclearButtonVariant.Tertiary,
+                                        size = 38.dp,
+                                        shape = NuclearShapes.small,
+                                        modifier = Modifier.navigationPopupSource(),
                                     ) {
-                                        Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.more_options))
+                                        Icon(
+                                            MetrolistIcons.Default.MoreVert,
+                                            contentDescription = stringResource(Res.string.more_options),
+                                            modifier = Modifier.size(18.dp),
+                                        )
                                     }
                                 }
                             }
@@ -1806,9 +1808,10 @@ private fun TopResultItem(
         Box(
             modifier =
                 Modifier
-                    .squareArtworkSlot(56.dp, item.thumbnailAspectRatio)
-                    .clip(RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                    .squareArtworkSlot(52.dp, item.thumbnailAspectRatio)
+                    .clip(NuclearShapes.small)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .nuclearBorder(NuclearShapes.small),
             contentAlignment = Alignment.Center,
         ) {
             if (item is PlaylistItem) {
@@ -1900,11 +1903,17 @@ private fun TopResultItem(
             }
         }
 
-        IconButton(modifier = Modifier.navigationPopupSource(), onClick = onMenuClick, shapes = IconButtonDefaults.shapes()) {
+        NuclearIconButton(
+            onClick = onMenuClick,
+            variant = NuclearButtonVariant.Tertiary,
+            size = 36.dp,
+            shape = NuclearShapes.small,
+            modifier = Modifier.navigationPopupSource(),
+        ) {
             Icon(
                 imageVector = MetrolistIcons.Default.MoreVert,
                 contentDescription = stringResource(Res.string.more_options),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
             )
         }
     }

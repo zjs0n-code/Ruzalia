@@ -523,7 +523,7 @@ fun LibraryContent(
             if (persist) onManualOrderChange(reorderOrder)
         }
         val sizedGrid = isGridView && useGridItemSize && pinchColumns == 0
-        val gridGap = if (isGridView) (14 - (if (pinchColumns > 0) pinchColumns else gridColumns) * 2).dp else 8.dp
+        val gridGap = if (isGridView) 6.dp else 4.dp
         val currentLayout =
             LibraryLayout(
                 isGridView,
@@ -534,8 +534,8 @@ fun LibraryContent(
                 } else {
                     LibraryGridCells(gridColumns)
                 },
-                horizontalGap = if (sizedGrid) GridTileSpacing else gridGap,
-                verticalGap = if (sizedGrid) GridRowSpacing else gridGap,
+                horizontalGap = if (sizedGrid) 6.dp else gridGap,
+                verticalGap = if (sizedGrid) 6.dp else gridGap,
             )
         val retainedScrollState = scrollState
         val motionScheme = MaterialTheme.motionScheme

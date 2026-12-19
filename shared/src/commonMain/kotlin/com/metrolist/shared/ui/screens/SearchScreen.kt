@@ -92,6 +92,8 @@ import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.playback.LocalPlaybackController
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
@@ -335,36 +337,54 @@ fun SearchBar(
                         placeholder = { Text(text = placeholder, maxLines = 1, overflow = TextOverflow.Clip) },
                         leadingIcon = {
                             if (isQuerySubmitted) {
-                                IconButton(onClick = onBack, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
+                                NuclearIconButton(
+                                    onClick = onBack,
+                                    variant = NuclearButtonVariant.Tertiary,
+                                    size = 36.dp,
+                                    shape = NuclearShapes.small,
+                                    modifier = Modifier.padding(start = 6.dp),
+                                ) {
                                     Icon(
                                         imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = backLabel,
-                                        modifier = Modifier.size(24.dp),
+                                        modifier = Modifier.size(18.dp),
                                     )
                                 }
                             } else {
                                 Icon(
                                     imageVector = MetrolistIcons.Default.Search,
                                     contentDescription = null,
-                                    modifier = Modifier.size(24.dp),
+                                    modifier = Modifier.size(22.dp),
                                 )
                             }
                         },
                         trailingIcon = {
                             if (query.isNotEmpty()) {
-                                IconButton(onClick = onClear, modifier = Modifier.size(48.dp), shapes = IconButtonDefaults.shapes()) {
-                                    Icon(imageVector = MetrolistIcons.Default.Clear, contentDescription = clearLabel)
+                                NuclearIconButton(
+                                    onClick = onClear,
+                                    variant = NuclearButtonVariant.Tertiary,
+                                    size = 36.dp,
+                                    shape = NuclearShapes.small,
+                                    modifier = Modifier.padding(end = 6.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = MetrolistIcons.Default.Clear,
+                                        contentDescription = clearLabel,
+                                        modifier = Modifier.size(18.dp),
+                                    )
                                 }
                             } else if (onMicrophoneClick != null) {
-                                IconButton(
+                                NuclearIconButton(
                                     onClick = onMicrophoneClick,
-                                    modifier = Modifier.size(48.dp),
-                                    shapes = IconButtonDefaults.shapes(),
+                                    variant = NuclearButtonVariant.Tertiary,
+                                    size = 36.dp,
+                                    shape = NuclearShapes.small,
+                                    modifier = Modifier.padding(end = 6.dp),
                                 ) {
                                     Icon(
                                         imageVector = MetrolistIcons.Rounded.Mic,
                                         contentDescription = microphoneContentDescription,
-                                        modifier = Modifier.size(24.dp),
+                                        modifier = Modifier.size(18.dp),
                                     )
                                 }
                             }
@@ -400,16 +420,17 @@ fun SearchBar(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (isQuerySubmitted) {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = onBack,
-                            modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f),
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = if (isTv) 36.dp else 30.dp,
+                            shape = NuclearShapes.small,
+                            modifier = Modifier.tvFocusHighlight(NuclearShapes.small, scale = 1f),
                         ) {
                             Icon(
                                 imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = backLabel,
                                 modifier = Modifier.size(iconSize),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     } else {
@@ -495,29 +516,31 @@ fun SearchBar(
                     )
 
                     if (query.isNotEmpty()) {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = onClear,
-                            modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f),
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = if (isTv) 36.dp else 30.dp,
+                            shape = NuclearShapes.small,
+                            modifier = Modifier.tvFocusHighlight(NuclearShapes.small, scale = 1f),
                         ) {
                             Icon(
                                 imageVector = MetrolistIcons.Default.Clear,
                                 contentDescription = clearLabel,
                                 modifier = Modifier.size(iconSize),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     } else if (onMicrophoneClick != null) {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = onMicrophoneClick,
-                            modifier = Modifier.size(barHeight).tvFocusHighlight(CircleShape, scale = 1f),
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = if (isTv) 36.dp else 30.dp,
+                            shape = NuclearShapes.small,
+                            modifier = Modifier.tvFocusHighlight(NuclearShapes.small, scale = 1f),
                         ) {
                             Icon(
                                 imageVector = MetrolistIcons.Rounded.Mic,
                                 contentDescription = microphoneContentDescription,
                                 modifier = Modifier.size(iconSize),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }

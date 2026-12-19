@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
@@ -107,6 +108,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.contentColorOn
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -366,15 +368,23 @@ fun <T> AdaptiveNavigationScaffold(
     }
 
     val desktopRail =
-        layout.formFactor == AdaptiveFormFactor.DESKTOP &&
+        isEditing &&
+            layout.formFactor == AdaptiveFormFactor.DESKTOP &&
             (
                 navigationSuiteType == NavigationSuiteType.WideNavigationRailExpanded ||
                     navigationSuiteType == NavigationSuiteType.WideNavigationRailCollapsed
             )
+    val nuclearRail =
+        !desktopRail &&
+            (
+                navigationSuiteType == NavigationSuiteType.WideNavigationRailExpanded ||
+                    navigationSuiteType == NavigationSuiteType.WideNavigationRailCollapsed ||
+                    navigationSuiteType == NavigationSuiteType.NavigationRail
+            )
     val floatingBar = floatingNavigation && navigationSuiteType.isNavigationBar
     val bottomBar = !floatingBar && navigationSuiteType.isNavigationBar
     val slimBar = bottomBar && navigationSuiteType.isShortNavigationBar
-    val customNavigation = desktopRail || floatingBar || bottomBar
+    val customNavigation = desktopRail || nuclearRail || floatingBar || bottomBar
     val density = LocalDensity.current
 
     // Keep the screen under one lookahead parent when navigation preferences or window size change.
@@ -403,6 +413,13 @@ fun <T> AdaptiveNavigationScaffold(
                     isEditing = isEditing,
                     onReorderFinished = onReorderFinished,
                     onToggleVisibility = onToggleVisibility,
+                )
+            } else if (nuclearRail && navigationVisible) {
+                NuclearNavigationRail(
+                    items = visibleItems,
+                    selectedKey = selectedKey,
+                    onSelect = onSelect,
+                    itemModifier = itemModifier,
                 )
             }
             Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -449,6 +466,78 @@ fun <T> AdaptiveNavigationScaffold(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun <T> NuclearNavigationRail(
+    items: List<AdaptiveNavigationItem<T>>,
+    selectedKey: T?,
+    onSelect: (T) -> Unit,
+    itemModifier: @Composable (T) -> Modifier = { Modifier },
+) {
+    val palette = NuclearTheme.colors
+    val borderWidth = NuclearTheme.metrics.borderWidth
+    Row(
+        modifier =
+            Modifier
+                .fillMaxHeight()
+                .background(palette.background)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .width(84.dp)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 6.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+        ) {
+            items.forEach { item ->
+                val selected = item.key == selectedKey
+                val containerColor = if (selected) palette.primary else palette.backgroundSecondary
+                val contentColor = palette.contentColorOn(containerColor)
+                NuclearSurface(
+                    onClick = { onSelect(item.key) },
+                    shape = NuclearShapes.medium,
+                    color = containerColor,
+                    contentColor = contentColor,
+                    shadow = true,
+                    contentPadding = PaddingValues(vertical = 8.dp, horizontal = 4.dp),
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxWidth().then(itemModifier(item.key)),
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (selected) item.selectedIcon else item.icon,
+                            contentDescription = item.label,
+                            tint = contentColor,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = contentColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
+        }
+        Box(
+            modifier =
+                Modifier
+                    .width(borderWidth)
+                    .fillMaxHeight()
+                    .background(palette.border),
+        )
     }
 }
 

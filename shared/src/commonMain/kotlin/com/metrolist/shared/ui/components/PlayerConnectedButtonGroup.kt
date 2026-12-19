@@ -44,6 +44,9 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -176,7 +179,20 @@ fun PlayerConnectedButtonGroup(
     if (actions.isEmpty()) return
 
     ButtonGroup(
-        overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
+        overflowIndicator = { menuState ->
+            NuclearIconButton(
+                onClick = { menuState.show() },
+                variant = NuclearButtonVariant.Tertiary,
+                size = touchTarget,
+                shape = NuclearShapes.medium,
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Default.MoreVert,
+                    contentDescription = null,
+                    modifier = Modifier.size(iconSize),
+                )
+            }
+        },
         expandedRatio = 1f,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -300,6 +300,7 @@ internal fun SettingsSubScreenItemRow(
             borderWidth = NuclearTheme.metrics.borderWidth,
             shadow = true,
             enabled = item.enabled,
+            pressable = item.enabled && item.onClick != null,
         ) {
             Row(
                 modifier =

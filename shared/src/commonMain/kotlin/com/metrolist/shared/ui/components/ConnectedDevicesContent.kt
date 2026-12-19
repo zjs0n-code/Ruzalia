@@ -68,6 +68,15 @@ import com.metrolist.shared.generated.resources.scrobble_connecting
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.contentColorOn
+import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
@@ -237,7 +246,12 @@ fun ConnectedDevicesContent(
                 }
             }
             if (!deviceState.enabled && onEnableDeviceConnect != null) {
-                Button(onClick = onEnableDeviceConnect, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
+                NuclearButton(
+                    onClick = onEnableDeviceConnect,
+                    variant = NuclearButtonVariant.Primary,
+                    shape = NuclearShapes.medium,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     Text(
                         stringResource(
                             if (permissionRequired) Res.string.device_connect_grant_permission else Res.string.device_connect_enable,
@@ -266,7 +280,8 @@ private fun DeviceSectionTitle(title: String) {
     Text(
         title,
         style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.primary,
+        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        color = NuclearTheme.colors.foreground,
         modifier =
             Modifier.semantics {
                 heading()
@@ -279,29 +294,42 @@ private fun DeviceSectionTitle(title: String) {
 private fun DeviceEmblem(large: Boolean = false) {
     Box(
         Modifier
-            .size(
-                if (large) 136.dp else 56.dp,
-            ).background(MaterialTheme.colorScheme.secondaryContainer, MaterialShapes.Cookie7Sided.toPolygonShape()),
+            .size(if (large) 92.dp else 44.dp)
+            .background(NuclearTheme.colors.primary, NuclearShapes.medium)
+            .nuclearBorder(NuclearShapes.medium),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             MetrolistIcons.Outlined.Devices,
             null,
-            Modifier.size(if (large) 40.dp else 20.dp),
-            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            Modifier.size(if (large) 38.dp else 20.dp),
+            tint = NuclearTheme.colors.contentColorOn(NuclearTheme.colors.primary),
         )
     }
 }
 
 @Composable
 private fun EmptyDeviceSection(label: String) {
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
+    NuclearSurface(
+        shape = NuclearShapes.medium,
+        color = NuclearTheme.colors.background,
+        shadow = false,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        DeviceEmblem()
-        Text(label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f, fill = false))
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DeviceEmblem()
+            Text(
+                label,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                color = NuclearTheme.colors.foreground,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+        }
     }
 }
 
@@ -317,37 +345,49 @@ private fun ConnectedDeviceRow(
     connecting: Boolean = false,
     enabled: Boolean = true,
 ) {
-    Surface(
+    val rowColor = if (connected) NuclearTheme.colors.primary else NuclearTheme.colors.background
+    val onRowColor = NuclearTheme.colors.contentColorOn(rowColor)
+    NuclearSurface(
         onClick = onClick,
         enabled = enabled,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape =
-            RoundedCornerShape(
-                topStart = if (index == 0) 20.dp else 5.dp,
-                topEnd = if (index == 0) 20.dp else 5.dp,
-                bottomStart = if (index == count - 1) 20.dp else 5.dp,
-                bottomEnd = if (index == count - 1) 20.dp else 5.dp,
-            ),
+        color = rowColor,
+        contentColor = onRowColor,
+        shape = NuclearShapes.medium,
+        shadow = true,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
-                Modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+                Modifier
+                    .size(40.dp)
+                    .background(NuclearTheme.colors.backgroundSecondary, NuclearShapes.small)
+                    .nuclearBorder(NuclearShapes.small),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                Icon(icon, null, tint = NuclearTheme.colors.foreground, modifier = Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(name, style = MaterialTheme.typography.titleMedium)
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    color = onRowColor,
+                )
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = onRowColor.copy(alpha = 0.78f))
             }
             if (connecting) LoadingIndicator(Modifier.size(20.dp))
             if (connected) {
-                IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.disconnect_cast))
+                NuclearIconButton(
+                    onClick = onClick,
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = 34.dp,
+                    shape = NuclearShapes.small,
+                ) {
+                    Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.disconnect_cast), modifier = Modifier.size(18.dp))
                 }
             }
         }

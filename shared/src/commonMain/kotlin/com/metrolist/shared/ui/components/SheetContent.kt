@@ -32,6 +32,9 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
 
@@ -103,7 +106,14 @@ fun SheetCloseButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    FilledTonalIconButton(onClick = onClick, modifier = modifier, enabled = enabled, shapes = IconButtonDefaults.shapes()) {
+    NuclearIconButton(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        variant = NuclearButtonVariant.Tertiary,
+        size = 38.dp,
+        shape = NuclearShapes.small,
+    ) {
         Icon(MetrolistIcons.Outlined.Close, stringResource(Res.string.close))
     }
 }

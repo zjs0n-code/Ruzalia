@@ -358,37 +358,20 @@ internal fun TabletPlayerContent(
                                 // at the end like the portrait player instead of pairing up in the middle.
                                 if (compactWidth) Spacer(Modifier.weight(1f))
                                 if (showVideoButton) {
-                                    if (playerType == PlayerType.CLASSIC) {
-                                        VintageAudioVideoModeSwitcher(
-                                            songDescription = stringResource(Res.string.song),
-                                            videoDescription = stringResource(Res.string.video),
-                                            isVideoActive = isVideoModeActive,
-                                            isResolving = isVideoModeResolving,
-                                            onSongClick = {
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                playerConnection?.setVideoMode(false)
-                                            },
-                                            onVideoClick = {
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                playerConnection?.setVideoMode(true)
-                                            },
-                                        )
-                                    } else {
-                                        LandscapePlayerModeSwitcher(
-                                            isVideoActive = isVideoModeActive,
-                                            isResolving = isVideoModeResolving,
-                                            buttonHeight = topButtonSize,
-                                            onSongClick = {
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                playerConnection?.setVideoMode(false)
-                                            },
-                                            onVideoClick = {
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                playerConnection?.setVideoMode(true)
-                                            },
-                                            modifier = Modifier.playerControlBlend(),
-                                        )
-                                    }
+                                    VintageAudioVideoModeSwitcher(
+                                        songDescription = stringResource(Res.string.song),
+                                        videoDescription = stringResource(Res.string.video),
+                                        isVideoActive = isVideoModeActive,
+                                        isResolving = isVideoModeResolving,
+                                        onSongClick = {
+                                            hapticManager.perform(HapticEvent.PRESS)
+                                            playerConnection?.setVideoMode(false)
+                                        },
+                                        onVideoClick = {
+                                            hapticManager.perform(HapticEvent.PRESS)
+                                            playerConnection?.setVideoMode(true)
+                                        },
+                                    )
                                 }
                                 if (compactWidth) Spacer(Modifier.weight(1f))
                                 if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
@@ -835,36 +818,18 @@ private fun LandscapePlayerCollapseButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val useLightClassicColors = isClassic && Settings.shared.monochromePlayerControls && isLightPlayerAppTheme()
-    val buttonShape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.small
-    FilledIconButton(
+    val buttonShape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium
+    com.metrolist.shared.ui.theme.nuclear.NuclearIconButton(
         onClick = onClick,
-        shapes = IconButtonDefaults.shapes(shape = buttonShape),
-        colors =
-            IconButtonDefaults.filledIconButtonColors(
-                containerColor =
-                    if (isClassic) {
-                        classicPlayerControlContainerColor()
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    },
-                contentColor =
-                    if (isClassic) {
-                        classicPlayerControlContentColor()
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    },
-            ),
-        modifier =
-            modifier
-                .size(buttonSize)
-                .tvFocusHighlight(buttonShape)
-                .then(if (useLightClassicColors) Modifier else Modifier.playerControlBlend()),
+        variant = com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Tertiary,
+        size = buttonSize,
+        shape = buttonShape,
+        modifier = modifier.tvFocusHighlight(buttonShape),
     ) {
         Icon(
             imageVector = MetrolistIcons.Default.Close,
             contentDescription = stringResource(Res.string.close),
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(22.dp),
         )
     }
 }
@@ -877,40 +842,18 @@ private fun LandscapePlayerCastButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val useLightClassicColors = isClassic && Settings.shared.monochromePlayerControls && isLightPlayerAppTheme()
-    val castShape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.small
-    FilledIconButton(
+    val castShape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium
+    com.metrolist.shared.ui.theme.nuclear.NuclearIconButton(
         onClick = onClick,
-        shapes = IconButtonDefaults.shapes(shape = castShape),
-        colors =
-            IconButtonDefaults.filledIconButtonColors(
-                containerColor =
-                    when {
-                        isCasting -> playerAccentContainerColor()
-                        isClassic -> classicPlayerControlContainerColor()
-                        usesAdaptiveMonochromePlayerControls() -> playerInactiveControlContainerColor()
-                        else -> MaterialTheme.colorScheme.surfaceVariant
-                    },
-                contentColor =
-                    when {
-                        isCasting -> playerOnAccentContentColor()
-                        isClassic -> classicPlayerControlContentColor()
-                        usesAdaptiveMonochromePlayerControls() -> playerControlContentColor()
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-            ),
-        modifier =
-            modifier
-                .size(buttonSize)
-                .tvFocusHighlight(
-                    CircleShape,
-                    color =
-                        when {
-                            isCasting -> playerOnAccentContentColor()
-                            isClassic -> classicPlayerControlContentColor()
-                            else -> MaterialTheme.colorScheme.primary
-                        },
-                ).then(if (useLightClassicColors) Modifier else Modifier.playerControlBlend()),
+        variant =
+            if (isCasting) {
+                com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Primary
+            } else {
+                com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Tertiary
+            },
+        size = buttonSize,
+        shape = castShape,
+        modifier = modifier.tvFocusHighlight(castShape),
     ) {
         Icon(
             imageVector = if (isCasting) MetrolistIcons.Filled.Cast else MetrolistIcons.Outlined.Cast,
@@ -1098,23 +1041,18 @@ internal fun LandscapePlayerContent(
         val isVintage = playerType == PlayerType.VINTAGE
 
         val overflowButton: @Composable () -> Unit = {
-            FilledIconButton(
+            com.metrolist.shared.ui.theme.nuclear.NuclearIconButton(
                 onClick = {
                     hapticManager.perform(HapticEvent.PRESS)
                     onShowPlayerMenu()
                 },
-                shapes = IconButtonDefaults.shapes(shape = CircleShape),
-                colors =
-                    IconButtonDefaults.filledIconButtonColors(
-                        containerColor = playerInactiveControlContainerColor(),
-                        contentColor = playerControlContentColor(),
-                    ),
+                variant = com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Tertiary,
+                size = if (compactHeight) 38.dp else 42.dp,
+                shape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium,
                 modifier =
                     Modifier
-                        .size(if (compactHeight) 36.dp else 40.dp)
-                        .tvFocusHighlight(CircleShape, bringIntoView = false)
-                        .navigationPopupSource()
-                        .playerControlBlend(),
+                        .tvFocusHighlight(com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium, bringIntoView = false)
+                        .navigationPopupSource(),
             ) {
                 Icon(
                     MetrolistIcons.Default.MoreVert,
@@ -1320,37 +1258,20 @@ internal fun LandscapePlayerContent(
                         .focusProperties { if (isTv && playPauseFocusRequester != null) down = playPauseFocusRequester },
                 contentAlignment = Alignment.TopCenter,
             ) {
-                if (isClassic) {
-                    VintageAudioVideoModeSwitcher(
-                        songDescription = stringResource(Res.string.song),
-                        videoDescription = stringResource(Res.string.video),
-                        isVideoActive = isVideoModeActive,
-                        isResolving = isVideoModeResolving,
-                        onSongClick = {
-                            hapticManager.perform(HapticEvent.PRESS)
-                            playerConnection?.setVideoMode(false)
-                        },
-                        onVideoClick = {
-                            hapticManager.perform(HapticEvent.PRESS)
-                            playerConnection?.setVideoMode(true)
-                        },
-                    )
-                } else {
-                    LandscapePlayerModeSwitcher(
-                        isVideoActive = isVideoModeActive,
-                        isResolving = isVideoModeResolving,
-                        buttonHeight = topButtonSize,
-                        onSongClick = {
-                            hapticManager.perform(HapticEvent.PRESS)
-                            playerConnection?.setVideoMode(false)
-                        },
-                        onVideoClick = {
-                            hapticManager.perform(HapticEvent.PRESS)
-                            playerConnection?.setVideoMode(true)
-                        },
-                        modifier = Modifier.playerControlBlend(),
-                    )
-                }
+                VintageAudioVideoModeSwitcher(
+                    songDescription = stringResource(Res.string.song),
+                    videoDescription = stringResource(Res.string.video),
+                    isVideoActive = isVideoModeActive,
+                    isResolving = isVideoModeResolving,
+                    onSongClick = {
+                        hapticManager.perform(HapticEvent.PRESS)
+                        playerConnection?.setVideoMode(false)
+                    },
+                    onVideoClick = {
+                        hapticManager.perform(HapticEvent.PRESS)
+                        playerConnection?.setVideoMode(true)
+                    },
+                )
             }
         }
 
@@ -2076,106 +1997,70 @@ internal fun PlayerActionRow(
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
 ) {
     if (isLyricsVisible) {
-        val colors =
-            if (LocalIsTv.current) {
-                FilledTonalToggleButtonDefaults.colors()
-            } else {
-                // Match the share button these replace while lyrics are visible.
-                FilledTonalToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-            }
         val expandDescription = stringResource(Res.string.expand)
         val collapseDescription = stringResource(Res.string.collapse)
         val moreLyricsOptionsDescription = stringResource(Res.string.more_lyrics_options)
-        val expandInteractionSource = remember { MutableInteractionSource() }
-        val menuInteractionSource = remember { MutableInteractionSource() }
+        val buttonShape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium
+        val activeColor = MaterialTheme.colorScheme.primaryContainer
+        val onActiveColor = MaterialTheme.colorScheme.onPrimaryContainer
 
-        ButtonGroup(
-            overflowIndicator = { menuState -> ButtonGroupDefaults.OverflowIndicator(menuState) },
-            expandedRatio = 1f,
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier.height(40.dp).playerControlBlend(),
+            modifier = modifier,
         ) {
-            customItem(
-                buttonGroupContent = {
-                    ToggleButton(
-                        checked = isLyricsExpanded,
-                        onCheckedChange = { onToggleLyricsExpanded() },
-                        shapes = staticConnectedLeadingButtonShapes(),
-                        contentPadding = PaddingValues(0.dp),
-                        colors = colors,
-                        interactionSource = expandInteractionSource,
-                        modifier =
-                            Modifier
-                                .animateWidth(expandInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
-                                .semantics {
-                                    contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
-                                },
-                    ) {
-                        Icon(
-                            if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                },
-                menuContent = { menuState ->
-                    DropdownMenuItem(
-                        leadingIcon = {
-                            Icon(
-                                if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
-                                contentDescription = null,
-                            )
+            com.metrolist.shared.ui.theme.nuclear.NuclearIconButton(
+                onClick = onToggleLyricsExpanded,
+                variant =
+                    if (isLyricsExpanded) {
+                        com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Primary
+                    } else {
+                        com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Tertiary
+                    },
+                color =
+                    if (isLyricsExpanded) {
+                        activeColor
+                    } else {
+                        com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.backgroundSecondary
+                    },
+                contentColor =
+                    if (isLyricsExpanded) {
+                        onActiveColor
+                    } else {
+                        com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.foreground
+                    },
+                size = 40.dp,
+                shape = buttonShape,
+                modifier =
+                    Modifier
+                        .focusedPlayerBorder(buttonShape)
+                        .semantics {
+                            contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
                         },
-                        text = { Text(stringResource(if (isLyricsExpanded) Res.string.collapse else Res.string.expand)) },
-                        onClick = {
-                            onToggleLyricsExpanded()
-                            menuState.dismiss()
-                        },
-                    )
-                },
-            )
-            customItem(
-                buttonGroupContent = {
-                    ToggleButton(
-                        checked = false,
-                        onCheckedChange = { onShowLyricsMenu() },
-                        shapes = staticConnectedTrailingButtonShapes(),
-                        contentPadding = PaddingValues(0.dp),
-                        colors = colors,
-                        interactionSource = menuInteractionSource,
-                        modifier =
-                            Modifier
-                                .animateWidth(menuInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
-                                .semantics { contentDescription = moreLyricsOptionsDescription }
-                                .navigationPopupSource(),
-                    ) {
-                        Icon(
-                            MetrolistIcons.Default.MoreHoriz,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                },
-                menuContent = { menuState ->
-                    DropdownMenuItem(
-                        modifier = Modifier.navigationPopupSource(),
-                        leadingIcon = { Icon(MetrolistIcons.Default.MoreHoriz, contentDescription = null) },
-                        text = { Text(moreLyricsOptionsDescription) },
-                        onClick = {
-                            onShowLyricsMenu()
-                            menuState.dismiss()
-                        },
-                    )
-                },
-            )
+            ) {
+                Icon(
+                    if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            com.metrolist.shared.ui.theme.nuclear.NuclearIconButton(
+                onClick = onShowLyricsMenu,
+                variant = com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Tertiary,
+                size = 40.dp,
+                shape = buttonShape,
+                modifier =
+                    Modifier
+                        .focusedPlayerBorder(buttonShape)
+                        .semantics { contentDescription = moreLyricsOptionsDescription }
+                        .navigationPopupSource(),
+            ) {
+                Icon(
+                    MetrolistIcons.Default.MoreHoriz,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     } else {
         PlayerLikeShareButtons(
