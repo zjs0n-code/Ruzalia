@@ -195,6 +195,8 @@ import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
@@ -600,9 +602,10 @@ fun RecognitionHistoryContent(
                     item(key = "header_${bucket.name}") {
                         Text(
                             text = stringResource(bucket.labelRes()),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = NuclearTheme.colors.foreground,
+                            modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 6.dp),
                         )
                     }
                     itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
@@ -653,26 +656,22 @@ private fun RecognitionHistoryRow(
                 )
         }
     val playable = remember(entry) { entry.toSongItem() != null }
-    val shape =
-        when (groupPosition) {
-            HistoryEntryGroupPosition.SINGLE -> ComponentShapes.MenuGroupShape
-            HistoryEntryGroupPosition.FIRST -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 5.dp, bottomEnd = 5.dp)
-            HistoryEntryGroupPosition.MIDDLE -> RoundedCornerShape(5.dp)
-            HistoryEntryGroupPosition.LAST -> RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
-        }
-
-    Surface(
+    NuclearSurface(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(vertical = 1.dp)
-                .clip(shape)
-                .clickable(enabled = playable, onClick = onPlay),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                .padding(vertical = 3.dp, horizontal = 2.dp),
+        shape = NuclearShapes.medium,
+        color = NuclearTheme.colors.backgroundSecondary,
+        contentColor = NuclearTheme.colors.foreground,
+        borderColor = NuclearTheme.colors.border,
+        borderWidth = NuclearTheme.metrics.borderWidth,
+        shadow = true,
+        enabled = playable,
+        onClick = onPlay,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AsyncImage(
@@ -681,37 +680,45 @@ private fun RecognitionHistoryRow(
                 contentScale = ContentScale.Crop,
                 modifier =
                     Modifier
-                        .size(56.dp)
-                        .clip(ComponentShapes.SmallThumbnailShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                        .size(52.dp)
+                        .clip(NuclearShapes.small)
+                        .nuclearBorder(NuclearShapes.small)
+                        .background(NuclearTheme.colors.backgroundInput),
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     text = entry.title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                    color = NuclearTheme.colors.foreground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "${entry.artist}${entry.album?.let { " ·\u00a0$it" }.orEmpty()}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = NuclearTheme.colors.foregroundSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = time,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = NuclearTheme.colors.foregroundSecondary,
                 )
             }
-            IconButton(onClick = onDelete, shapes = IconButtonDefaults.shapes()) {
+            Spacer(Modifier.width(6.dp))
+            NuclearIconButton(
+                onClick = onDelete,
+                variant = NuclearButtonVariant.Tertiary,
+                size = 36.dp,
+                shape = NuclearShapes.small,
+            ) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.Delete,
                     contentDescription = stringResource(Res.string.delete),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
                 )
             }
         }

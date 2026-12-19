@@ -2,14 +2,10 @@
 
 package com.metrolist.android.ui.screens
 
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,6 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.screens.settings.SettingsSubScreen
 import com.metrolist.shared.db.MusicDatabase
@@ -30,6 +29,11 @@ import com.metrolist.shared.generated.resources.recognition_history
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.Dispatchers
@@ -61,10 +65,17 @@ fun RecognitionHistoryScreen(onNavigateBack: () -> Unit) {
         title = stringResource(Res.string.recognition_history),
         onNavigateBack = onNavigateBack,
         actions = {
-            IconButton(onClick = { confirmClearHistory = true }, enabled = history.isNotEmpty(), shapes = IconButtonDefaults.shapes()) {
+            NuclearIconButton(
+                onClick = { confirmClearHistory = true },
+                enabled = history.isNotEmpty(),
+                variant = NuclearButtonVariant.Tertiary,
+                size = 40.dp,
+                shape = NuclearShapes.medium,
+            ) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.Delete,
                     contentDescription = stringResource(Res.string.clear),
+                    modifier = Modifier.size(20.dp),
                 )
             }
         },
@@ -91,19 +102,26 @@ fun RecognitionHistoryScreen(onNavigateBack: () -> Unit) {
             title = { Text(stringResource(Res.string.clear_recognition_history_question)) },
             text = { Text(stringResource(Res.string.clear_recognition_history_description)) },
             confirmButton = {
-                TextButton(
+                NuclearButton(
                     onClick = {
                         confirmClearHistory = false
                         scope.launch(Dispatchers.IO) { database.dao().clearRecognitionHistory() }
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    variant = NuclearButtonVariant.Danger,
+                    size = NuclearButtonSize.Small,
+                    shape = NuclearShapes.medium,
                 ) {
-                    Text(stringResource(Res.string.clear), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.clear), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClearHistory = false }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.cancel))
+                NuclearButton(
+                    onClick = { confirmClearHistory = false },
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = NuclearButtonSize.Small,
+                    shape = NuclearShapes.medium,
+                ) {
+                    Text(stringResource(Res.string.cancel), fontWeight = FontWeight.Bold)
                 }
             },
         )

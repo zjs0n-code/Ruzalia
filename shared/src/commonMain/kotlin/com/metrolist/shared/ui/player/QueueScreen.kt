@@ -83,6 +83,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
@@ -178,7 +179,11 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.tv.TvReorderScrollTarget
@@ -662,7 +667,7 @@ fun QueueScreen(
                             .padding(horizontal = queueHorizontalInset)
                             .weight(1f)
                             .fillMaxWidth()
-                            .clip(queueItemShape),
+                            .clipToBounds(),
                 ) {
                     val baseListModifier =
                         if (nestedScrollConnection != null) {
@@ -673,7 +678,7 @@ fun QueueScreen(
                     val listModifier =
                         baseListModifier.queueVerticalBlur(
                             blurHeight = 95.dp + navigationBarBottomPadding,
-                            enabled = !isTv && !hasSelection,
+                            enabled = false,
                         )
 
                     DragScrollableColumn(
@@ -696,7 +701,8 @@ fun QueueScreen(
                         verticalArrangement = Arrangement.spacedBy(queueItemGap),
                         contentPadding =
                             PaddingValues(
-                                bottom = if (isTv) 8.dp else 90.dp + navigationBarBottomPadding,
+                                end = NuclearTheme.metrics.shadowOffset,
+                                bottom = (if (isTv) 8.dp else 90.dp + navigationBarBottomPadding) + NuclearTheme.metrics.shadowOffset,
                             ),
                     ) {
                         if (queueHeadingCount > 0) {
@@ -966,20 +972,32 @@ private fun QueueSectionHeading(text: String) {
         text = text,
         style =
             MaterialTheme.typography.titleLarge.copy(
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Medium,
-                lineHeight = 28.sp,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 26.sp,
                 letterSpacing = 0.sp,
             ),
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+        color = NuclearTheme.colors.foreground,
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun QueueSheetDragHandle(modifier: Modifier = Modifier) {
-    BottomSheetDefaults.DragHandle(modifier = modifier)
+    Box(
+        modifier = modifier.padding(vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .width(40.dp)
+                    .height(4.dp)
+                    .clip(CircleShape)
+                    .background(NuclearTheme.colors.border),
+        )
+    }
 }
 
 @Composable
@@ -994,70 +1012,85 @@ private fun QueueBottomToolbar(
     val sleepTimerState by LocalPlayerSession.current?.sleepTimerState?.collectWhilePlayerActive()
         ?: remember { mutableStateOf(SleepTimerState()) }
     val hapticManager = rememberMetrolistHaptics()
+    val shadowOffset = NuclearTheme.metrics.shadowOffset
     Row(
-        modifier = modifier.width(240.dp).height(72.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.height(56.dp + shadowOffset),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
-            modifier = Modifier.width(176.dp).height(72.dp).nuclearBorder(NuclearShapes.medium),
+        NuclearSurface(
+            modifier = Modifier.height(56.dp + shadowOffset),
             shape = NuclearShapes.medium,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
+            color = NuclearTheme.colors.backgroundSecondary,
+            contentColor = NuclearTheme.colors.foreground,
+            borderColor = NuclearTheme.colors.border,
+            borderWidth = NuclearTheme.metrics.borderWidth,
+            shadow = true,
         ) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (selectionActions != null) {
                     selectionActions.take(3).forEach { action ->
-                        IconButton(
+                        NuclearIconButton(
                             onClick = {
                                 hapticManager.perform(HapticEvent.PRESS)
                                 action.onClick()
                             },
                             enabled = action.enabled,
-                            modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f).navigationPopupSource(),
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 40.dp,
+                            shape = NuclearShapes.small,
+                            modifier = Modifier.tvFocusHighlight(NuclearShapes.small, scale = 1f).navigationPopupSource(),
                         ) {
-                            Icon(action.icon, contentDescription = action.title, tint = MaterialTheme.colorScheme.onSurface)
+                            Icon(action.icon, contentDescription = action.title, modifier = Modifier.size(20.dp))
                         }
                     }
                 } else {
-                    IconButton(
+                    val sleepActive = sleepTimerState.isActive
+                    NuclearIconButton(
                         onClick = {
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.ToggleSleepTimer)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
-                        shapes = IconButtonDefaults.shapes(),
+                        variant = if (sleepActive) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                        size = 40.dp,
+                        shape = NuclearShapes.small,
+                        modifier = Modifier.tvFocusHighlight(NuclearShapes.small, scale = 1f),
                     ) {
                         Icon(
                             imageVector = MetrolistIcons.Outlined.Bedtime,
                             contentDescription = sleepTimerContentDescription(sleepTimerState),
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
-                    IconButton(
+                    NuclearIconButton(
                         onClick = {
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.ToggleShuffle)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
-                        shapes = IconButtonDefaults.shapes(),
+                        variant = if (isShuffleOn) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                        size = 40.dp,
+                        shape = NuclearShapes.small,
+                        modifier = Modifier.tvFocusHighlight(NuclearShapes.small, scale = 1f),
                     ) {
                         Icon(
                             imageVector = MetrolistIcons.Rounded.Shuffle,
                             contentDescription = stringResource(Res.string.shuffle),
-                            tint = if (isShuffleOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
-                    IconButton(
+                    NuclearIconButton(
                         onClick = {
                             hapticManager.perform(HapticEvent.PRESS)
                             onEvent(QueueEvent.CycleRepeat)
                         },
-                        modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape, scale = 1f),
-                        shapes = IconButtonDefaults.shapes(),
+                        variant = if (repeatMode != 0) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                        size = 40.dp,
+                        shape = NuclearShapes.small,
+                        modifier = Modifier.tvFocusHighlight(NuclearShapes.small, scale = 1f),
                     ) {
                         Icon(
                             imageVector = if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
@@ -1069,7 +1102,7 @@ private fun QueueBottomToolbar(
                                         else -> Res.string.repeat_mode_off
                                     },
                                 ),
-                            tint = if (repeatMode == 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }
@@ -1078,15 +1111,13 @@ private fun QueueBottomToolbar(
 
         if (selectionActions != null) {
             var selectionMenuOpen by remember { mutableStateOf(false) }
-            val actionShape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium
             Box {
-                com.metrolist.shared.ui.theme.nuclear.NuclearSurface(
+                NuclearIconButton(
                     onClick = { selectionMenuOpen = true },
-                    modifier = Modifier.size(56.dp).tvFocusHighlight(actionShape, scale = 1f).navigationPopupSource(),
-                    shape = actionShape,
-                    color = MaterialTheme.colorScheme.tertiaryFixedDim,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
-                    contentAlignment = Alignment.Center,
+                    variant = NuclearButtonVariant.Primary,
+                    size = 56.dp,
+                    shape = NuclearShapes.medium,
+                    modifier = Modifier.tvFocusHighlight(NuclearShapes.medium, scale = 1f).navigationPopupSource(),
                 ) {
                     Icon(
                         imageVector = MetrolistIcons.Default.MoreVert,
@@ -1106,14 +1137,12 @@ private fun QueueBottomToolbar(
                 )
             }
         } else {
-            val actionShape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium
-            com.metrolist.shared.ui.theme.nuclear.NuclearSurface(
+            NuclearIconButton(
                 onClick = { onEvent(QueueEvent.Dismiss) },
-                modifier = Modifier.size(56.dp).tvFocusHighlight(actionShape, scale = 1f),
-                shape = actionShape,
-                color = MaterialTheme.colorScheme.tertiaryFixedDim,
-                contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
-                contentAlignment = Alignment.Center,
+                variant = NuclearButtonVariant.Primary,
+                size = 56.dp,
+                shape = NuclearShapes.medium,
+                modifier = Modifier.tvFocusHighlight(NuclearShapes.medium, scale = 1f),
             ) {
                 Icon(
                     imageVector = collapseIcon,
@@ -1139,22 +1168,27 @@ private fun PlaylistHeader(
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = shape,
+    NuclearSurface(
+        color = NuclearTheme.colors.backgroundSecondary,
+        contentColor = NuclearTheme.colors.foreground,
+        borderColor = NuclearTheme.colors.border,
+        borderWidth = NuclearTheme.metrics.borderWidth,
+        shape = NuclearShapes.medium,
+        shadow = true,
         modifier =
             modifier
                 .padding(horizontal = queueHorizontalInset)
                 .fillMaxWidth()
                 .heightIn(min = 64.dp),
     ) {
-        Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Column(
-                    modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
+                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Text(
@@ -1167,12 +1201,12 @@ private fun PlaylistHeader(
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         style =
                             MaterialTheme.typography.headlineSmall.copy(
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Medium,
-                                lineHeight = 28.sp,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                lineHeight = 24.sp,
                                 letterSpacing = 0.sp,
                             ),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = NuclearTheme.colors.foreground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1194,9 +1228,9 @@ private fun PlaylistHeader(
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     lineHeight = 16.sp,
-                                    letterSpacing = 0.5.sp,
+                                    letterSpacing = 0.3.sp,
                                 ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = NuclearTheme.colors.foregroundSecondary,
                             maxLines = 2,
                         )
                     }
@@ -1214,38 +1248,32 @@ private fun PlaylistHeader(
                     )
                 }
                 if (selectedCount > 0) {
-                    val pillShape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.small
-                    com.metrolist.shared.ui.theme.nuclear.NuclearSurface(
-                        shape = pillShape,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    NuclearIconButton(
+                        onClick = onClearSelection,
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = 40.dp,
+                        shape = NuclearShapes.small,
                     ) {
-                        IconButton(
-                            onClick = onClearSelection,
-                            modifier = Modifier.size(48.dp),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                imageVector = MetrolistIcons.Filled.Close,
-                                contentDescription = stringResource(Res.string.clear_selection),
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(24.dp),
-                            )
-                        }
+                        Icon(
+                            imageVector = MetrolistIcons.Filled.Close,
+                            contentDescription = stringResource(Res.string.clear_selection),
+                            modifier = Modifier.size(20.dp),
+                        )
                     }
                 } else {
                     actions()
                 }
                 if (selectedCount == 0 && !LocalIsTv.current) {
-                    FilledTonalIconToggleButton(
-                        checked = isUnlocked,
-                        onCheckedChange = onUnlockedChange,
-                        modifier = Modifier.size(48.dp),
-                        shapes = IconButtonDefaults.toggleableShapes(),
+                    NuclearIconButton(
+                        onClick = { onUnlockedChange(!isUnlocked) },
+                        variant = if (isUnlocked) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                        size = 40.dp,
+                        shape = NuclearShapes.small,
                     ) {
                         Icon(
                             imageVector = if (isUnlocked) MetrolistIcons.Rounded.LockOpen else MetrolistIcons.Rounded.Lock,
                             contentDescription = stringResource(if (isUnlocked) Res.string.lock_queue else Res.string.unlock_queue),
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }
@@ -1377,32 +1405,8 @@ private fun TrackItem(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val isHovered by interactionSource.collectIsHoveredAsState()
-    val highlightProgress =
-        animateFloatAsState(
-            targetValue = if (isActive) 1f else 0f,
-            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-            label = "queueCurrentShape",
-        ).value.coerceIn(0f, 1f)
-    val shape =
-        remember(highlightProgress) {
-            RoundedCornerShape(
-                object : CornerSize {
-                    override fun toPx(
-                        shapeSize: Size,
-                        density: Density,
-                    ): Float =
-                        lerp(
-                            queueItemShape.topStart.toPx(shapeSize, density),
-                            CircleShape.topStart.toPx(shapeSize, density),
-                            highlightProgress,
-                        )
-                },
-            )
-        }
-    val artworkShape = animatedCurrentSongArtworkShape(isActive, RoundedCornerShape(6.dp))
-    val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-    val motionEnabled = isActive && motionScale > 0f && !rememberReducedMotion()
-    val artworkRotation = rememberArtworkShapeRotation(spinning = isPlaying, motionEnabled = motionEnabled)
+    val shape = NuclearShapes.medium
+    val artworkShape = NuclearShapes.small
     val contextMenu = rememberCursorContextMenuState()
     LaunchedEffect(contextMenu.expanded) {
         if (contextMenu.expanded) {
@@ -1422,30 +1426,29 @@ private fun TrackItem(
             track.title,
             track.artist,
         )
-    val colors =
-        animateCurrentSongColors(
-            isCurrent = isActive,
-            container =
-                if (isSelected ||
-                    isMoving
-                ) {
-                    MaterialTheme.colorScheme.primaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainer
-                },
-            content = if (isSelected || isMoving) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-            subtitle =
-                if (isSelected || isMoving) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.secondary,
-        )
-    val backgroundColor = colors.container
-    val contentColor = colors.content
-    val secondaryContentColor = colors.subtitle
+    val highlighted = isActive || isSelected || isMoving
+    val backgroundColor =
+        if (highlighted) MaterialTheme.colorScheme.primaryContainer else NuclearTheme.colors.backgroundSecondary
+    val contentColor =
+        if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else NuclearTheme.colors.foreground
+    val secondaryContentColor =
+        if (highlighted) {
+            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+        } else {
+            NuclearTheme.colors.foregroundSecondary
+        }
     val durationText = remember(track.duration, isActive, currentDuration) { track.durationText(isActive, currentDuration) }
 
-    Surface(
-        color = if (isHovered || isPressed) contentColor.copy(alpha = 0.08f).compositeOver(backgroundColor) else backgroundColor,
+    NuclearSurface(
+        color = backgroundColor,
         contentColor = contentColor,
+        borderColor = NuclearTheme.colors.border,
+        borderWidth = NuclearTheme.metrics.borderWidth,
         shape = shape,
+        shadow = true,
+        onClick = onClick,
+        onLongClick = { onEvent(QueueEvent.OpenTrackMenu(track.entryKey, contextMenu.offset)) },
+        interactionSource = interactionSource,
         modifier =
             modifier
                 .fillMaxWidth()
@@ -1453,13 +1456,7 @@ private fun TrackItem(
                 .tvFocusHighlight(shape)
                 .currentSongSemantics(isActive, isPlaying)
                 .cursorContextMenu(contextMenu)
-                .combinedClickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = onClick,
-                    onLongClickLabel = stringResource(Res.string.more_options),
-                    onLongClick = { onEvent(QueueEvent.OpenTrackMenu(track.entryKey, contextMenu.offset)) },
-                ).semantics {
+                .semantics {
                     contentDescription = trackActionDescription
                     selected = isSelected || isMoving
                 },
@@ -1499,33 +1496,25 @@ private fun TrackItem(
                 modifier =
                     Modifier
                         .squareArtworkSlot(44.dp, if (isActive) 1f else track.thumbnailAspectRatio)
-                        .graphicsLayer { rotationZ = artworkRotation.value }
                         .clip(artworkShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                        .nuclearBorder(artworkShape)
+                        .background(NuclearTheme.colors.backgroundInput),
                 contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .graphicsLayer { rotationZ = -artworkRotation.value },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (track.thumbnailUrl != null) {
-                        AsyncImage(
-                            url = track.thumbnailUrl,
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
-                    } else {
-                        Icon(
-                            imageVector = MetrolistIcons.Rounded.MusicNote,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
+                if (track.thumbnailUrl != null) {
+                    AsyncImage(
+                        url = track.thumbnailUrl,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                    )
+                } else {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.MusicNote,
+                        contentDescription = null,
+                        tint = NuclearTheme.colors.foregroundSecondary,
+                        modifier = Modifier.size(24.dp),
+                    )
                 }
             }
 
@@ -1540,9 +1529,9 @@ private fun TrackItem(
                     style =
                         MaterialTheme.typography.titleMedium.copy(
                             fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Bold,
                             lineHeight = 20.sp,
-                            letterSpacing = 0.15.sp,
+                            letterSpacing = 0.1.sp,
                         ),
                     maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                     overflow = TextOverflow.Ellipsis,
@@ -1593,20 +1582,22 @@ private fun TrackItem(
                     Checkbox(checked = isSelected, onCheckedChange = null)
                 }
             } else {
-                IconButton(
+                Spacer(modifier = Modifier.width(6.dp))
+                NuclearIconButton(
                     onClick = {
                         Logger.d("Haptics", "Trigger QueueScreen track menu click index=$trackIndex")
                         hapticManager.perform(HapticEvent.PRESS)
                         onEvent(QueueEvent.OpenTrackMenu(track.entryKey, contextMenu.offset))
                     },
-                    modifier = Modifier.size(40.dp).navigationPopupSource(),
-                    shapes = IconButtonDefaults.shapes(),
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = 36.dp,
+                    shape = NuclearShapes.small,
+                    modifier = Modifier.navigationPopupSource(),
                 ) {
                     Icon(
                         imageVector = MetrolistIcons.Rounded.MoreVert,
                         contentDescription = stringResource(Res.string.more_options),
-                        tint = if (isActive || isSelected || isMoving) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }

@@ -19,6 +19,7 @@ import androidx.room3.exclusiveTransaction
 import androidx.room3.useReaderConnection
 import androidx.room3.useWriterConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import com.metrolist.android.playback.PendingDownloadRestoreStore
 import com.metrolist.shared.backup.BACKUP_DATABASE_ENTRY
 import com.metrolist.shared.backup.BACKUP_MANIFEST_ENTRY
 import com.metrolist.shared.backup.BACKUP_SETTINGS_ENTRY
@@ -37,6 +38,7 @@ import com.metrolist.shared.backup.validateAndMigrateBackupDatabase
 import com.metrolist.shared.backup.withLegacyArtistNameAliases
 import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.discord.DiscordTokenStore
@@ -596,6 +598,16 @@ class BackupRestoreManager(
             return try {
                 runBlocking {
                     restored.dao().eventCount().first()
+                    val flagged = runCatching { restored.dao().downloadedFlagSongIds() }.getOrDefault(emptyList())
+                    val indexed =
+                        runCatching {
+                            restored.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).map { it.songId }
+                        }.getOrDefault(emptyList())
+                    val restoreCandidates = (flagged + indexed).distinct()
+                    if (restoreCandidates.isNotEmpty()) {
+                        PendingDownloadRestoreStore.init(context)
+                        PendingDownloadRestoreStore.addAll(restoreCandidates)
+                    }
                     restored
                         .dao()
                         .likedSongsByCreateDateAsc()

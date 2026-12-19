@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -170,11 +171,14 @@ import com.metrolist.shared.ui.statistics.canExportStatistics
 import com.metrolist.shared.ui.statistics.statisticsAlbumSongs
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
 import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
 import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselCaption
@@ -351,21 +355,26 @@ fun StatisticsScreen(
                                 actions = {
                                     if (showWrapped) {
                                         onOpenWrapped?.let { open ->
-                                            FilledTonalButton(
+                                            NuclearButton(
                                                 onClick = open,
-                                                shapes = ButtonDefaults.shapes(),
-                                                modifier = Modifier.padding(end = 16.dp),
+                                                variant = NuclearButtonVariant.Primary,
+                                                size = NuclearButtonSize.ExtraSmall,
+                                                shape = NuclearShapes.medium,
+                                                modifier = Modifier.padding(end = 10.dp),
                                             ) {
                                                 val collapsed = scrollBehavior.state.collapsedFraction > 0.5f
-                                                Text(stringResource(if (collapsed) Res.string.wrapped_short else Res.string.wrapped))
+                                                Text(
+                                                    stringResource(if (collapsed) Res.string.wrapped_short else Res.string.wrapped),
+                                                    fontWeight = FontWeight.Bold,
+                                                )
                                             }
                                         }
                                     }
                                 },
                                 colors =
                                     TopAppBarDefaults.topAppBarColors(
-                                        containerColor = MaterialTheme.colorScheme.surface,
-                                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                                        containerColor = NuclearTheme.colors.background,
+                                        scrolledContainerColor = NuclearTheme.colors.background,
                                     ),
                                 scrollBehavior = scrollBehavior,
                             )
@@ -424,19 +433,23 @@ fun StatisticsScreen(
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
-                                            Button(
+                                            NuclearButton(
                                                 onClick = { onPlayTracks(true) },
                                                 enabled = !state.isLoading && state.errorMessage == null && visibleTracks.isNotEmpty(),
+                                                variant = NuclearButtonVariant.Primary,
+                                                size = NuclearButtonSize.Large,
+                                                shape = NuclearShapes.medium,
                                                 modifier =
                                                     Modifier
                                                         .fillMaxWidth()
-                                                        .height(ButtonDefaults.MediumContainerHeight)
-                                                        .tvFocusHighlight(CircleShape),
-                                                shapes = ButtonDefaults.shapes(),
+                                                        .tvFocusHighlight(NuclearShapes.medium),
                                             ) {
                                                 Icon(MetrolistIcons.Rounded.Shuffle, null)
-                                                Spacer(Modifier.width(8.dp))
-                                                Text(stringResource(Res.string.shuffle), style = MaterialTheme.typography.titleMedium)
+                                                Text(
+                                                    stringResource(Res.string.shuffle),
+                                                    style = MaterialTheme.typography.titleMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                )
                                             }
                                             HorizontalDivider(Modifier.padding(top = 8.dp))
                                         }
@@ -497,11 +510,11 @@ fun StatisticsScreen(
                             visible = state.canExportStatistics(),
                             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomContentPadding + 16.dp),
                         ) {
-                            ExtendedFloatingActionButton(
+                            NuclearButton(
                                 modifier =
                                     Modifier
                                         .blockInput(!state.canExportStatistics())
-                                        .tvFocusHighlight(FloatingActionButtonDefaults.extendedFabShape),
+                                        .tvFocusHighlight(NuclearShapes.medium),
                                 onClick = {
                                     shareSnapshot =
                                         state.copy(
@@ -516,15 +529,18 @@ fun StatisticsScreen(
                                                     },
                                         )
                                 },
-                                expanded = fabState == ScrollingFabState.Expanded,
-                                icon = {
-                                    Icon(
-                                        MetrolistIcons.Outlined.Share,
-                                        shareLabel.takeUnless { fabState == ScrollingFabState.Expanded },
-                                    )
-                                },
-                                text = { Text(shareLabel) },
-                            )
+                                variant = NuclearButtonVariant.Primary,
+                                size = if (fabState == ScrollingFabState.Expanded) NuclearButtonSize.Default else NuclearButtonSize.Small,
+                                shape = NuclearShapes.medium,
+                            ) {
+                                Icon(
+                                    MetrolistIcons.Outlined.Share,
+                                    shareLabel.takeUnless { fabState == ScrollingFabState.Expanded },
+                                )
+                                if (fabState == ScrollingFabState.Expanded) {
+                                    Text(shareLabel, fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     }
                 }
@@ -634,35 +650,22 @@ private fun PeriodButtons(
             }
         }
         val labels = StatisticsPeriod.entries.map { periodLabel(it) }
-        ButtonGroup(
-            overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
+        Row(
             modifier = Modifier.selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             StatisticsPeriod.entries.forEachIndexed { index, period ->
-                customItem(
-                    buttonGroupContent = {
-                        val interactions = remember { MutableInteractionSource() }
-                        val shapes =
-                            when (index) {
-                                0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                                StatisticsPeriod.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                                else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                            }.withStaticCorners()
-                        ToggleButton(
-                            checked = state.dateRange == null && state.period == period,
-                            onCheckedChange = { onSelected(period) },
-                            interactionSource = interactions,
-                            shapes = shapes,
-                            modifier = Modifier.animateWidth(interactions).tvFocusHighlight(shapes.shape),
-                        ) {
-                            Text(labels[index], maxLines = 1, softWrap = false)
-                        }
-                    },
-                    menuContent = {
-                        DropdownMenuItem(text = { Text(labels[index]) }, onClick = { onSelected(period) })
-                    },
-                )
+                val isSelected = state.dateRange == null && state.period == period
+                NuclearButton(
+                    onClick = { onSelected(period) },
+                    variant = if (isSelected) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                    size = NuclearButtonSize.Small,
+                    shape = NuclearShapes.medium,
+                    modifier = Modifier.tvFocusHighlight(NuclearShapes.medium),
+                ) {
+                    Text(labels[index], maxLines = 1, softWrap = false, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
@@ -677,7 +680,8 @@ private fun StatisticsCard(
         Text(
             title,
             style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            color = NuclearTheme.colors.foreground,
             modifier =
                 Modifier
                     .semantics {
@@ -1023,9 +1027,15 @@ private fun StatisticsCarousel(
                         heading()
                     },
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+                color = NuclearTheme.colors.foreground,
             )
-            FilledIconButton(onClick = onOpenDetail, shapes = IconButtonDefaults.shapes()) {
+            NuclearIconButton(
+                onClick = onOpenDetail,
+                variant = NuclearButtonVariant.Tertiary,
+                size = 38.dp,
+                shape = NuclearShapes.medium,
+            ) {
                 Icon(MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(Res.string.see_all))
             }
         }
@@ -1036,66 +1046,50 @@ private fun StatisticsCarousel(
                     liveRegion =
                         LiveRegionMode.Polite
                 },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = NuclearTheme.colors.foregroundSecondary,
             )
         } else {
             val size = currentGridThumbnailHeight()
-            val titleHeight =
-                with(LocalDensity.current) {
-                    MaterialTheme.typography.titleSmall.lineHeight
-                        .toDp()
-                }
-            val subtitleHeight =
-                with(LocalDensity.current) {
-                    MaterialTheme.typography.bodySmall.lineHeight
-                        .toDp()
-                }
-            val carouselFling = rememberGalleryFlingBehavior(CarouselDefaults.multiBrowseFlingBehavior(carouselState))
-            HorizontalMultiBrowseCarousel(
-                state = carouselState,
-                flingBehavior = carouselFling,
-                preferredItemWidth = size,
-                itemSpacing = GridTileSpacing,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(CarouselItemCornerRadius))
-                        .carouselScroll(carouselState, carouselFling),
-                contentPadding = PaddingValues(0.dp),
-            ) { index ->
-                val item = items[index]
-                if (item.id.startsWith("track:")) isHiddenByAiLabel(item.id.removePrefix("track:"))
-                LaunchedEffect(item.id, artistLookupGeneration) { onItemVisible?.invoke(item) }
-                val shape = statisticsArtworkShape(item, index)
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clipToBounds()
-                        .artworkMenuActions(onItemMenu?.let { { it(item) } })
-                        .combinedClickable(enabled = item.isClickable, role = Role.Button, onClick = {
-                            onItemClick(item)
-                        }, onLongClick = onItemMenu?.let { { it(item) } }),
-                ) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(1f).maskClip(shape)) {
-                        AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize())
-                    }
-                    Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
+                    if (item.id.startsWith("track:")) isHiddenByAiLabel(item.id.removePrefix("track:"))
+                    LaunchedEffect(item.id, artistLookupGeneration) { onItemVisible?.invoke(item) }
+                    val shape = if (item.circularArtwork) CircleShape else NuclearShapes.small
+                    Column(
+                        Modifier
+                            .width(size)
+                            .artworkMenuActions(onItemMenu?.let { { it(item) } })
+                            .combinedClickable(enabled = item.isClickable, role = Role.Button, onClick = {
+                                onItemClick(item)
+                            }, onLongClick = onItemMenu?.let { { it(item) } }),
+                    ) {
+                        Box(
+                            Modifier
+                                .size(size)
+                                .clip(shape)
+                                .nuclearBorder(shape),
+                        ) {
+                            AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize())
+                        }
                         Spacer(Modifier.height(6.dp))
                         Text(
                             item.rankedTitle,
-                            modifier = Modifier.height(titleHeight),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = NuclearTheme.colors.foreground,
                         )
                         Text(
                             item.subtitle,
-                            modifier = Modifier.height(subtitleHeight),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = NuclearTheme.colors.foregroundSecondary,
                         )
                     }
                 }

@@ -164,6 +164,7 @@ import com.metrolist.shared.ui.theme.nuclear.NuclearButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
 import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.tv.RequestTvFocus
@@ -602,7 +603,8 @@ private fun RecentSectionTitle(
         Text(
             text = title,
             style = MaterialTheme.typography.headlineMediumEmphasized,
-            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            color = NuclearTheme.colors.foreground,
             modifier = Modifier.weight(1f),
         )
         if (progressLabel != null) {
@@ -757,7 +759,8 @@ private fun SearchSuggestionsList(
                     Text(
                         text = text.suggestions,
                         style = MaterialTheme.typography.headlineMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        color = NuclearTheme.colors.foreground,
                         modifier =
                             Modifier
                                 .widthIn(
@@ -788,7 +791,8 @@ private fun SearchSuggestionsList(
                     Text(
                         text = text.recommended,
                         style = MaterialTheme.typography.headlineMediumEmphasized,
-                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        color = NuclearTheme.colors.foreground,
                         modifier =
                             Modifier
                                 .widthIn(
@@ -2157,7 +2161,8 @@ private fun SectionHeader(
         Text(
             text = title,
             style = titleStyle,
-            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            color = NuclearTheme.colors.foreground,
             maxLines = 1,
         )
     }

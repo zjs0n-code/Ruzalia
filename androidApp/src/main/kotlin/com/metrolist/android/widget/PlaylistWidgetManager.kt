@@ -199,7 +199,7 @@ class PlaylistWidgetManager(
             val albumArt = getCachedAlbumArt(state.artworkUri)
             val config = WidgetThemeConfig.fromSettings()
             val seed =
-                if (config.materialYouEnabled && config.dynamicTheme) {
+                if (config.dynamicTheme) {
                     cachedArtworkSeed ?: albumArt?.extractThemeColor()?.also { cachedArtworkSeed = it }
                 } else {
                     null

@@ -88,8 +88,8 @@ fun resolveThemeSeedColor(
     artworkSeedColor: Color?,
 ): Color =
     when {
-        !materialYouEnabled -> parseThemeSeedColor(selectedThemeColor)
         songArtworkColorsEnabled && artworkSeedColor != null -> artworkSeedColor
+        !materialYouEnabled -> parseThemeSeedColor(selectedThemeColor)
         else -> DefaultThemeColor
     }
 
@@ -123,9 +123,13 @@ fun MetrolistTheme(
 
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(resolvedColorScheme, motionScheme)
+    val themedPalette =
+        remember(effectivePalette, animatedColorScheme.primaryContainer) {
+            effectivePalette.copy(primary = animatedColorScheme.primaryContainer)
+        }
 
     CompositionLocalProvider(
-        LocalNuclearPalette provides effectivePalette,
+        LocalNuclearPalette provides themedPalette,
         LocalNuclearMetrics provides DefaultNuclearMetrics,
         LocalPlayerDarkThemeColorScheme provides darkPlayerColorScheme,
     ) {

@@ -430,10 +430,33 @@ fun PlayerPrimaryControls(
     val borderWidth = NuclearTheme.metrics.borderWidth
     val iconSize = if (isCompact) 20.dp else 26.dp
     val loadingText = stringResource(Res.string.loading)
-    val prevNextColor = NuclearTheme.colors.backgroundSecondary
-    val prevNextContent = NuclearTheme.colors.foreground
-    val playColor = MaterialTheme.colorScheme.primaryContainer
-    val playContent = MaterialTheme.colorScheme.onPrimaryContainer
+    val monochrome = Settings.shared.monochromePlayerControls
+    val darkBackdrop =
+        if (LocalPlayerAdaptiveBackdrop.current) adaptiveBackdropIsDark() else LocalPlayerDarkBackdrop.current
+    val prevNextColor =
+        if (monochrome) {
+            if (darkBackdrop) Color.White.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.14f)
+        } else {
+            NuclearTheme.colors.backgroundSecondary
+        }
+    val prevNextContent =
+        if (monochrome) {
+            if (darkBackdrop) Color.White else Color.Black
+        } else {
+            NuclearTheme.colors.foreground
+        }
+    val playColor =
+        if (monochrome) {
+            if (darkBackdrop) Color.White else Color.Black
+        } else {
+            MaterialTheme.colorScheme.primaryContainer
+        }
+    val playContent =
+        if (monochrome) {
+            if (darkBackdrop) Color.Black else Color.White
+        } else {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        }
 
     val gap = if (isCompact) 6.dp else 10.dp
     val buttons: @Composable (Int) -> Unit =

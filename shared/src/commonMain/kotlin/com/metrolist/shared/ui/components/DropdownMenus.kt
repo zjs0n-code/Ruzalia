@@ -17,8 +17,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.metrolist.shared.ui.theme.currentAppearanceLocals
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import androidx.compose.material3.DropdownMenu as MaterialDropdownMenu
 import androidx.compose.material3.DropdownMenuPopup as MaterialDropdownMenuPopup
 
@@ -30,11 +33,11 @@ fun DropdownMenu(
     offset: DpOffset = DpOffset.Zero,
     scrollState: ScrollState = rememberScrollState(),
     properties: PopupProperties = MenuDefaults.DefaultMenuProperties,
-    shape: Shape = MenuDefaults.shape,
-    containerColor: Color = MenuDefaults.containerColor,
-    tonalElevation: Dp = MenuDefaults.TonalElevation,
-    shadowElevation: Dp = MenuDefaults.ShadowElevation,
-    border: BorderStroke? = null,
+    shape: Shape = NuclearShapes.medium,
+    containerColor: Color = NuclearTheme.colors.backgroundSecondary,
+    tonalElevation: Dp = 0.dp,
+    shadowElevation: Dp = 0.dp,
+    border: BorderStroke? = BorderStroke(NuclearTheme.metrics.borderWidth, NuclearTheme.colors.border),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val appearanceLocals = currentAppearanceLocals()

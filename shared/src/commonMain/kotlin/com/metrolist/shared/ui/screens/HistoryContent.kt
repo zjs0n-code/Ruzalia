@@ -395,10 +395,10 @@ fun HistoryContent(
                                     item(key = "header_$header") {
                                         Text(
                                             header,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.padding(top = MdSpacing.sm, bottom = MdSpacing.xxs),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = NuclearTheme.colors.foreground,
+                                            modifier = Modifier.padding(top = MdSpacing.sm, bottom = MdSpacing.xxs, start = 2.dp),
                                         )
                                     }
                                 }
@@ -639,7 +639,7 @@ fun EditHistoryDialog(
             }
         },
         confirmButton = {
-            Button(
+            NuclearButton(
                 onClick = {
                     if (title.text.isBlank()) {
                         showValidationErrors = true
@@ -654,10 +654,19 @@ fun EditHistoryDialog(
                         )
                     }
                 },
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.save)) }
+                variant = NuclearButtonVariant.Primary,
+                size = NuclearButtonSize.Small,
+                shape = NuclearShapes.medium,
+            ) { Text(stringResource(Res.string.save), fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = {
+            NuclearButton(
+                onClick = onDismiss,
+                variant = NuclearButtonVariant.Tertiary,
+                size = NuclearButtonSize.Small,
+                shape = NuclearShapes.medium,
+            ) { Text(stringResource(Res.string.cancel), fontWeight = FontWeight.Bold) }
+        },
     )
 }
 
@@ -679,13 +688,21 @@ fun DeleteHistoryDialog(
             }
         },
         confirmButton = {
-            Button(
+            NuclearButton(
                 onClick = { onDelete(alsoRemote) },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.delete)) }
+                variant = NuclearButtonVariant.Danger,
+                size = NuclearButtonSize.Small,
+                shape = NuclearShapes.medium,
+            ) { Text(stringResource(Res.string.delete), fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = {
+            NuclearButton(
+                onClick = onDismiss,
+                variant = NuclearButtonVariant.Tertiary,
+                size = NuclearButtonSize.Small,
+                shape = NuclearShapes.medium,
+            ) { Text(stringResource(Res.string.cancel), fontWeight = FontWeight.Bold) }
+        },
     )
 }
 
@@ -707,13 +724,21 @@ private fun BulkDeleteHistoryDialog(
             }
         },
         confirmButton = {
-            Button(
+            NuclearButton(
                 onClick = { onDelete(alsoRemote) },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(Res.string.delete)) }
+                variant = NuclearButtonVariant.Danger,
+                size = NuclearButtonSize.Small,
+                shape = NuclearShapes.medium,
+            ) { Text(stringResource(Res.string.delete), fontWeight = FontWeight.Bold) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = {
+            NuclearButton(
+                onClick = onDismiss,
+                variant = NuclearButtonVariant.Tertiary,
+                size = NuclearButtonSize.Small,
+                shape = NuclearShapes.medium,
+            ) { Text(stringResource(Res.string.cancel), fontWeight = FontWeight.Bold) }
+        },
     )
 }
 

@@ -297,6 +297,8 @@ class App :
         LastFM.renderedPageLoader = LastFmGalleryBrowser::load
         playbackNetworkMonitor.start()
         AppLocale.sync(this)
+        com.metrolist.android.playback.PendingDownloadRestoreStore
+            .init(this)
         legacyInstallMigration = LegacyInstallMigration(this)
         hadLegacyInstallationAtStartup = legacyInstallMigration.hasLegacyInstallation()
         onboardingManager = OnboardingManager(this, hadLegacyInstallationAtStartup)

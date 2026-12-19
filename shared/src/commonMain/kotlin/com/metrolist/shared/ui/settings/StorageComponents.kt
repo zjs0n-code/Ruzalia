@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.calculating
@@ -61,8 +62,12 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import org.jetbrains.compose.resources.stringResource
 
@@ -132,22 +137,19 @@ fun StorageSummary(
             }
         }
         if (totalBytes != null && totalBytes > 0) {
-            val stopColor = MaterialTheme.colorScheme.primary
             LinearProgressIndicator(
                 progress = { storageUsageFraction(usedBytes, totalBytes) },
-                modifier = Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(12.dp)),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.secondaryContainer,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(36.dp)
+                        .clip(NuclearShapes.medium)
+                        .nuclearBorder(NuclearShapes.medium),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                trackColor = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.backgroundSecondary,
                 strokeCap = StrokeCap.Butt,
                 gapSize = 4.dp,
-                drawStopIndicator = {
-                    ProgressIndicatorDefaults.drawStopIndicator(
-                        drawScope = this,
-                        stopSize = ProgressIndicatorDefaults.LinearTrackStopIndicatorSize,
-                        color = stopColor,
-                        strokeCap = StrokeCap.Round,
-                    )
-                },
+                drawStopIndicator = {},
             )
         }
     }
@@ -160,7 +162,12 @@ fun StorageSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (title != null) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.foreground,
+            )
         }
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp), content = content)
     }
@@ -177,16 +184,9 @@ private fun StorageTile(
     content: @Composable () -> Unit,
 ) {
     val haptics = rememberMetrolistHaptics()
-    val shape =
-        RoundedCornerShape(
-            topStart = if (isFirst) 24.dp else 4.dp,
-            topEnd = if (isFirst) 24.dp else 4.dp,
-            bottomStart = if (isLast) 24.dp else 4.dp,
-            bottomEnd = if (isLast) 24.dp else 4.dp,
-        )
-    Surface(
+    com.metrolist.shared.ui.theme.nuclear.NuclearSurface(
         modifier =
-            Modifier.fillMaxWidth().clip(shape).then(
+            Modifier.fillMaxWidth().padding(vertical = 2.dp).then(
                 when {
                     onClick == null -> {
                         Modifier
@@ -204,10 +204,13 @@ private fun StorageTile(
                     }
                 },
             ),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium,
+        color = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.backgroundSecondary,
+        borderColor = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.border,
+        borderWidth = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.metrics.borderWidth,
+        shadow = true,
     ) {
-        Box(Modifier.heightIn(min = 56.dp).padding(16.dp)) { content() }
+        Box(Modifier.heightIn(min = 56.dp).padding(14.dp)) { content() }
     }
 }
 
@@ -236,11 +239,16 @@ fun StorageUsageRow(
                 )
             }
             if (onClick != null && onClickLabel != null) {
-                IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
+                com.metrolist.shared.ui.theme.nuclear.NuclearIconButton(
+                    onClick = onClick,
+                    variant = com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant.Tertiary,
+                    size = 36.dp,
+                    shape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.small,
+                ) {
                     Icon(
                         MetrolistIcons.Outlined.Delete,
                         contentDescription = onClickLabel,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }

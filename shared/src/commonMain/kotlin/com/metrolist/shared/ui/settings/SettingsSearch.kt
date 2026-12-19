@@ -112,21 +112,28 @@ internal fun SettingsSearchField(
     var tvKeyboardRequested by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    Surface(
+    com.metrolist.shared.ui.theme.nuclear.NuclearSurface(
         modifier =
             modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .focusOutline(CircleShape, focused = isFocused),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                .focusOutline(com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium, focused = isFocused),
+        shape = com.metrolist.shared.ui.theme.nuclear.NuclearShapes.medium,
+        color = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.backgroundInput,
+        borderColor = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.border,
+        borderWidth = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.metrics.borderWidth,
+        shadow = false,
     ) {
         Row(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Icon(MetrolistIcons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(
+                MetrolistIcons.Outlined.Search,
+                null,
+                tint = com.metrolist.shared.ui.theme.nuclear.NuclearTheme.colors.foreground,
+            )
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (query.isEmpty()) {
                     Text(

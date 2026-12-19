@@ -13,14 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.backup.BackupValidationException
@@ -67,6 +65,12 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.theme.nuclear.NuclearButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonSize
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -105,67 +109,130 @@ fun BackupRestorePage(
     }
 
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(stringResource(Res.string.backup_sensitive_title), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(Res.string.backup_sensitive_message), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(Res.string.backup_restore_export_desc), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(Res.string.automatic_backup), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(Res.string.automatic_backup_location), style = MaterialTheme.typography.bodyMedium)
-        Row(
-            modifier =
-                Modifier.fillMaxWidth().toggleable(
-                    value = settings.autoBackupEnabled,
-                    role = Role.Switch,
-                    onValueChange = {
-                        settings.autoBackupEnabled = it
-                        onAutoBackupSettingsChanged()
-                    },
-                ),
-            verticalAlignment = Alignment.CenterVertically,
+        NuclearSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = NuclearShapes.medium,
+            color = NuclearTheme.colors.backgroundSecondary,
+            borderColor = NuclearTheme.colors.border,
+            borderWidth = NuclearTheme.metrics.borderWidth,
+            shadow = true,
         ) {
-            Text(stringResource(Res.string.automatic_backup_description), modifier = Modifier.weight(1f))
-            ExpressiveSwitch(checked = settings.autoBackupEnabled, onCheckedChange = null)
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(Res.string.backup_sensitive_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = NuclearTheme.colors.foreground,
+                )
+                Text(
+                    stringResource(Res.string.backup_sensitive_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = NuclearTheme.colors.foregroundSecondary,
+                )
+                Text(
+                    stringResource(Res.string.backup_restore_export_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = NuclearTheme.colors.foregroundSecondary,
+                )
+            }
         }
-        if (settings.autoBackupEnabled) {
-            Text(stringResource(Res.string.automatic_backup_frequency), style = MaterialTheme.typography.titleSmall)
-            AutoBackupFrequency.entries.forEach { frequency ->
+        NuclearSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = NuclearShapes.medium,
+            color = NuclearTheme.colors.backgroundSecondary,
+            borderColor = NuclearTheme.colors.border,
+            borderWidth = NuclearTheme.metrics.borderWidth,
+            shadow = true,
+        ) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    stringResource(Res.string.automatic_backup),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = NuclearTheme.colors.foreground,
+                )
+                Text(
+                    stringResource(Res.string.automatic_backup_location),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = NuclearTheme.colors.foregroundSecondary,
+                )
                 Row(
                     modifier =
-                        Modifier.fillMaxWidth().selectable(
-                            selected = autoBackupFrequency == frequency,
-                            role = Role.RadioButton,
-                            onClick = {
-                                settings.autoBackupFrequency = frequency.name
+                        Modifier.fillMaxWidth().toggleable(
+                            value = settings.autoBackupEnabled,
+                            role = Role.Switch,
+                            onValueChange = {
+                                settings.autoBackupEnabled = it
                                 onAutoBackupSettingsChanged()
                             },
                         ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    RadioButton(selected = autoBackupFrequency == frequency, onClick = null)
-                    Spacer(Modifier.width(8.dp))
                     Text(
-                        stringResource(
-                            when (frequency) {
-                                AutoBackupFrequency.DAILY -> Res.string.automatic_backup_daily
-                                AutoBackupFrequency.WEEKLY -> Res.string.automatic_backup_weekly
-                                AutoBackupFrequency.MONTHLY -> Res.string.automatic_backup_monthly
-                            },
-                        ),
+                        stringResource(Res.string.automatic_backup_description),
+                        color = NuclearTheme.colors.foreground,
+                        modifier = Modifier.weight(1f),
                     )
+                    ExpressiveSwitch(checked = settings.autoBackupEnabled, onCheckedChange = null)
+                }
+                if (settings.autoBackupEnabled) {
+                    Text(
+                        stringResource(Res.string.automatic_backup_frequency),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = NuclearTheme.colors.foreground,
+                    )
+                    AutoBackupFrequency.entries.forEach { frequency ->
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .selectable(
+                                        selected = autoBackupFrequency == frequency,
+                                        role = Role.RadioButton,
+                                        onClick = {
+                                            settings.autoBackupFrequency = frequency.name
+                                            onAutoBackupSettingsChanged()
+                                        },
+                                    ).padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = autoBackupFrequency == frequency, onClick = null)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                stringResource(
+                                    when (frequency) {
+                                        AutoBackupFrequency.DAILY -> Res.string.automatic_backup_daily
+                                        AutoBackupFrequency.WEEKLY -> Res.string.automatic_backup_weekly
+                                        AutoBackupFrequency.MONTHLY -> Res.string.automatic_backup_monthly
+                                    },
+                                ),
+                                color = NuclearTheme.colors.foreground,
+                                fontWeight = if (autoBackupFrequency == frequency) FontWeight.Bold else FontWeight.Medium,
+                            )
+                        }
+                    }
                 }
             }
         }
-        Button(
+        NuclearButton(
             onClick = { showBackupWarning = true },
             modifier = Modifier.fillMaxWidth(),
             enabled = status != BackupRestoreStatus.BUSY,
-            shapes = ButtonDefaults.shapes(),
+            variant = NuclearButtonVariant.Primary,
+            size = NuclearButtonSize.Large,
+            shape = NuclearShapes.medium,
         ) {
-            Text(stringResource(Res.string.create_backup))
+            Text(stringResource(Res.string.create_backup), fontWeight = FontWeight.Bold)
         }
-        Text(stringResource(Res.string.backup_restore_import_desc), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(Res.string.backup_restore_import_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = NuclearTheme.colors.foregroundSecondary,
+        )
         status?.let {
             if (it == BackupRestoreStatus.BUSY) {
                 LinearWavyProgressIndicator(Modifier.fillMaxWidth())
@@ -200,31 +267,46 @@ fun BackupRestorePage(
                 message,
                 color =
                     when (it) {
-                        BackupRestoreStatus.BUSY -> MaterialTheme.colorScheme.onSurfaceVariant
-                        BackupRestoreStatus.BACKUP_CREATED -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.error
+                        BackupRestoreStatus.BUSY -> NuclearTheme.colors.foregroundSecondary
+                        BackupRestoreStatus.BACKUP_CREATED -> NuclearTheme.colors.accents.green
+                        else -> NuclearTheme.colors.accents.red
                     },
                 style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
             )
         }
-        Button(
+        NuclearButton(
             onClick = { showRestoreWarning = true },
             modifier = Modifier.fillMaxWidth(),
             enabled = status != BackupRestoreStatus.BUSY,
-            shapes = ButtonDefaults.shapes(),
+            variant = NuclearButtonVariant.Tertiary,
+            size = NuclearButtonSize.Large,
+            shape = NuclearShapes.medium,
         ) {
-            Text(stringResource(Res.string.restore_backup))
+            Text(stringResource(Res.string.restore_backup), fontWeight = FontWeight.Bold)
         }
         onImportForeign?.let { importForeign ->
-            Text(stringResource(Res.string.foreign_import_desc), style = MaterialTheme.typography.bodyMedium)
-            foreignImportStatus?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            Button(
+            Text(
+                stringResource(Res.string.foreign_import_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = NuclearTheme.colors.foregroundSecondary,
+            )
+            foreignImportStatus?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = NuclearTheme.colors.foreground,
+                )
+            }
+            NuclearButton(
                 onClick = importForeign,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = status != BackupRestoreStatus.BUSY,
-                shapes = ButtonDefaults.shapes(),
+                variant = NuclearButtonVariant.Tertiary,
+                size = NuclearButtonSize.Large,
+                shape = NuclearShapes.medium,
             ) {
-                Text(stringResource(Res.string.foreign_import_title))
+                Text(stringResource(Res.string.foreign_import_title), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -235,17 +317,24 @@ fun BackupRestorePage(
             title = { Text(stringResource(Res.string.restore_confirm_title)) },
             text = { Text(stringResource(Res.string.restore_confirm_message)) },
             confirmButton = {
-                TextButton(
+                NuclearButton(
                     onClick = {
                         showRestoreWarning = false
                         onImport()
                     },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(Res.string.restore_backup)) }
+                    variant = NuclearButtonVariant.Primary,
+                    size = NuclearButtonSize.Small,
+                    shape = NuclearShapes.medium,
+                ) { Text(stringResource(Res.string.restore_backup), fontWeight = FontWeight.Bold) }
             },
             dismissButton = {
-                TextButton(onClick = { showRestoreWarning = false }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.cancel))
+                NuclearButton(
+                    onClick = { showRestoreWarning = false },
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = NuclearButtonSize.Small,
+                    shape = NuclearShapes.medium,
+                ) {
+                    Text(stringResource(Res.string.cancel), fontWeight = FontWeight.Bold)
                 }
             },
         )
@@ -258,17 +347,19 @@ fun BackupRestorePage(
             text = {
                 Text(
                     stringResource(Res.string.backup_sensitive_message),
-                    color = MaterialTheme.colorScheme.error,
+                    color = NuclearTheme.colors.accents.red,
                 )
             },
             confirmButton = {
-                Button(
+                NuclearButton(
                     enabled = warningSeconds == 0,
                     onClick = {
                         showBackupWarning = false
                         onExport()
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    variant = NuclearButtonVariant.Primary,
+                    size = NuclearButtonSize.Small,
+                    shape = NuclearShapes.medium,
                 ) {
                     Text(
                         if (warningSeconds == 0) {
@@ -276,12 +367,18 @@ fun BackupRestorePage(
                         } else {
                             stringResource(Res.string.create_backup_countdown, warningSeconds)
                         },
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showBackupWarning = false }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.cancel))
+                NuclearButton(
+                    onClick = { showBackupWarning = false },
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = NuclearButtonSize.Small,
+                    shape = NuclearShapes.medium,
+                ) {
+                    Text(stringResource(Res.string.cancel), fontWeight = FontWeight.Bold)
                 }
             },
         )

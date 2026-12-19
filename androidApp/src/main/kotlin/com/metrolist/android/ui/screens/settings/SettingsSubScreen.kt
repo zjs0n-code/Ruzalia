@@ -73,6 +73,7 @@ import com.metrolist.shared.ui.settings.rememberSettingsPageScrollBehavior
 import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
 import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
 import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
 import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.theme.nuclear.bottomRule
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -272,94 +273,100 @@ internal fun SettingsSubScreenItemRow(
     )
 
     Box(item.modifier) {
-        Row(
+        val rowBg = NuclearTheme.colors.backgroundSecondary
+        val rowFg =
+            if (!item.enabled) {
+                NuclearTheme.colors.foreground.copy(alpha = 0.45f)
+            } else {
+                NuclearTheme.colors.foreground
+            }
+        val rowDesc =
+            if (!item.enabled) {
+                NuclearTheme.colors.foregroundSecondary.copy(alpha = 0.45f)
+            } else {
+                NuclearTheme.colors.foregroundSecondary
+            }
+        NuclearSurface(
             modifier =
                 Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 2.dp)
                     .focusProperties { canFocus = item.enabled && item.onClick != null }
-                    .padding(horizontal = 16.dp)
-                    .clip(shape)
-                    .background(
-                        color = backgroundColor,
-                        shape = shape,
-                    ).tvFocusHighlight(shape)
-                    .then(
-                        if (item.checked != null) {
-                            Modifier.toggleable(
-                                value = item.checked,
-                                enabled = item.enabled && item.onClick != null,
-                                role = Role.Switch,
-                                interactionSource = interactionSource,
-                                indication = LocalIndication.current,
-                                onValueChange = { item.onClick?.invoke() },
-                            )
-                        } else {
-                            Modifier.clickable(
-                                interactionSource = interactionSource,
-                                indication = LocalIndication.current,
-                                enabled = item.enabled && item.onClick != null,
-                                onClick = { item.onClick?.invoke() },
-                            )
-                        },
-                    ).padding(
-                        horizontal = 16.dp,
-                        vertical = 16.dp,
-                    ),
-            verticalAlignment = Alignment.CenterVertically,
+                    .tvFocusHighlight(NuclearShapes.medium),
+            shape = NuclearShapes.medium,
+            color = rowBg,
+            contentColor = rowFg,
+            borderColor = NuclearTheme.colors.border,
+            borderWidth = NuclearTheme.metrics.borderWidth,
+            shadow = true,
+            enabled = item.enabled,
         ) {
-            item.icon?.let { icon ->
-                Box(
-                    modifier = Modifier.size(32.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = item.iconTint.takeOrElse { MaterialTheme.colorScheme.onSurfaceVariant },
-                        modifier = Modifier.size(24.dp),
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-            }
-
-            Column(
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(
-                    text = if (item.isBeta) "${item.title} ${stringResource(Res.string.beta_tag)}" else item.title,
-                    style =
-                        MaterialTheme.typography.bodyLarge.copy(
-                            color =
-                                if (!item.enabled) {
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .then(
+                            if (item.checked != null) {
+                                Modifier.toggleable(
+                                    value = item.checked,
+                                    enabled = item.enabled && item.onClick != null,
+                                    role = Role.Switch,
+                                    interactionSource = interactionSource,
+                                    indication = LocalIndication.current,
+                                    onValueChange = { item.onClick?.invoke() },
+                                )
+                            } else {
+                                Modifier.clickable(
+                                    interactionSource = interactionSource,
+                                    indication = LocalIndication.current,
+                                    enabled = item.enabled && item.onClick != null,
+                                    onClick = { item.onClick?.invoke() },
+                                )
+                            },
+                        ).padding(
+                            horizontal = 16.dp,
+                            vertical = 14.dp,
                         ),
-                    maxLines = if (item.wrapTitle) Int.MAX_VALUE else 1,
-                    modifier = if (item.wrapTitle) Modifier else Modifier.singleLineMarquee(),
-                )
-
-                item.description?.let { desc ->
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = desc,
-                        style =
-                            MaterialTheme.typography.bodyMedium.copy(
-                                color =
-                                    if (!item.enabled) {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                            ),
-                    )
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                item.icon?.let { icon ->
+                    Box(
+                        modifier = Modifier.size(32.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = item.iconTint.takeOrElse { rowFg },
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
                 }
-            }
 
-            item.trailingContent?.let { trailing ->
-                Spacer(modifier = Modifier.width(8.dp))
-                CompositionLocalProvider(LocalSettingsRowIsTv provides isTv) { trailing() }
+                Column(
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = if (item.isBeta) "${item.title} ${stringResource(Res.string.beta_tag)}" else item.title,
+                        style = MaterialTheme.typography.bodyLarge.copy(color = rowFg, fontWeight = FontWeight.Bold),
+                        maxLines = if (item.wrapTitle) Int.MAX_VALUE else 1,
+                        modifier = if (item.wrapTitle) Modifier else Modifier.singleLineMarquee(),
+                    )
+
+                    item.description?.let { desc ->
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = desc,
+                            style = MaterialTheme.typography.bodyMedium.copy(color = rowDesc),
+                        )
+                    }
+                }
+
+                item.trailingContent?.let { trailing ->
+                    Spacer(modifier = Modifier.width(8.dp))
+                    CompositionLocalProvider(LocalSettingsRowIsTv provides isTv) { trailing() }
+                }
             }
         }
         item.menuContent?.invoke(this)

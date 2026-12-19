@@ -67,7 +67,7 @@ internal fun resolveWidgetColorSchemes(
         } else {
             0.0
         }
-    val songArtworkColorsEnabled = config.materialYouEnabled && config.dynamicTheme
+    val songArtworkColorsEnabled = config.dynamicTheme
     val effectiveArtworkSeed = artworkSeed.takeIf { songArtworkColorsEnabled }
 
     fun buildScheme(isDark: Boolean): ColorScheme {

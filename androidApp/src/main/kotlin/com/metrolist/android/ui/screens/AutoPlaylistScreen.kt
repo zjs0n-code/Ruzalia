@@ -850,19 +850,23 @@ fun AutoPlaylistScreen(
                                 }
                             }
                         if (currentType != "liked") {
-                            IconButton(
+                            NuclearIconButton(
                                 onClick = { showCollectionMenu = true },
-                                modifier = Modifier.tvFocusHighlight(CircleShape),
-                                shapes = IconButtonDefaults.shapes(),
+                                variant = NuclearButtonVariant.Tertiary,
+                                size = 44.dp,
+                                shape = NuclearShapes.medium,
+                                modifier = Modifier.tvFocusHighlight(NuclearShapes.medium),
                             ) {
                                 Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_actions))
                             }
                         }
                         if (action != null) {
-                            IconButton(
-                                modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
+                            NuclearIconButton(
+                                modifier = Modifier.padding(end = 6.dp).tvFocusHighlight(NuclearShapes.medium).navigationPopupSource(),
                                 onClick = action,
-                                shapes = IconButtonDefaults.shapes(),
+                                variant = NuclearButtonVariant.Tertiary,
+                                size = 44.dp,
+                                shape = NuclearShapes.medium,
                             ) {
                                 if (currentType == "uploaded" && isUploading) {
                                     LoadingIndicator(
@@ -1057,11 +1061,23 @@ fun AutoPlaylistScreen(
                     aboveOrderControls =
                         if (currentType == "downloaded") {
                             {
-                                DownloadQueuePanel(
-                                    manager = songDownloadManager,
-                                    onSeeAll = onOpenDownloadQueue,
-                                    modifier = Modifier.padding(vertical = 8.dp),
-                                )
+                                val pendingRestoreIds by com.metrolist.android.playback.PendingDownloadRestoreStore.pendingSongIds
+                                    .collectAsState()
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (pendingRestoreIds.isNotEmpty()) {
+                                        RestoreDownloadsBanner(
+                                            pendingIds = pendingRestoreIds,
+                                            database = database,
+                                            manager = songDownloadManager,
+                                            modifier = Modifier.padding(top = 8.dp),
+                                        )
+                                    }
+                                    DownloadQueuePanel(
+                                        manager = songDownloadManager,
+                                        onSeeAll = onOpenDownloadQueue,
+                                        modifier = Modifier.padding(vertical = 8.dp),
+                                    )
+                                }
                             }
                         } else {
                             null

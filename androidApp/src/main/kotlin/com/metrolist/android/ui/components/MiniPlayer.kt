@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -66,14 +65,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -1317,6 +1321,7 @@ private fun PlayButtonWithProgress(
         )
     val trackColor = outlineColor.copy(alpha = 0.2f)
     val strokeWidth = 3.dp
+    val artShape = NuclearShapes.small
 
     Box(
         contentAlignment = Alignment.Center,
@@ -1324,40 +1329,52 @@ private fun PlayButtonWithProgress(
             Modifier
                 .size(MiniPlayerProgressDiameter)
                 .graphicsLayer()
-                .drawWithContent {
-                    drawContent()
-                    val stroke = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round)
-                    val diameter = size.minDimension
-                    val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
-
-                    drawArc(
-                        color = trackColor.copy(alpha = trackColor.alpha * arcAlpha.value),
-                        startAngle = 0f,
-                        sweepAngle = 360f,
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = Size(diameter, diameter),
-                        style = stroke,
-                    )
-                    drawArc(
-                        color = primaryColor.copy(alpha = primaryColor.alpha * arcAlpha.value),
-                        startAngle = -90f,
-                        sweepAngle = 360f * progress().coerceIn(0f, 1f),
-                        useCenter = false,
-                        topLeft = topLeft,
-                        size = Size(diameter, diameter),
-                        style = stroke,
-                    )
+                .drawWithCache {
+                    val strokeWidthPx = strokeWidth.toPx()
+                    val inset = strokeWidthPx / 2
+                    val cornerPx = 8.dp.toPx()
+                    val outline =
+                        Path().apply {
+                            addRoundRect(
+                                RoundRect(
+                                    inset,
+                                    inset,
+                                    size.width - inset,
+                                    size.height - inset,
+                                    CornerRadius(cornerPx),
+                                ),
+                                direction = Path.Direction.Clockwise,
+                            )
+                        }
+                    val measure = PathMeasure().apply { setPath(outline, false) }
+                    val playedOutline = Path()
+                    onDrawWithContent {
+                        drawContent()
+                        val alpha = arcAlpha.value
+                        drawPath(
+                            outline,
+                            trackColor.copy(alpha = trackColor.alpha * alpha),
+                            style = Stroke(strokeWidthPx),
+                        )
+                        playedOutline.reset()
+                        measure.getSegment(0f, measure.length * progress().coerceIn(0f, 1f), playedOutline)
+                        drawPath(
+                            playedOutline,
+                            primaryColor.copy(alpha = primaryColor.alpha * alpha),
+                            style = Stroke(strokeWidthPx, cap = StrokeCap.Round),
+                        )
+                    }
                 },
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier =
                 Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
+                    .size(38.dp)
+                    .clip(artShape)
+                    .nuclearBorder(artShape)
                     .testTag("mini_player_play")
-                    .tvFocusHighlight(CircleShape, scale = 1.08f, borderWidth = 4.dp)
+                    .tvFocusHighlight(artShape, scale = 1.08f, borderWidth = 4.dp)
                     .semantics { contentDescription = actionLabel }
                     .clickable(role = Role.Button, onClick = onClick),
         ) {
@@ -1366,7 +1383,7 @@ private fun PlayButtonWithProgress(
                     player = videoPlayer,
                     artworkUrl = thumbnailUrl,
                     modifier = Modifier.fillMaxSize(),
-                    cornerRadius = 18.dp,
+                    cornerRadius = 8.dp,
                     fillContainer = true,
                 )
             } else {
@@ -1382,15 +1399,15 @@ private fun PlayButtonWithProgress(
 
             if (isLoading) {
                 Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f), CircleShape),
+                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f), artShape),
                 )
-                ContainedLoadingIndicator(Modifier.size(32.dp))
+                ContainedLoadingIndicator(Modifier.size(28.dp))
             } else if (isListenTogetherGuest || !isPlaying) {
                 Box(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.4f), CircleShape),
+                            .background(Color.Black.copy(alpha = 0.4f), artShape),
                 )
                 Icon(
                     imageVector =

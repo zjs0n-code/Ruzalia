@@ -168,7 +168,7 @@ object CarLights {
                 launch {
                     combine(
                         player.currentSong.map { it?.thumbnail }.distinctUntilChanged(),
-                        snapshotFlow { settings.materialYouEnabled && settings.dynamicTheme },
+                        snapshotFlow { settings.dynamicTheme },
                     ) { url, enabled -> url.takeIf { enabled } }
                         .distinctUntilChanged()
                         .collectLatest { url ->
@@ -180,7 +180,7 @@ object CarLights {
                     snapshotFlow {
                         ThemeInputs(
                             materialYou = settings.materialYouEnabled,
-                            songArtwork = settings.materialYouEnabled && settings.dynamicTheme,
+                            songArtwork = settings.dynamicTheme,
                             selectedThemeColor = settings.selectedThemeColor,
                             paletteStyle = settings.themePaletteStyle,
                             dark = settings.getCurrentThemeIsDark(),
@@ -308,7 +308,7 @@ object CarLights {
             inputs.dark,
             inputs.paletteStyle,
             contrast.toDouble(),
-            seedFromArtwork = inputs.materialYou && seed != null,
+            seedFromArtwork = inputs.songArtwork && seed != null,
         )
     }
 

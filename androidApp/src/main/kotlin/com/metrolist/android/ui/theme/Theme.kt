@@ -93,6 +93,10 @@ fun MetrolistTheme(
 
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
+    val themedPalette =
+        remember(effectivePalette, animatedColorScheme.primaryContainer) {
+            effectivePalette.copy(primary = animatedColorScheme.primaryContainer)
+        }
     val background = colorScheme.surface.toArgb()
     DisposableEffect(context, background) {
         context.findActivity()?.window?.setBackgroundDrawable(background.toDrawable())
@@ -100,7 +104,7 @@ fun MetrolistTheme(
     }
 
     CompositionLocalProvider(
-        LocalNuclearPalette provides effectivePalette,
+        LocalNuclearPalette provides themedPalette,
         LocalNuclearMetrics provides DefaultNuclearMetrics,
         LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme,
     ) {

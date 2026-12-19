@@ -331,6 +331,9 @@ interface CacheDao {
     @Query("SELECT songId FROM cached_audio WHERE kind = :kind ORDER BY songId")
     fun cachedAudioIdsByKind(kind: String): Flow<List<String>>
 
+    @Query("SELECT id FROM song WHERE isDownloaded = 1 OR dateDownload IS NOT NULL")
+    suspend fun downloadedFlagSongIds(): List<String>
+
     @Query("SELECT songId FROM cached_audio")
     fun cachedAudioIds(): Flow<List<String>>
 

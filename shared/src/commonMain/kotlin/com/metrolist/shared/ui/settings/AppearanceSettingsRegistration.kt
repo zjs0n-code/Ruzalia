@@ -127,12 +127,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 )
             }
             switch(
-                id = "uiEnhancements",
-                title = stringResource(Res.string.ui_enhancements),
-                description = stringResource(Res.string.ui_enhancements_description),
-                checked = settings.uiEnhancements,
-            ) { settings.uiEnhancements = it }
-            switch(
                 id = "dynamicTheme",
                 title = stringResource(Res.string.album_art_accent),
                 description = stringResource(Res.string.album_art_accent_desc),
@@ -705,11 +699,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     ) { settings.immersivePlayer = it }
                 }
                 switch(
-                    id = "roundedPlayButton",
-                    title = stringResource(Res.string.use_rounded_rect_play_button),
-                    checked = settings.useRoundedRectPlayButton,
-                ) { settings.useRoundedRectPlayButton = it }
-                switch(
                     id = "monochromePlayerControls",
                     title = stringResource(Res.string.monochrome_player_controls),
                     description = stringResource(Res.string.monochrome_player_controls_description),
@@ -960,18 +949,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             }
             if (settings.miniPlayerType == MiniPlayerType.EXPRESSIVE) {
                 group("expressiveControls", stringResource(Res.string.menu_controls)) {
-                    switch(
-                        id = "expressiveMiniPlayerCookieArtwork",
-                        title = stringResource(Res.string.mini_player_cookie_artwork),
-                        checked = settings.expressiveMiniPlayerCookieArtwork,
-                    ) { settings.expressiveMiniPlayerCookieArtwork = it }
-                    if (settings.expressiveMiniPlayerCookieArtwork) {
-                        switch(
-                            id = "expressiveMiniPlayerShapeMotion",
-                            title = stringResource(Res.string.mini_player_shape_motion),
-                            checked = settings.expressiveMiniPlayerShapeMotion,
-                        ) { settings.expressiveMiniPlayerShapeMotion = it }
-                    }
                     switch(
                         id = "showExpressiveMiniPlayerProgress",
                         title = stringResource(Res.string.mini_player_progress_overlay),

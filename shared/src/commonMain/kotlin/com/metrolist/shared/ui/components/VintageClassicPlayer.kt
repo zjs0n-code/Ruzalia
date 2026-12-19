@@ -65,6 +65,12 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -115,41 +121,62 @@ fun VintageClassicControls(
             disabledContentColor = contentColor.copy(alpha = 0.38f),
         )
 
+    val monochrome = Settings.shared.monochromePlayerControls
+    val darkBackdrop =
+        if (LocalPlayerAdaptiveBackdrop.current) adaptiveBackdropIsDark() else LocalPlayerDarkBackdrop.current
+    val resolvedButtonColor =
+        if (monochrome) (if (darkBackdrop) Color.White else Color.Black) else MaterialTheme.colorScheme.primaryContainer
+    val resolvedOnButtonColor =
+        if (monochrome) (if (darkBackdrop) Color.Black else Color.White) else MaterialTheme.colorScheme.onPrimaryContainer
+    val resolvedSideColor =
+        if (monochrome) {
+            if (darkBackdrop) Color.White.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.14f)
+        } else {
+            NuclearTheme.colors.backgroundSecondary
+        }
+    val resolvedSideInk =
+        if (monochrome) (if (darkBackdrop) Color.White else Color.Black) else NuclearTheme.colors.foreground
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth(),
     ) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
+            NuclearIconButton(
                 onClick = onToggleRepeat,
-                colors = iconColors,
-                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape).alpha(if (repeatMode == 0) 0.5f else 1f),
-                shapes = IconButtonDefaults.shapes(),
+                variant = if (repeatMode != 0) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                color = if (repeatMode != 0) resolvedButtonColor else resolvedSideColor,
+                contentColor = if (repeatMode != 0) resolvedOnButtonColor else resolvedSideInk,
+                size = 44.dp,
+                shape = NuclearShapes.medium,
+                modifier = Modifier.tvFocusHighlight(NuclearShapes.medium),
             ) {
                 Icon(
                     imageVector = if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
                     contentDescription = text.repeat,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }
 
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
+            NuclearIconButton(
                 onClick = { onSkipPrevious?.invoke() },
                 enabled = onSkipPrevious != null,
-                colors = iconColors,
+                variant = NuclearButtonVariant.Tertiary,
+                color = resolvedSideColor,
+                contentColor = resolvedSideInk,
+                size = 48.dp,
+                shape = NuclearShapes.medium,
                 modifier =
                     Modifier
-                        .size(48.dp)
-                        .tvFocusHighlight(CircleShape)
+                        .tvFocusHighlight(NuclearShapes.medium)
                         .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
-                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Rounded.SkipPrevious,
                     contentDescription = text.previous,
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(28.dp),
                 )
             }
         }
@@ -157,33 +184,37 @@ fun VintageClassicControls(
         Spacer(Modifier.width(8.dp))
 
         val playPauseDescription = if (isPlaying) text.pause else text.play
-        Box(
+        NuclearSurface(
+            onClick = {
+                haptics.toggle(!isPlaying)
+                onTogglePlay()
+            },
+            shape = NuclearShapes.large,
+            color = resolvedButtonColor,
+            contentColor = resolvedOnButtonColor,
+            borderColor = NuclearTheme.colors.border,
+            borderWidth = NuclearTheme.metrics.borderWidth,
+            shadow = true,
             contentAlignment = Alignment.Center,
             modifier =
                 Modifier
                     .size(buttonSize)
-                    .clip(RoundedCornerShape(playPauseRoundness))
-                    .background(buttonColor)
-                    .tvFocusHighlight(RoundedCornerShape(playPauseRoundness), color = onButtonColor)
+                    .tvFocusHighlight(NuclearShapes.large, color = resolvedOnButtonColor)
                     .then(
                         if (playPauseFocusRequester != null) Modifier.focusRequester(playPauseFocusRequester) else Modifier,
-                    ).semantics { contentDescription = playPauseDescription }
-                    .clickable(role = Role.Button, onClick = {
-                        haptics.toggle(!isPlaying)
-                        onTogglePlay()
-                    }),
+                    ).semantics { contentDescription = playPauseDescription },
         ) {
             if (isLoading && showLoadingIndicator) {
                 val loadingText = stringResource(Res.string.loading)
                 LoadingIndicator(
                     modifier = Modifier.size(36.dp).semantics { contentDescription = loadingText },
-                    color = onButtonColor,
+                    color = resolvedOnButtonColor,
                 )
             } else {
                 Icon(
                     imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                     contentDescription = null,
-                    tint = onButtonColor,
+                    tint = resolvedOnButtonColor,
                     modifier = Modifier.size(IconButtonDefaults.extraLargeIconSize.coerceAtMost(buttonSize)),
                 )
             }
@@ -192,39 +223,41 @@ fun VintageClassicControls(
         Spacer(Modifier.width(8.dp))
 
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
+            NuclearIconButton(
                 onClick = { onSkipNext?.invoke() },
                 enabled = onSkipNext != null,
-                colors = iconColors,
+                variant = NuclearButtonVariant.Tertiary,
+                color = resolvedSideColor,
+                contentColor = resolvedSideInk,
+                size = 48.dp,
+                shape = NuclearShapes.medium,
                 modifier =
                     Modifier
-                        .size(48.dp)
-                        .tvFocusHighlight(CircleShape)
+                        .tvFocusHighlight(NuclearShapes.medium)
                         .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
-                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Rounded.SkipNext,
                     contentDescription = text.next,
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(28.dp),
                 )
             }
         }
 
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
+            NuclearIconButton(
                 onClick = onToggleLike,
-                colors =
-                    IconButtonDefaults.iconButtonColors(
-                        contentColor = favoriteContentColor ?: if (isLiked) MaterialTheme.colorScheme.error else contentColor,
-                    ),
-                modifier = favoriteModifier.size(48.dp).tvFocusHighlight(CircleShape),
-                shapes = IconButtonDefaults.shapes(),
+                variant = NuclearButtonVariant.Tertiary,
+                color = resolvedSideColor,
+                contentColor = favoriteContentColor ?: if (isLiked) NuclearTheme.colors.accents.red else resolvedSideInk,
+                size = 44.dp,
+                shape = NuclearShapes.medium,
+                modifier = favoriteModifier.tvFocusHighlight(NuclearShapes.medium),
             ) {
                 Icon(
                     imageVector = if (isLiked) MetrolistIcons.Rounded.Favorite else MetrolistIcons.Rounded.FavoriteBorder,
                     contentDescription = if (isLiked) text.unlike else text.like,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }
@@ -300,24 +333,23 @@ private fun VintageCircleButton(
     buttonColor: Color,
     onButtonColor: Color,
 ) {
-    Box(
-        contentAlignment = Alignment.Center,
+    NuclearIconButton(
+        onClick = onClick,
+        variant = NuclearButtonVariant.Primary,
+        color = buttonColor,
+        contentColor = onButtonColor,
+        size = 40.dp,
+        shape = NuclearShapes.medium,
         modifier =
             Modifier
-                .size(40.dp)
                 .navigationPopupSource()
-                .clip(RoundedCornerShape(24.dp))
-                .background(buttonColor)
-                .tvFocusHighlight(CircleShape, color = onButtonColor)
-                .semantics { contentDescription = description }
-                .navigationPopupSource()
-                .clickable(role = Role.Button, onClick = onClick),
+                .tvFocusHighlight(NuclearShapes.medium, color = onButtonColor)
+                .semantics { contentDescription = description },
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = onButtonColor,
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(22.dp),
         )
     }
 }
@@ -501,7 +533,7 @@ fun VintageAudioVideoModeSwitcher(
     containerColor: Color? = null,
     contentColor: Color? = null,
 ) {
-    val capsuleShape = RoundedCornerShape(50)
+    val capsuleShape = NuclearShapes.medium
     val isLightAppTheme = isLightPlayerAppTheme()
     val monochromeControls = Settings.shared.monochromePlayerControls
     val adaptive = usesAdaptiveMonochromePlayerControls()
@@ -534,7 +566,7 @@ fun VintageAudioVideoModeSwitcher(
         } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.White
         } else {
-            MaterialTheme.colorScheme.primary
+            MaterialTheme.colorScheme.primaryContainer
         }
     val selectedIconColor =
         if (adaptive) {
@@ -544,19 +576,17 @@ fun VintageAudioVideoModeSwitcher(
         } else if (monochromeControls && isLightAppTheme && !darkBackdrop) {
             Color.Black
         } else {
-            MaterialTheme.colorScheme.onPrimary
+            MaterialTheme.colorScheme.onPrimaryContainer
         }
-    val blendModifier =
-        if (monochromeControls && isLightAppTheme && !darkBackdrop) Modifier else Modifier.playerControlBlend()
     Row(
         modifier =
             modifier
-                .then(blendModifier)
                 .width(96.dp)
-                .height(36.dp)
+                .height(38.dp)
                 .clip(capsuleShape)
                 .background(trackColor)
-                .padding(2.dp),
+                .nuclearBorder(capsuleShape)
+                .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         VintageAudioVideoModeItem(
@@ -599,7 +629,7 @@ private fun VintageAudioVideoModeItem(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(50)
+    val shape = NuclearShapes.small
     val iconTint = if (selected) selectedContentColor else contentColor
     Box(
         modifier =
@@ -611,9 +641,9 @@ private fun VintageAudioVideoModeItem(
         contentAlignment = Alignment.Center,
     ) {
         if (showProgress) {
-            LoadingIndicator(modifier = Modifier.size(20.dp), color = iconTint)
+            LoadingIndicator(modifier = Modifier.size(18.dp), color = iconTint)
         } else {
-            Icon(imageVector = icon, contentDescription = description, tint = iconTint, modifier = Modifier.size(20.dp))
+            Icon(imageVector = icon, contentDescription = description, tint = iconTint, modifier = Modifier.size(18.dp))
         }
     }
 }

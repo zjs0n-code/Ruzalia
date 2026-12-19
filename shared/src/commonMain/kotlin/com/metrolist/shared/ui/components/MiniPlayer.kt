@@ -100,6 +100,11 @@ import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.getGradientColors
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.utils.artworkBlur
 import com.metrolist.shared.ui.utils.supportsNativeBlur
@@ -251,12 +256,12 @@ fun MiniPlayer(
                 },
         onClick = onExpand,
         cornerRadius = cornerRadius,
-        elevation = 8.dp,
+        elevation = 0.dp,
         color = backgroundColor,
         border =
             BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+                width = NuclearTheme.metrics.borderWidth,
+                color = NuclearTheme.colors.border,
             ),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -299,6 +304,7 @@ fun MiniPlayer(
                 ) {
                     val trackColor = buttonBorderColor.copy(alpha = 0.2f)
                     val primaryColor = MaterialTheme.colorScheme.primary
+                    val artShape = NuclearShapes.small
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier =
@@ -307,10 +313,11 @@ fun MiniPlayer(
                                 .drawWithCache {
                                     val strokeWidthPx = 3.dp.toPx()
                                     val inset = strokeWidthPx / 2
+                                    val cornerPx = 8.dp.toPx()
                                     val outline =
                                         Path().apply {
                                             addRoundRect(
-                                                RoundRect(inset, inset, size.width - inset, size.height - inset, CornerRadius(6.dp.toPx())),
+                                                RoundRect(inset, inset, size.width - inset, size.height - inset, CornerRadius(cornerPx)),
                                                 direction = Path.Direction.Clockwise,
                                             )
                                         }
@@ -318,37 +325,12 @@ fun MiniPlayer(
                                     val playedOutline = Path()
                                     onDrawWithContent {
                                         drawContent()
-                                        if (isVideoSong) {
-                                            drawPath(outline, trackColor, style = Stroke(strokeWidthPx))
-                                            playedOutline.reset()
-                                            measure.getSegment(0f, measure.length * progress(), playedOutline)
-                                            drawPath(playedOutline, primaryColor, style = Stroke(strokeWidthPx, cap = StrokeCap.Round))
-                                        } else {
-                                            val diameter = size.minDimension - strokeWidthPx
-                                            val topLeft = Offset((size.width - diameter) / 2, (size.height - diameter) / 2)
-                                            val arcSize = Size(diameter, diameter)
-
-                                            drawArc(
-                                                color = trackColor,
-                                                startAngle = 0f,
-                                                sweepAngle = 360f,
-                                                useCenter = false,
-                                                topLeft = topLeft,
-                                                size = arcSize,
-                                                style = Stroke(width = strokeWidthPx),
-                                            )
-                                            drawArc(
-                                                color = primaryColor,
-                                                startAngle = -90f,
-                                                sweepAngle = 360f * progress(),
-                                                useCenter = false,
-                                                topLeft = topLeft,
-                                                size = arcSize,
-                                                style = Stroke(width = strokeWidthPx, cap = StrokeCap.Round),
-                                            )
-                                        }
+                                        drawPath(outline, trackColor, style = Stroke(strokeWidthPx))
+                                        playedOutline.reset()
+                                        measure.getSegment(0f, measure.length * progress(), playedOutline)
+                                        drawPath(playedOutline, primaryColor, style = Stroke(strokeWidthPx, cap = StrokeCap.Round))
                                     }
-                                }.clip(if (isVideoSong) RoundedCornerShape(6.dp) else CircleShape)
+                                }.clip(artShape)
                                 .semantics { contentDescription = playbackAction }
                                 .clickable(enabled = playbackEnabled, role = Role.Button, onClick = {
                                     haptics.toggle(!isPlaying)
@@ -358,31 +340,19 @@ fun MiniPlayer(
                         AsyncImage(
                             url = song.previewThumbnailUrl,
                             contentDescription = null,
-                            modifier =
-                                if (isVideoSong) {
-                                    Modifier.size(38.dp).clip(RoundedCornerShape(6.dp))
-                                } else {
-                                    Modifier.size(38.dp).clip(CircleShape)
-                                },
+                            modifier = Modifier.size(38.dp).clip(artShape).nuclearBorder(artShape),
                             contentScale = ContentScale.Crop,
                         )
 
                         if (isLoading && active) {
                             val loadingText = stringResource(Res.string.loading)
                             LoadingIndicator(
-                                modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
+                                modifier = Modifier.size(22.dp).semantics { contentDescription = loadingText },
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         } else if (!isPlaying) {
                             Box(
-                                modifier =
-                                    (
-                                        if (isVideoSong) {
-                                            Modifier.size(38.dp).clip(RoundedCornerShape(6.dp))
-                                        } else {
-                                            Modifier.size(38.dp).clip(CircleShape)
-                                        }
-                                    ).background(Color.Black.copy(alpha = 0.35f)),
+                                modifier = Modifier.size(38.dp).clip(artShape).background(Color.Black.copy(alpha = 0.35f)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
@@ -446,7 +416,11 @@ fun MiniPlayer(
                     AsyncImage(
                         url = song.previewThumbnailUrl,
                         contentDescription = null,
-                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(4.dp)),
+                        modifier =
+                            Modifier
+                                .size(44.dp)
+                                .clip(NuclearShapes.small)
+                                .nuclearBorder(NuclearShapes.small),
                         contentScale = ContentScale.Crop,
                     )
 
@@ -476,46 +450,45 @@ fun MiniPlayer(
                     }
 
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(
+                        NuclearIconButton(
                             onClick = {
                                 haptics.toggle(!isPlaying)
                                 onTogglePlay()
                             },
                             enabled = playbackEnabled,
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Primary,
+                            size = 38.dp,
+                            shape = NuclearShapes.medium,
                         ) {
                             if (isLoading && active) {
                                 val loadingText = stringResource(Res.string.loading)
                                 LoadingIndicator(
-                                    modifier = Modifier.size(24.dp).semantics { contentDescription = loadingText },
-                                    color = contentColor,
+                                    modifier = Modifier.size(20.dp).semantics { contentDescription = loadingText },
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             } else {
                                 Icon(
                                     imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                                     contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                                    tint = contentColor,
+                                    modifier = Modifier.size(20.dp),
                                 )
                             }
                         }
 
-                        IconButton(
+                        NuclearIconButton(
                             onClick = onSkipNext,
                             enabled = canSkipNext,
-                            colors =
-                                IconButtonDefaults.iconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                ),
-                            shapes = IconButtonDefaults.shapes(),
+                            variant = NuclearButtonVariant.Tertiary,
+                            size = 38.dp,
+                            shape = NuclearShapes.medium,
                         ) {
                             Icon(
                                 imageVector = MetrolistIcons.Rounded.SkipNext,
                                 contentDescription = stringResource(Res.string.next),
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                     }

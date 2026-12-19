@@ -549,7 +549,7 @@ class AudioCacheManager(
             clearAudio(KIND_CACHE)
         }
 
-    suspend fun clearDownloads() = clearAudio(KIND_DOWNLOAD)
+    suspend fun clearDownloads() = clearAudio(KIND_DOWNLOAD).also { if (it) PendingDownloadRestoreStore.clear() }
 
     private suspend fun clearAudio(kind: String) =
         withContext(Dispatchers.IO) {
@@ -622,15 +622,28 @@ class AudioCacheManager(
                     error
                 }
             DirectPlaybackCache.reconcileDirectory(playbackCaptureDirectory(context))
+            val availableDownloadIds = mutableSetOf<String>()
+            val missingDownloadIds = mutableSetOf<String>()
             listOf(KIND_CACHE, KIND_DOWNLOAD).forEach { kind ->
                 database.dao().cachedAudioByLastAccessed(kind).forEach { candidate ->
                     if (audioMissing(candidate.filePath)) {
+                        if (kind == KIND_DOWNLOAD) missingDownloadIds += candidate.songId
                         storageLock.song(candidate.songId) {
                             val entry = database.dao().cachedAudio(candidate.songId) ?: return@song
                             if (entry == candidate && audioMissing(entry.filePath)) deleteEntry(entry)
                         }
+                    } else if (kind == KIND_DOWNLOAD) {
+                        availableDownloadIds += candidate.songId
                     }
                 }
+            }
+            val flaggedDownloadIds = runCatching { database.dao().downloadedFlagSongIds() }.getOrDefault(emptyList())
+            missingDownloadIds += flaggedDownloadIds.filterNot { it in availableDownloadIds }
+            if (availableDownloadIds.isNotEmpty()) {
+                PendingDownloadRestoreStore.removeAll(availableDownloadIds)
+            }
+            if (missingDownloadIds.isNotEmpty()) {
+                PendingDownloadRestoreStore.addAll(missingDownloadIds)
             }
             migrateSharedCacheWebm()
             migrateDownloadsToConfiguredLocation()
@@ -1186,6 +1199,7 @@ class AudioCacheManager(
             scanIfShared(storedPath, storedMimeType, kind, song)
             if (kind == KIND_DOWNLOAD) {
                 downloadedArtwork.retain(song.thumbnail)
+                PendingDownloadRestoreStore.remove(song.id)
             } else if (Settings.shared.maxImageCacheSize > 0) {
                 song.thumbnail?.let { url ->
                     context.imageLoader.execute(

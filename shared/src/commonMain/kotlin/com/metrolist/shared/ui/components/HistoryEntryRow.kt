@@ -2,27 +2,21 @@
 
 package com.metrolist.shared.ui.components
 
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
@@ -41,13 +36,17 @@ import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.ui.components.DropdownMenuPopup
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearSurface
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
+import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import org.jetbrains.compose.resources.stringResource
 
 enum class HistoryEntryGroupPosition {
@@ -79,73 +78,64 @@ fun HistoryEntryRow(
     deleteText: String = stringResource(Res.string.delete),
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-
-    val shape =
-        when (groupPosition) {
-            HistoryEntryGroupPosition.SINGLE -> {
-                ComponentShapes.MenuGroupShape
-            }
-
-            HistoryEntryGroupPosition.FIRST -> {
-                RoundedCornerShape(
-                    topStart = 20.dp,
-                    topEnd = 20.dp,
-                    bottomStart = 5.dp,
-                    bottomEnd = 5.dp,
-                )
-            }
-
-            HistoryEntryGroupPosition.MIDDLE -> {
-                RoundedCornerShape(5.dp)
-            }
-
-            HistoryEntryGroupPosition.LAST -> {
-                RoundedCornerShape(topStart = 5.dp, topEnd = 5.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
-            }
+    val cardColor =
+        when {
+            isSelected -> MaterialTheme.colorScheme.primaryContainer
+            else -> NuclearTheme.colors.backgroundSecondary
+        }
+    val titleColor =
+        if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else NuclearTheme.colors.foreground
+    val subtitleColor =
+        if (isSelected) {
+            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+        } else {
+            NuclearTheme.colors.foregroundSecondary
         }
 
-    Surface(
+    NuclearSurface(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(vertical = 1.dp)
-                .clip(shape)
-                .combinedClickable(
-                    onClick = { if (isSelectMode) onToggleSelection() else onPlay() },
-                    onLongClick = onLongClick ?: onSongMenu,
-                ).onSecondaryClick(onSongMenu)
+                .padding(vertical = 3.dp)
+                .onSecondaryClick(onSongMenu)
                 .semantics {
                     if (isSelectMode) this.selected = isSelected
                 },
-        shape = shape,
-        color =
-            when {
-                isSelected -> MaterialTheme.colorScheme.primaryContainer
-                isSelectMode -> MaterialTheme.colorScheme.surfaceContainerLow
-                else -> MaterialTheme.colorScheme.surfaceContainerHigh
-            },
+        shape = NuclearShapes.medium,
+        color = cardColor,
+        contentColor = titleColor,
+        borderColor = NuclearTheme.colors.border,
+        borderWidth = NuclearTheme.metrics.borderWidth,
+        shadow = true,
+        onClick = { if (isSelectMode) onToggleSelection() else onPlay() },
+        onLongClick = onLongClick ?: onSongMenu,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AsyncImage(
                 url = thumbnailUrl ?: "",
-                modifier = Modifier.size(56.dp).clip(ComponentShapes.SmallThumbnailShape),
+                modifier =
+                    Modifier
+                        .size(52.dp)
+                        .clip(NuclearShapes.small)
+                        .nuclearBorder(NuclearShapes.small),
             )
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                    color = titleColor,
                     maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     "${artists}${if (album != null) " ·\u00a0$album" else ""}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = subtitleColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -153,7 +143,7 @@ fun HistoryEntryRow(
                     Text(
                         relativeTimeText,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = subtitleColor,
                     )
                 }
             }
@@ -161,18 +151,20 @@ fun HistoryEntryRow(
                 Spacer(Modifier.width(8.dp))
                 Checkbox(checked = isSelected, onCheckedChange = null)
             }
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(6.dp))
             if (showInlineMenu && !isSelectMode) {
                 Box {
-                    IconButton(
+                    NuclearIconButton(
                         modifier = Modifier.navigationPopupSource(),
                         onClick = { menuExpanded = true },
-                        shapes = IconButtonDefaults.shapes(),
+                        variant = NuclearButtonVariant.Tertiary,
+                        size = 36.dp,
+                        shape = NuclearShapes.small,
                     ) {
                         Icon(
                             MetrolistIcons.Outlined.MoreVert,
                             contentDescription = stringResource(Res.string.more_options),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                     DropdownMenuPopup(
@@ -236,8 +228,18 @@ fun HistoryEntryRow(
                 }
             }
             onSongMenu?.takeUnless { isSelectMode || showInlineMenu }?.let { open ->
-                IconButton(modifier = Modifier.navigationPopupSource(), onClick = open, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options))
+                NuclearIconButton(
+                    modifier = Modifier.navigationPopupSource(),
+                    onClick = open,
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = 36.dp,
+                    shape = NuclearShapes.small,
+                ) {
+                    Icon(
+                        MetrolistIcons.Default.MoreVert,
+                        stringResource(Res.string.more_options),
+                        modifier = Modifier.size(18.dp),
+                    )
                 }
             }
         }

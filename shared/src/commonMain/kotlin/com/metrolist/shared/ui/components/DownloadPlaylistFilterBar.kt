@@ -6,11 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +37,9 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.viewmodels.DownloadPlaylistFilter
 import com.metrolist.shared.viewmodels.supportsDownloadPlaylistFilter
@@ -114,8 +116,18 @@ fun DownloadPlaylistFilterBar(
                     onClick = { filter.setExcluded(true) },
                     label = { Text(stringResource(Res.string.download_filter_not_in_playlist)) },
                 )
-                IconButton(onClick = filter::refresh, enabled = !state.loading, shapes = IconButtonDefaults.shapes()) {
-                    Icon(MetrolistIcons.Outlined.Refresh, stringResource(if (state.failed) Res.string.retry else Res.string.refresh))
+                NuclearIconButton(
+                    onClick = filter::refresh,
+                    enabled = !state.loading,
+                    variant = NuclearButtonVariant.Tertiary,
+                    size = 36.dp,
+                    shape = NuclearShapes.small,
+                ) {
+                    Icon(
+                        MetrolistIcons.Outlined.Refresh,
+                        stringResource(if (state.failed) Res.string.retry else Res.string.refresh),
+                        modifier = Modifier.size(18.dp),
+                    )
                 }
             }
         }

@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -678,9 +679,20 @@ fun StorageSettingsScreen(
             SettingsSubScreenGroup(
                 title = stringResource(Res.string.downloads),
             ) {
+                val pendingRestoreIds by com.metrolist.android.playback.PendingDownloadRestoreStore.pendingSongIds
+                    .collectAsState()
+                val restoreDatabase: com.metrolist.shared.db.MusicDatabase = koinInject()
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    if (pendingRestoreIds.isNotEmpty()) {
+                        com.metrolist.android.ui.screens.RestoreDownloadsBanner(
+                            pendingIds = pendingRestoreIds,
+                            database = restoreDatabase,
+                            manager = songDownloadManager,
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                        )
+                    }
                     SettingsSubScreenItemRow(
                         item =
                             SettingsSubScreenItem(

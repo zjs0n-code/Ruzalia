@@ -50,9 +50,14 @@ import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.nuclear.NuclearButtonVariant
+import com.metrolist.shared.ui.theme.nuclear.NuclearIconButton
+import com.metrolist.shared.ui.theme.nuclear.NuclearShapes
+import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -132,6 +137,22 @@ fun VintagePlayerControls(
                 .fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val monochrome = Settings.shared.monochromePlayerControls
+        val darkBackdrop =
+            if (LocalPlayerAdaptiveBackdrop.current) adaptiveBackdropIsDark() else LocalPlayerDarkBackdrop.current
+        val playFill =
+            if (monochrome) (if (darkBackdrop) Color.White else Color.Black) else MaterialTheme.colorScheme.primaryContainer
+        val playInk =
+            if (monochrome) (if (darkBackdrop) Color.Black else Color.White) else MaterialTheme.colorScheme.onPrimaryContainer
+        val sideFill =
+            if (monochrome) {
+                if (darkBackdrop) Color.White.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.14f)
+            } else {
+                NuclearTheme.colors.backgroundSecondary
+            }
+        val sideInk =
+            if (monochrome) (if (darkBackdrop) Color.White else Color.Black) else NuclearTheme.colors.foreground
+
         Row(
             modifier =
                 Modifier
@@ -140,124 +161,121 @@ fun VintagePlayerControls(
             horizontalArrangement = if (hasSecondaryControls) Arrangement.SpaceBetween else Arrangement.spacedBy(spacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val primaryButtonModifier = if (hasSecondaryControls) Modifier.weight(1f, fill = false) else Modifier
-
             if (onShuffleClick != null) {
-                IconToggleButton(
-                    checked = isShuffled,
-                    onCheckedChange = { onShuffleClick() },
+                NuclearIconButton(
+                    onClick = onShuffleClick,
                     enabled = enabled,
-                    colors =
-                        IconButtonDefaults.iconToggleButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            checkedContentColor = MaterialTheme.colorScheme.primary,
-                        ),
-                    modifier = Modifier.tvFocusHighlight(CircleShape),
-                    shapes = IconButtonDefaults.toggleableShapes(),
+                    variant = if (isShuffled) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                    color = if (isShuffled) playFill else sideFill,
+                    contentColor = if (isShuffled) playInk else sideInk,
+                    size = 44.dp,
+                    shape = NuclearShapes.medium,
+                    modifier = Modifier.tvFocusHighlight(NuclearShapes.medium),
                 ) {
                     Icon(
                         imageVector = MetrolistIcons.Rounded.Shuffle,
                         contentDescription = stringResource(Res.string.shuffle),
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(22.dp),
                     )
                 }
             }
 
-            IconButton(
+            NuclearIconButton(
                 onClick = { onSkipPrevious?.invoke() },
                 enabled = enabled && onSkipPrevious != null,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = sideButtonColor),
+                variant = NuclearButtonVariant.Tertiary,
+                color = sideFill,
+                contentColor = sideInk,
+                size = buttonSize.coerceAtMost(56.dp),
+                shape = NuclearShapes.medium,
                 modifier =
-                    primaryButtonModifier
-                        .size(buttonSize)
-                        .tvFocusHighlight(CircleShape)
+                    Modifier
+                        .tvFocusHighlight(NuclearShapes.medium)
                         .episodeLongPress(enabled && onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
-                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Rounded.SkipPrevious,
                     contentDescription = text.previous,
-                    modifier = Modifier.size(iconSize),
+                    modifier = Modifier.size(iconSize.coerceAtMost(32.dp)),
                 )
             }
 
-            IconButton(
+            NuclearIconButton(
                 onClick = {
                     haptic.perform(hapticType)
                     onTogglePlay()
                 },
+                enabled = enabled,
+                variant = NuclearButtonVariant.Primary,
+                color = playFill,
+                contentColor = playInk,
+                size = playButtonSize.coerceAtMost(72.dp),
+                shape = NuclearShapes.large,
+                interactionSource = interactionSource,
                 modifier =
-                    primaryButtonModifier
-                        .size(playButtonSize)
+                    Modifier
                         .scale(scale.value)
-                        .tvFocusHighlight(CircleShape)
+                        .tvFocusHighlight(NuclearShapes.large)
                         .then(
                             if (playPauseFocusRequester != null) Modifier.focusRequester(playPauseFocusRequester) else Modifier,
                         ),
-                enabled = enabled,
-                interactionSource = interactionSource,
-                shapes = IconButtonDefaults.shapes(),
             ) {
                 if (isLoading && showLoadingIndicator) {
                     val loadingText = stringResource(Res.string.loading)
                     LoadingIndicator(
                         modifier =
                             Modifier
-                                .size(
-                                    (playIconSize * 0.6f).coerceIn(20.dp, 40.dp),
-                                ).semantics { contentDescription = loadingText },
-                        color = sideButtonColor,
+                                .size((playIconSize * 0.6f).coerceIn(20.dp, 36.dp))
+                                .semantics { contentDescription = loadingText },
+                        color = playInk,
                     )
                 } else {
                     Icon(
                         imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                         contentDescription = if (isPlaying) text.pause else text.play,
-                        modifier = Modifier.size((playIconSize + 8.dp).coerceAtMost(playButtonSize)),
-                        tint = sideButtonColor,
+                        modifier = Modifier.size(playIconSize.coerceAtMost(40.dp)),
                     )
                 }
             }
 
-            IconButton(
+            NuclearIconButton(
                 onClick = { onSkipNext?.invoke() },
                 enabled = enabled && onSkipNext != null,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = sideButtonColor),
+                variant = NuclearButtonVariant.Tertiary,
+                color = sideFill,
+                contentColor = sideInk,
+                size = buttonSize.coerceAtMost(56.dp),
+                shape = NuclearShapes.medium,
                 modifier =
-                    primaryButtonModifier
-                        .size(buttonSize)
-                        .tvFocusHighlight(CircleShape)
+                    Modifier
+                        .tvFocusHighlight(NuclearShapes.medium)
                         .episodeLongPress(enabled && onSkipNext != null, forward = true, action = onLongSkipNext),
-                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Rounded.SkipNext,
                     contentDescription = text.next,
-                    modifier = Modifier.size(iconSize),
+                    modifier = Modifier.size(iconSize.coerceAtMost(32.dp)),
                 )
             }
 
             if (onRepeatClick != null) {
                 val repeatDescription = repeatContentDescription(repeatMode)
-                IconButton(
+                val active = repeatMode != RepeatMode.OFF
+                NuclearIconButton(
                     onClick = onRepeatClick,
                     enabled = enabled,
-                    colors =
-                        IconButtonDefaults.iconButtonColors(
-                            contentColor =
-                                if (repeatMode != RepeatMode.OFF) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                        ),
-                    modifier = Modifier.tvFocusHighlight(CircleShape).semantics { stateDescription = repeatDescription },
-                    shapes = IconButtonDefaults.shapes(),
+                    variant = if (active) NuclearButtonVariant.Primary else NuclearButtonVariant.Tertiary,
+                    color = if (active) playFill else sideFill,
+                    contentColor = if (active) playInk else sideInk,
+                    size = 44.dp,
+                    shape = NuclearShapes.medium,
+                    modifier = Modifier.tvFocusHighlight(NuclearShapes.medium).semantics { stateDescription = repeatDescription },
                 ) {
                     Icon(
                         imageVector =
                             if (repeatMode == RepeatMode.ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
                         contentDescription = stringResource(Res.string.repeat),
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(22.dp),
                     )
                 }
             }

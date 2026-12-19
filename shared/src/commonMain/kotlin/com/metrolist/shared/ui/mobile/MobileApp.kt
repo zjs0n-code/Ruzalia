@@ -874,7 +874,7 @@ fun MobileApp(
         rememberArtworkSeedColor(
             playbackState.currentSong
                 ?.thumbnail
-                ?.takeIf { Settings.shared.materialYouEnabled && Settings.shared.dynamicTheme },
+                ?.takeIf { Settings.shared.dynamicTheme },
         )
     MetrolistTheme(
         seedColor =

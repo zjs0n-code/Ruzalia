@@ -155,7 +155,8 @@ fun CollapsingTopAppBar(
                     } else {
                         1f
                     }
-                return (inset + (maxOf(inset, controlWidth) - inset) * progress).roundToInt()
+                val target = if (controlWidth > 0) maxOf(inset, controlWidth + 12.dp.roundToPx()) else inset
+                return (inset + (target - inset) * progress).roundToInt()
             }
 
             val titleStart = titleInset(navigation.width, navigation.height)
