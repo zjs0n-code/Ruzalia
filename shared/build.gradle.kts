@@ -455,6 +455,7 @@ kotlin {
                 api(libs.androidx.compose.ui)
                 implementation(libs.multiplatform.settings.coroutines)
                 implementation(libs.androidx.core.ktx)
+                implementation(libs.androidx.palette)
                 implementation(libs.browser)
                 api(libs.room.runtime)
                 implementation(libs.coil.network.okhttp)

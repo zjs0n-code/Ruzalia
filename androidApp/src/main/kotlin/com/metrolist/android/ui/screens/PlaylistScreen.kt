@@ -828,6 +828,26 @@ fun PlaylistScreen(
                         }
                     },
                     actions = {
+                        val isInUserLibrary =
+                            playlistInfo != null &&
+                                (isLocalPlaylist || isEditablePlaylist || isFavorite)
+                        if (isInUserLibrary) {
+                            NuclearIconButton(
+                                onClick = { openFullEdit() },
+                                variant = NuclearButtonVariant.Tertiary,
+                                size = 44.dp,
+                                shape = NuclearShapes.medium,
+                                modifier = Modifier.padding(end = 6.dp).tvFocusHighlight(NuclearShapes.medium),
+                            ) {
+                                Icon(
+                                    MetrolistIcons.Outlined.Edit,
+                                    contentDescription =
+                                        stringResource(
+                                            if (canEditSingle) Res.string.edit_playlist else Res.string.edit_playlist_cover,
+                                        ),
+                                )
+                            }
+                        }
                         NuclearIconButton(
                             modifier = Modifier.padding(end = 6.dp).tvFocusHighlight(NuclearShapes.medium).navigationPopupSource(),
                             onClick = { showMenu = true },

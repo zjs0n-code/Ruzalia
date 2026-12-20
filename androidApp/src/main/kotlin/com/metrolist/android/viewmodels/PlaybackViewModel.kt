@@ -14,7 +14,7 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.metrolist.android.playback.PlayerConnection
-import com.metrolist.android.ui.theme.extractThemeColor
+import com.metrolist.android.ui.theme.extractArtworkThemeColor
 import com.metrolist.android.utils.artworkUiVisible
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
@@ -104,7 +104,7 @@ class PlaybackViewModel(
             _seedColor.value =
                 if (result is SuccessResult) {
                     val bitmap = result.image.toBitmap()
-                    withContext(Dispatchers.Default) { bitmap.extractThemeColor() }
+                    withContext(Dispatchers.Default) { bitmap.extractArtworkThemeColor() }
                 } else {
                     null
                 }

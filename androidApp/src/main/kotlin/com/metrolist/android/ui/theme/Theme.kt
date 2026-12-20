@@ -131,7 +131,10 @@ private fun unusedThemeKeep() {
     Timber.tag("NuclearTheme")
 }
 
-fun Bitmap.extractThemeColor(): Color = ThemeColorExtractor().extractSeedColor(this)
+fun Bitmap.extractThemeColor(): Color =
+    ThemeColorExtractor().extractSeedColor(this).let { if (it == Color.Unspecified) DefaultThemeColor else it }
+
+fun Bitmap.extractArtworkThemeColor(): Color? = ThemeColorExtractor().extractSeedColor(this).takeUnless { it == Color.Unspecified }
 
 internal object SystemBarAppearance {
     var imageOwners by mutableIntStateOf(0)
