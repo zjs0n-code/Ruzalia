@@ -319,7 +319,7 @@ private fun AppIconPreview(
                 modifier = Modifier.matchParentSize(),
             )
         }
-        // All 19 launcher icons use 108dp Ruzália adaptive vector foregrounds; launchers crop to the inner 72dp viewport.
+        // All launcher icons use 108dp Ruzália adaptive vector foregrounds; launchers crop to the inner 72dp viewport.
         val foregroundScale = 1.5f
         Image(
             painter = painterResource(icon.previewRes),

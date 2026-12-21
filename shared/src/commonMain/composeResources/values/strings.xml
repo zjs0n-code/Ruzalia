@@ -1063,6 +1063,12 @@
     <string name="theme_palette_neutral">Neutral</string>
     <!-- Translators: Name of the app’s original icon in the icon picker. -->
     <string name="app_icon_original">Original</string>
+    <string name="app_icon_ruzalia_midnight_pink">Midnight Pink</string>
+    <string name="app_icon_ruzalia_aurora">Ruzália Aurora</string>
+    <string name="app_icon_ruzalia_ember">Ruzália Ember</string>
+    <string name="app_icon_ruzalia_lagoon">Ruzália Lagoon</string>
+    <string name="app_icon_ruzalia_moss">Arctic Moss</string>
+    <string name="app_icon_ruzalia_cherry">Cherry Pop</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_aurum_dark">Aurum Dark</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->

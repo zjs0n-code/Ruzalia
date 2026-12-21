@@ -206,8 +206,8 @@ val appVersion = providers.gradleProperty("appVersion").get()
 val baseApplicationId = "com.ruzalia.music"
 val applicationIdOverride = System.getenv("METROLIST_APPLICATION_ID")?.takeIf { it.isNotBlank() }
 val localReleaseSigning = (providers.gradleProperty("localReleaseSigning").orNull ?: "false").toBoolean()
-// Match isCrashReportingAvailable. Nightlies never initialize Sentry.
-val includeCrashReporting = '+' !in appVersion
+// Ruzália is an unofficial fork and must not send crash telemetry to Metrolist's Sentry DSN.
+val includeCrashReporting = false
 val bundledLanguageParser =
     DocumentBuilderFactory
         .newInstance()
@@ -316,8 +316,12 @@ android {
     val keyAliasValue = signingSecret("KEY_ALIAS") ?: ""
     val keyPasswordValue = signingSecret("KEY_PASSWORD") ?: ""
 
-    val persistentDebugKeystoreFile = file("persistent-debug.keystore")
-    val defaultReleaseKeystoreFile = file("keystore/release.keystore")
+    val persistentDebugKeystoreFile =
+        listOf(file("persistent-debug.keystore"), rootProject.file("app/persistent-debug.keystore"))
+            .firstOrNull { it.exists() } ?: file("persistent-debug.keystore")
+    val defaultReleaseKeystoreFile =
+        listOf(file("keystore/release.keystore"), rootProject.file("app/keystore/release.keystore"))
+            .firstOrNull { it.exists() } ?: file("keystore/release.keystore")
     val resolvedReleaseKeystoreFile =
         when {
             keystorePath.isNotBlank() -> File(keystorePath)

@@ -25,6 +25,12 @@ import com.metrolist.shared.generated.resources.app_icon_neural_synth
 import com.metrolist.shared.generated.resources.app_icon_original
 import com.metrolist.shared.generated.resources.app_icon_rainbow_aurora
 import com.metrolist.shared.generated.resources.app_icon_rainbow_spectrum
+import com.metrolist.shared.generated.resources.app_icon_ruzalia_aurora
+import com.metrolist.shared.generated.resources.app_icon_ruzalia_cherry
+import com.metrolist.shared.generated.resources.app_icon_ruzalia_ember
+import com.metrolist.shared.generated.resources.app_icon_ruzalia_lagoon
+import com.metrolist.shared.generated.resources.app_icon_ruzalia_midnight_pink
+import com.metrolist.shared.generated.resources.app_icon_ruzalia_moss
 import com.metrolist.shared.generated.resources.app_icon_static
 import com.metrolist.shared.generated.resources.app_icon_train_black
 import com.metrolist.shared.generated.resources.app_icon_train_white
@@ -49,6 +55,42 @@ enum class AppIcon(
         previewRes = R.drawable.ic_launcher_foreground,
         previewBackgroundRes = R.drawable.app_icon_original_background,
         enabledByDefault = true,
+    ),
+    RUZALIA_MIDNIGHT_PINK(
+        aliasName = "MainActivityRuzaliaMidnightPink",
+        labelRes = Res.string.app_icon_ruzalia_midnight_pink,
+        previewRes = R.drawable.app_icon_ruzalia_midnight_pink_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_ruzalia_midnight_pink_background,
+    ),
+    RUZALIA_AURORA(
+        aliasName = "MainActivityRuzaliaAurora",
+        labelRes = Res.string.app_icon_ruzalia_aurora,
+        previewRes = R.drawable.app_icon_ruzalia_aurora_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_ruzalia_aurora_background,
+    ),
+    RUZALIA_EMBER(
+        aliasName = "MainActivityRuzaliaEmber",
+        labelRes = Res.string.app_icon_ruzalia_ember,
+        previewRes = R.drawable.app_icon_ruzalia_ember_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_ruzalia_ember_background,
+    ),
+    RUZALIA_LAGOON(
+        aliasName = "MainActivityRuzaliaLagoon",
+        labelRes = Res.string.app_icon_ruzalia_lagoon,
+        previewRes = R.drawable.app_icon_ruzalia_lagoon_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_ruzalia_lagoon_background,
+    ),
+    RUZALIA_MOSS(
+        aliasName = "MainActivityRuzaliaMoss",
+        labelRes = Res.string.app_icon_ruzalia_moss,
+        previewRes = R.drawable.app_icon_ruzalia_moss_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_ruzalia_moss_background,
+    ),
+    RUZALIA_CHERRY(
+        aliasName = "MainActivityRuzaliaCherry",
+        labelRes = Res.string.app_icon_ruzalia_cherry,
+        previewRes = R.drawable.app_icon_ruzalia_cherry_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_ruzalia_cherry_background,
     ),
     AURUM_DARK(
         aliasName = "MainActivityAurumDark",
