@@ -41,6 +41,7 @@ import com.metrolist.shared.generated.resources.library_cached_songs
 import com.metrolist.shared.generated.resources.library_empty
 import com.metrolist.shared.generated.resources.library_favorite_songs
 import com.metrolist.shared.generated.resources.library_offline_songs
+import com.metrolist.shared.generated.resources.library_saved_queues
 import com.metrolist.shared.generated.resources.library_sort_updated
 import com.metrolist.shared.generated.resources.library_top_songs
 import com.metrolist.shared.generated.resources.library_uploaded_songs
@@ -70,6 +71,7 @@ import com.metrolist.shared.generated.resources.podcast
 import com.metrolist.shared.generated.resources.podcasts
 import com.metrolist.shared.generated.resources.podcasts_for_you
 import com.metrolist.shared.generated.resources.profiles
+import com.metrolist.shared.generated.resources.queues
 import com.metrolist.shared.generated.resources.quick_picks
 import com.metrolist.shared.generated.resources.recap
 import com.metrolist.shared.generated.resources.recent_from_searches
@@ -165,6 +167,7 @@ fun libraryContentText() =
             mapOf(
                 LibraryFilter.TRACKS to stringResource(Res.string.tracks),
                 LibraryFilter.PLAYLISTS to stringResource(Res.string.playlists),
+                LibraryFilter.QUEUES to stringResource(Res.string.queues),
                 LibraryFilter.ARTISTS to stringResource(Res.string.artists),
                 LibraryFilter.ALBUMS to stringResource(Res.string.albums),
                 LibraryFilter.PODCASTS to stringResource(Res.string.podcasts),
@@ -204,6 +207,7 @@ private fun libraryAutoPlaylistLabels(type: String): Pair<String, String>? {
         when (type) {
             "liked" -> Res.string.liked to Res.string.library_favorite_songs
             "downloaded" -> Res.string.filter_downloaded to Res.string.library_offline_songs
+            "queues" -> Res.string.queues to Res.string.library_saved_queues
             "top100" -> Res.string.my_top_100 to Res.string.library_top_songs
             "cached" -> Res.string.cached_playlist to Res.string.library_cached_songs
             "uploaded" -> Res.string.uploaded_playlist_name to Res.string.library_uploaded_songs
@@ -255,6 +259,17 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                         title,
                         subtitle,
                         MetrolistIcons.Outlined.Download,
+                    ),
+                )
+            }
+            run {
+                val (title, subtitle) = checkNotNull(libraryAutoPlaylistLabels("queues"))
+                add(
+                    LibraryAutoPlaylist(
+                        "queues",
+                        title,
+                        subtitle,
+                        MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
                     ),
                 )
             }

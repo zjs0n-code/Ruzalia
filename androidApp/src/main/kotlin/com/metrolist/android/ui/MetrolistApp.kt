@@ -163,6 +163,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.metrolist.android.App
 import com.metrolist.android.BuildConfig
+import com.metrolist.android.LocalCustomQueueAdder
 import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalPlayerExpanded
@@ -192,6 +193,7 @@ import com.metrolist.android.ui.components.DesktopMiniPlayerHeight
 import com.metrolist.android.ui.components.MiniPlayer
 import com.metrolist.android.ui.components.calculateMiniPlayerInsets
 import com.metrolist.android.ui.components.calculateNavigationContentInset
+import com.metrolist.android.ui.components.rememberCustomQueueAdder
 import com.metrolist.android.ui.components.shouldUseDesktopCaption
 import com.metrolist.android.ui.components.shouldUseDesktopMiniPlayer
 import com.metrolist.android.ui.player.AndroidPlayerPlatform
@@ -200,6 +202,8 @@ import com.metrolist.android.ui.screens.AlbumScreen
 import com.metrolist.android.ui.screens.ArtistScreenHost
 import com.metrolist.android.ui.screens.AutoPlaylistScreen
 import com.metrolist.android.ui.screens.BrowseScreen
+import com.metrolist.android.ui.screens.CustomQueueDetailScreen
+import com.metrolist.android.ui.screens.CustomQueuesScreen
 import com.metrolist.android.ui.screens.DownloadsScreen
 import com.metrolist.android.ui.screens.HistoryScreen
 import com.metrolist.android.ui.screens.HomeScreen
@@ -756,6 +760,7 @@ fun MetrolistApp(
         }
         PlaylistSaveFeedback(snackbarHostState)
         val addToPlaylist = rememberSongsPlaylistAdder(database)
+        val addToCustomQueue = rememberCustomQueueAdder()
         val downloadRequests by downloadManager.requests.collectAsState()
 
         val currentSong by playerConnection.currentSong.collectAsState(initial = null)
@@ -980,6 +985,7 @@ fun MetrolistApp(
             LocalContextMenuAnchor provides menuAnchor,
             LocalMouseScrollFactors provides rememberMouseScrollFactors(),
             LocalPlaylistAdder provides addToPlaylist,
+            LocalCustomQueueAdder provides addToCustomQueue,
         ) {
             val appAccountButton: @Composable (Modifier) -> Unit = { buttonModifier ->
                 val accountName = authManager.accountName
@@ -2629,6 +2635,8 @@ fun getEntryProvider(
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
+                onNavigateToCustomQueues = { navigator.navigate(Screen.CustomQueues) },
+                onNavigateToCustomQueue = { id -> navigator.navigate(Screen.CustomQueueDetail(id)) },
                 onNavigateToAutoPlaylist = { type ->
                     // Keep podcast auto playlists on the Library stack so Back returns to the podcast library.
                     navigator.navigate(Screen.Library)
@@ -2798,6 +2806,22 @@ fun getEntryProvider(
                 onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onAlbumClick = { albumId -> navigator.navigate(Screen.Album(albumId)) },
                 onOpenDownloadQueue = { navigator.navigate(Screen.Downloads) },
+            )
+        }
+
+        entry<Screen.CustomQueues>(metadata = navTabMetadata) {
+            CustomQueuesScreen(
+                onBackClick = { navigator.goBack() },
+                onOpenQueue = { id -> navigator.navigate(Screen.CustomQueueDetail(id)) },
+            )
+        }
+
+        entry<Screen.CustomQueueDetail>(metadata = navTabMetadata) { detail ->
+            CustomQueueDetailScreen(
+                queueId = detail.queueId,
+                onBackClick = { navigator.goBack() },
+                onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
+                onAlbumClick = { albumId -> navigator.navigate(Screen.Album(albumId)) },
             )
         }
 

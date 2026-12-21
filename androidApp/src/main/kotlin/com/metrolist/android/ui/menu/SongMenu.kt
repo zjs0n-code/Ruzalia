@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.metrolist.android.LocalCustomQueueAdder
 import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
@@ -100,6 +101,7 @@ fun SongMenu(
     val downloadAction = rememberMediaDownloadAction(song, onDismiss, onDownload)
     val speedDialToggle = rememberSpeedDialToggle(song)
     val addToPlaylist = LocalPlaylistAdder.current
+    val addToCustomQueue = LocalCustomQueueAdder.current
     val listenTogetherManager = LocalListenTogetherManager.current
     val openSongCover = rememberSongCoverEditor(song.id)
     val listenTogetherRole by listenTogetherManager?.role?.collectAsState()
@@ -183,6 +185,7 @@ fun SongMenu(
             },
             onPlayNext = onPlayNext,
             onAddToQueue = onAddToQueue,
+            onAddToCustomQueue = { addToCustomQueue(listOf(song)) },
             onTogglePin = speedDialToggle.toggle,
             onDownload = downloadAction.invoke,
             onBlockArtist =

@@ -6086,4 +6086,40 @@
     <string name="token_accent_orange">Accent orange</string>
     <string name="token_accent_cyan">Accent cyan</string>
     <string name="token_accent_red">Accent red</string>
+
+    <!-- Custom queues -->
+    <string name="queues">Queues</string>
+    <string name="library_saved_queues">Your saved queues</string>
+    <string name="add_to_saved_queue">Add to saved queue</string>
+    <string name="new_queue">New queue</string>
+    <string name="create_queue">Create queue</string>
+    <string name="create_custom_queue">Custom queue</string>
+    <string name="follow_search_queue">Search term</string>
+    <string name="queue_name">Queue name</string>
+    <string name="queue_search_term">Search term</string>
+    <string name="queue_search_term_hint">e.g. chill jazz, Tame Impala</string>
+    <string name="save_current_queue">Save current</string>
+    <string name="start_with_current_queue">Start with current playing queue</string>
+    <string name="edit_queue">Edit queue</string>
+    <string name="rename_queue">Rename queue</string>
+    <string name="delete_queue">Delete queue</string>
+    <string name="delete_queue_question">Delete this queue?</string>
+    <string name="pinned_queues">Pinned queues</string>
+    <string name="saved_queues">Saved queues</string>
+    <string name="pin_favorite_queue">Pin as favorite</string>
+    <string name="unpin_favorite_queue">Unpin favorite</string>
+    <string name="refresh_queue">Refresh search queue</string>
+    <string name="queue_refreshed">Queue refreshed</string>
+    <string name="queue_empty_title">No saved queues yet</string>
+    <string name="queue_empty_subtitle">Create a custom queue, save your current queue, or follow a search term.</string>
+    <string name="queue_switch">Switch</string>
+    <string name="queue_active">Active</string>
+    <string name="queue_search_no_songs">No songs found for "%1$s"</string>
+    <string name="added_to_queue_named">Added to %1$s</string>
+    <string name="added_n_songs_to_queue_named">Added %1$d songs to %2$s</string>
+    <string name="already_in_queue_named">Already in %1$s</string>
+    <string name="queue_saved_from_current">Saved current queue as %1$s</string>
+    <string name="remove_from_saved_queue">Remove from saved queue</string>
+    <string name="custom_queue_empty">This queue has no songs yet</string>
+    <string name="refresh_songs_on_save">Refresh songs from new search term</string>
 </resources>

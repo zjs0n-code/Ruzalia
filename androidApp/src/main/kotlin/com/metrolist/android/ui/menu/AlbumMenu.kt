@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.metrolist.android.LocalCustomQueueAdder
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.edit_album_cover
@@ -48,6 +49,7 @@ fun AlbumMenu(
 ) {
     var loadingPlaylistSongs by remember(album.id) { mutableStateOf(false) }
     val addToPlaylist = LocalPlaylistAdder.current
+    val addToCustomQueue = LocalCustomQueueAdder.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val download = rememberMediaDownloadAction(album, onDismiss, onDownload, loadSongs)
@@ -65,6 +67,35 @@ fun AlbumMenu(
             onShare = onShare,
             onPlayNext = onPlayNext,
             onAddToQueue = onAddToQueue,
+            onAddToCustomQueue = {
+                loadingPlaylistSongs = true
+                scope.launch {
+                    try {
+                        val songs =
+                            try {
+                                loadSongs()
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (_: Exception) {
+                                emptyList()
+                            }
+                        if (songs.isEmpty()) {
+                            Toast
+                                .makeText(
+                                    context,
+                                    getString(Res.string.home_load_item_failed, album.title),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                        } else {
+                            addToCustomQueue(songs)
+                            onDismiss()
+                        }
+                    } finally {
+                        loadingPlaylistSongs = false
+                    }
+                }
+                Unit
+            },
             onAddToPlaylist =
                 onAddToPlaylist ?: {
                     loadingPlaylistSongs = true

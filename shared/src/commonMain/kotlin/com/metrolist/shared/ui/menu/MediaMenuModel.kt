@@ -22,6 +22,7 @@ import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.add_to_library
 import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.add_to_queue
+import com.metrolist.shared.generated.resources.add_to_saved_queue
 import com.metrolist.shared.generated.resources.artists
 import com.metrolist.shared.generated.resources.block_artist
 import com.metrolist.shared.generated.resources.cancel
@@ -194,6 +195,7 @@ fun songMediaMenuModel(
     onSuggestToHost: (() -> Unit)? = null,
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
+    onAddToCustomQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
     onDownload: (() -> Unit)? = null,
     onBlockArtist: (() -> Unit)? = null,
@@ -290,7 +292,7 @@ fun songMediaMenuModel(
                         },
                     )
                 } else {
-                    queueActions(onDismiss, onPlayNext, onAddToQueue)
+                    queueActions(onDismiss, onPlayNext, onAddToQueue, onAddToCustomQueue)
                 }.map { it.copy(enabled = it.enabled && !song.isUnavailable) },
             removal =
                 entryActions +
@@ -399,6 +401,7 @@ fun albumMediaMenuModel(
     onShare: (() -> Unit)? = null,
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
+    onAddToCustomQueue: (() -> Unit)? = null,
     onAddToPlaylist: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
     onDownload: (() -> Unit)? = null,
@@ -436,6 +439,7 @@ fun albumMediaMenuModel(
         onShare = onShare,
         onPlayNext = onPlayNext,
         onAddToQueue = onAddToQueue,
+        onAddToCustomQueue = onAddToCustomQueue,
         onTogglePin = onTogglePin,
         onDownload = onDownload,
         onHideFromLibrary = onHideFromLibrary,
@@ -493,6 +497,7 @@ fun artistMediaMenuModel(
     onShare: (() -> Unit)? = null,
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
+    onAddToCustomQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
     onBlock: (() -> Unit)? = null,
     onToggleSubscription: (() -> Unit)? = null,
@@ -521,7 +526,7 @@ fun artistMediaMenuModel(
         primaryActions = primaryActions(onDismiss, onPlay, onShuffle, onShare),
         actionGroups =
             listOf(
-                queueActions(onDismiss, onPlayNext, onAddToQueue),
+                queueActions(onDismiss, onPlayNext, onAddToQueue, onAddToCustomQueue),
                 listOfNotNull(
                     pinAction(isPinned, onDismiss, onTogglePin),
                     onBlock?.let {
@@ -565,6 +570,7 @@ fun playlistMediaMenuModel(
     onShare: (() -> Unit)? = null,
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
+    onAddToCustomQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
     onDownload: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
@@ -597,6 +603,7 @@ fun playlistMediaMenuModel(
         onShare = onShare,
         onPlayNext = onPlayNext,
         onAddToQueue = onAddToQueue,
+        onAddToCustomQueue = onAddToCustomQueue,
         onTogglePin = onTogglePin.takeIf { showPinAction },
         onDownload = onDownload,
         onHideFromLibrary = onHideFromLibrary,
@@ -658,6 +665,7 @@ fun podcastMediaMenuModel(
     onShare: (() -> Unit)? = null,
     onPlayNext: (() -> Unit)? = null,
     onAddToQueue: (() -> Unit)? = null,
+    onAddToCustomQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
     onToggleSaved: (() -> Unit)? = null,
     onDownload: (() -> Unit)? = null,
@@ -681,6 +689,7 @@ fun podcastMediaMenuModel(
         onShare = onShare,
         onPlayNext = onPlayNext,
         onAddToQueue = onAddToQueue,
+        onAddToCustomQueue = onAddToCustomQueue,
         onTogglePin = onTogglePin,
         onDownload = onDownload,
         onHideFromLibrary = onRemoveFromLibrary,
@@ -719,6 +728,7 @@ private fun collectionMediaMenuModel(
     onShare: (() -> Unit)?,
     onPlayNext: (() -> Unit)?,
     onAddToQueue: (() -> Unit)?,
+    onAddToCustomQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)?,
     onDownload: (() -> Unit)?,
     onHideFromLibrary: (() -> Unit)?,
@@ -759,7 +769,7 @@ private fun collectionMediaMenuModel(
             ),
         actionGroups =
             listOf(
-                queueActions(onDismiss, onPlayNext, onAddToQueue),
+                queueActions(onDismiss, onPlayNext, onAddToQueue, onAddToCustomQueue),
                 listOfNotNull(
                     pinAction(isPinned, onDismiss, onTogglePin),
                     extraLibraryAction,
@@ -801,9 +811,11 @@ internal fun queueActions(
     onDismiss: () -> Unit,
     onPlayNext: (() -> Unit)?,
     onAddToQueue: (() -> Unit)?,
+    onAddToCustomQueue: (() -> Unit)? = null,
 ): List<PlayerMenuAction> {
     val playNextLabel = stringResource(Res.string.play_next)
     val addToQueueLabel = stringResource(Res.string.add_to_queue)
+    val addToSavedQueueLabel = stringResource(Res.string.add_to_saved_queue)
 
     return listOfNotNull(
         onPlayNext?.let {
@@ -818,6 +830,14 @@ internal fun queueActions(
             action(
                 MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
                 addToQueueLabel,
+                onDismiss,
+                it,
+            )
+        },
+        onAddToCustomQueue?.let {
+            action(
+                MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                addToSavedQueueLabel,
                 onDismiss,
                 it,
             )

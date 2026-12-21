@@ -180,6 +180,14 @@ sealed class Screen : NavKey {
     data class AutoPlaylist(
         val type: String,
     ) : Screen()
+
+    @Serializable
+    data object CustomQueues : Screen()
+
+    @Serializable
+    data class CustomQueueDetail(
+        val queueId: String,
+    ) : Screen()
 }
 
 val Screen.navigationId: String?

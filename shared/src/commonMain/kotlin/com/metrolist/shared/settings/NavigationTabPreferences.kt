@@ -112,6 +112,7 @@ fun Settings.initialLibraryFilter(): LibraryFilterType =
                 "ALBUMS" -> LibraryFilterType.ALBUMS
                 "PLAYLISTS" -> LibraryFilterType.PLAYLISTS
                 "PODCASTS" -> if (hidePodcasts) LibraryFilterType.ALL else LibraryFilterType.PODCASTS
+                "QUEUES" -> LibraryFilterType.QUEUES
                 else -> LibraryFilterType.ALL
             }
         }

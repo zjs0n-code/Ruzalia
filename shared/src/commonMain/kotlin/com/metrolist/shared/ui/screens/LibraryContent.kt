@@ -187,6 +187,7 @@ import sh.calvin.reorderable.rememberReorderableLazyGridState
 enum class LibraryFilter {
     TRACKS,
     PLAYLISTS,
+    QUEUES,
     ARTISTS,
     ALBUMS,
     PODCASTS,
@@ -838,6 +839,10 @@ private fun LibraryHeader(
                 listOf(LibraryFilter.PODCASTS)
             }
 
+            selectedFilter == LibraryFilter.QUEUES -> {
+                listOf(LibraryFilter.QUEUES)
+            }
+
             else -> {
                 LibraryFilter.entries
                     .filterNot { it == LibraryFilter.TRACKS || (it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts) } +
@@ -1256,6 +1261,10 @@ internal fun List<YTItem>.filterForLibrary(
 
                 LibraryFilter.PODCASTS -> {
                     visible.filterIsInstance<PodcastItem>()
+                }
+
+                LibraryFilter.QUEUES -> {
+                    emptyList()
                 }
 
                 null -> {

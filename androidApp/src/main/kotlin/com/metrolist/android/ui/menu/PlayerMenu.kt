@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.metrolist.android.LocalCustomQueueAdder
 import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
@@ -66,6 +67,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
+import com.metrolist.shared.generated.resources.add_to_saved_queue
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.blocked_artists_count
 import com.metrolist.shared.generated.resources.change_cover
@@ -199,6 +201,7 @@ fun PlayerMenu(
     val currentPlaybackResource by playerConnection?.currentPlaybackResource?.collectAsState() ?: remember { mutableStateOf(null) }
 
     val addToPlaylist = LocalPlaylistAdder.current
+    val addToCustomQueue = LocalCustomQueueAdder.current
     val isTv = LocalIsTv.current
     val menuSheetState = rememberModalSheetState()
     var showPlaybackSpeed by remember { mutableStateOf(false) }
@@ -444,6 +447,18 @@ fun PlayerMenu(
                                 PlayerMenuActionGroup(
                                     actions =
                                         buildList {
+                                            currentSong?.toSongItem()?.let { song ->
+                                                add(
+                                                    PlayerMenuAction(
+                                                        icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                                        title = stringResource(Res.string.add_to_saved_queue),
+                                                        onClick = {
+                                                            addToCustomQueue(listOf(song))
+                                                            onDismiss()
+                                                        },
+                                                    ),
+                                                )
+                                            }
                                             artistAction?.let(::add)
                                             albumNavigationMenuAction(
                                                 onDismiss,

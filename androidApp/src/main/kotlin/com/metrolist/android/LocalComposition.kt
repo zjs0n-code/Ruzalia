@@ -21,3 +21,7 @@ val LocalListenTogetherManager: ProvidableCompositionLocal<ListenTogetherManager
 /** Requires the app-root provider; reading outside it fails. */
 val LocalPlaylistAdder: ProvidableCompositionLocal<(List<SongItem>) -> Unit> =
     compositionLocalOf { error("LocalPlaylistAdder was not provided") }
+
+/** Opens the picker to add one or more songs to a saved custom queue. */
+val LocalCustomQueueAdder: ProvidableCompositionLocal<(List<SongItem>) -> Unit> =
+    compositionLocalOf { {} }
