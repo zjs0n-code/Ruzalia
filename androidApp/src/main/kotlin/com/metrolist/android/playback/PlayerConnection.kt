@@ -1065,6 +1065,7 @@ class PlayerConnection(
         finite: Boolean = false,
         playlistPage: PlaylistPage? = null,
         songsOnly: Boolean = false,
+        lockRecommendations: Boolean = false,
     ) {
         val playableSongs = BlockedContent.filterPlayableSongs(songs)
         if (playableSongs.isEmpty()) return
@@ -1077,6 +1078,7 @@ class PlayerConnection(
             playlistPage = playlistPage,
             songsOnly = songsOnly,
             startVideo = false,
+            lockRecommendations = lockRecommendations,
         )
     }
 
@@ -1089,6 +1091,7 @@ class PlayerConnection(
         playlistPage: PlaylistPage? = null,
         songsOnly: Boolean = false,
         startVideo: Boolean = false,
+        lockRecommendations: Boolean = false,
     ) {
         Settings.shared.pendingContinuePlayback = false
         if (songs.any { it.isUnavailable }) {
@@ -1103,13 +1106,25 @@ class PlayerConnection(
                     playlistPage,
                     songsOnly,
                     startVideo,
+                    lockRecommendations,
                 )
             }
             return
         }
         val generation = reserveExplicitPlaybackGeneration()
         playWhenConnected(generation) {
-            playConnectedQueue(generation, songs, startIndex, queueTitle, finite, shuffleModeEnabled, playlistPage, songsOnly, startVideo)
+            playConnectedQueue(
+                generation,
+                songs,
+                startIndex,
+                queueTitle,
+                finite,
+                shuffleModeEnabled,
+                playlistPage,
+                songsOnly,
+                startVideo,
+                lockRecommendations = lockRecommendations,
+            )
         }
     }
 
@@ -1147,6 +1162,7 @@ class PlayerConnection(
         songsOnly: Boolean,
         startVideo: Boolean,
         startPlaying: Boolean? = null,
+        lockRecommendations: Boolean = false,
     ) {
         // Synced queue snapshots have no continuation cursor in the wire protocol.
         if (playlistPage?.hasMore == true &&
@@ -1173,6 +1189,7 @@ class PlayerConnection(
                                 shuffleModeEnabled,
                                 songsOnly = songsOnly,
                                 startVideo = startVideo,
+                                lockRecommendations = lockRecommendations,
                             )
                         }
                     } catch (e: CancellationException) {
@@ -1211,6 +1228,7 @@ class PlayerConnection(
             startPlaying = startPlaying ?: localSongChangeStartsPlayback(),
             startVideo = startVideo,
             castAutoplay = startPlaying,
+            lockRecommendations = lockRecommendations,
         )
     }
 

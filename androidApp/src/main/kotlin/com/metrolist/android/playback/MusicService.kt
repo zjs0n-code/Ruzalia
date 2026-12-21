@@ -3500,6 +3500,7 @@ class MusicService :
         startPlaying: Boolean = true,
         startVideo: Boolean = false,
         castAutoplay: Boolean? = null,
+        lockRecommendations: Boolean = false,
     ) {
         playbackBenchmark.cancel()
         queueCoordinator.playQueue(
@@ -3515,6 +3516,7 @@ class MusicService :
             startPlaying,
             startVideo,
             castAutoplay = castAutoplay,
+            lockRecommendations = lockRecommendations,
         )
     }
 

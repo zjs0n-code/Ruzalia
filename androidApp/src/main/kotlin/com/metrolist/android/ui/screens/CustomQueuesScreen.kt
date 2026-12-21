@@ -299,6 +299,8 @@ fun CustomQueuesContent(
                 startIndex = 0,
                 queueTitle = queue.name,
                 finite = true,
+                shuffleModeEnabled = false,
+                lockRecommendations = true,
             )
             CustomQueues.setActiveQueue(queue.id)
             return
@@ -323,6 +325,8 @@ fun CustomQueuesContent(
                         startIndex = 0,
                         queueTitle = queue.name,
                         finite = true,
+                        shuffleModeEnabled = false,
+                        lockRecommendations = true,
                     )
                     CustomQueues.setActiveQueue(queue.id)
                 }
@@ -1095,6 +1099,8 @@ fun CustomQueueDetailScreen(
                                             startIndex = 0,
                                             queueTitle = queue.name,
                                             finite = true,
+                                            shuffleModeEnabled = false,
+                                            lockRecommendations = true,
                                         )
                                         CustomQueues.setActiveQueue(queue.id)
                                     } else {
@@ -1117,6 +1123,7 @@ fun CustomQueueDetailScreen(
                                             songs = queue.songs,
                                             queueTitle = queue.name,
                                             finite = true,
+                                            lockRecommendations = true,
                                         )
                                         CustomQueues.setActiveQueue(queue.id)
                                     } else {
@@ -1174,6 +1181,8 @@ fun CustomQueueDetailScreen(
                                 startIndex = index,
                                 queueTitle = queue.name,
                                 finite = true,
+                                shuffleModeEnabled = false,
+                                lockRecommendations = true,
                             )
                             CustomQueues.setActiveQueue(queue.id)
                         },
@@ -1247,6 +1256,8 @@ fun CustomQueueDetailScreen(
                         startIndex = index,
                         queueTitle = queue.name,
                         finite = true,
+                        shuffleModeEnabled = false,
+                        lockRecommendations = true,
                     )
                     CustomQueues.setActiveQueue(queue.id)
                 },

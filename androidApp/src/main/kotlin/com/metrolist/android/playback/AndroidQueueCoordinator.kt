@@ -461,6 +461,7 @@ internal class AndroidQueueCoordinator(
         startVideo: Boolean = false,
         radioQueue: Boolean = false,
         castAutoplay: Boolean? = null,
+        lockRecommendations: Boolean = false,
     ) {
         val (playableSongs, adjustedStartIndex) =
             filteredQueueSelection(songs, startIndex, BlockedContent.snapshot()::isBlocked) ?: return
@@ -481,6 +482,7 @@ internal class AndroidQueueCoordinator(
                     explicitRadioQueue = radioQueue,
                     enabled = shuffleEnabled,
                     preserveHistory = shuffleModeEnabled != true,
+                    recommendationsLocked = lockRecommendations,
                     positionMs = startPositionMs,
                 ),
             )
@@ -488,6 +490,7 @@ internal class AndroidQueueCoordinator(
             return
         }
         replaceQueueSession(playableSongs, adjustedStartIndex, queueTitle, finite ?: true, playlistPage, radioQueue) {
+            if (lockRecommendations) lockRecommendationsForSelectedSong()
             if (startVideo && !fromRemote) onVideoSelected(playableSongs[adjustedStartIndex])
             player.setQueue(
                 songs = playableSongs,
@@ -1039,6 +1042,7 @@ internal class AndroidQueueCoordinator(
     fun scheduleAutoLoadMore(trigger: AutoLoadMoreTrigger) {
         if (!PlaybackNetworkStateStore.current.connected) return
         if (!trigger.shouldLoadMore) return
+        if (recommendationsLocked) return
         val currentSongId = trigger.currentSongId ?: return
         if (lastAutoLoadedSongId == currentSongId) return
         if (autoLoadMoreJob?.isActive == true) return
@@ -1310,7 +1314,7 @@ internal class AndroidQueueCoordinator(
             return
         }
 
-        if (isFiniteQueue && !Settings.shared.autoLoadMore) {
+        if (isFiniteQueue && (!Settings.shared.autoLoadMore || recommendationsLocked)) {
             player.skipToNext()
             return
         }
