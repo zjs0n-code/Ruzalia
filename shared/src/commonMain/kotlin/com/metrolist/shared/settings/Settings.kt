@@ -1070,6 +1070,7 @@ class Settings(
     var homeSectionVisibility by preference("")
     var lastHomePageJson by blobPreference("lastHomePageJson")
     var customQueuesJson by blobPreference("customQueuesJson")
+    var dismissedSearchQueuesJson by preference("[]")
 
     var enableSystemWindowFrame by preference(false)
     var minimizeToTrayOnClose by preference(defaultMinimizeToTrayOnClose())

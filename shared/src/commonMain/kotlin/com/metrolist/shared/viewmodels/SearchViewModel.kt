@@ -11,7 +11,9 @@ import com.metrolist.shared.model.SearchSummaryPage
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.filterAvailableSearchFilters
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.CustomQueues
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
@@ -34,6 +36,9 @@ import kotlin.time.Duration.Companion.milliseconds
 class SearchViewModel(
     private val scope: CoroutineScope,
     private val repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+    private val onSearchQueueRecorded: (String, List<SongItem>) -> Unit = { query, songs ->
+        CustomQueues.recordSearchQueue(query, songs)
+    },
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val _uiState = MutableStateFlow(SearchUiState())
@@ -182,13 +187,17 @@ class SearchViewModel(
                             recordSearchHistory = recordSearchHistory,
                         )
                     if (isCurrentSearchRequest(_uiState.value, currentQuery, filter = null)) {
+                        val filteredSummary = summary.withoutBlockedSongs()
                         _uiState.update { state ->
                             state.copy(
                                 unfilteredSearchSummary = summary,
-                                searchSummary = summary.withoutBlockedSongs(),
+                                searchSummary = filteredSummary,
                                 searchFailed = summary.onlineSearchFailed,
                                 isSearching = false,
                             )
+                        }
+                        if (shouldAddSearchHistory(currentQuery, Settings.shared.pauseSearchHistory) && !summary.onlineSearchFailed) {
+                            onSearchQueueRecorded(currentQuery, extractSearchQueueSongs(filteredSummary))
                         }
                     }
                 } catch (e: CancellationException) {
@@ -225,13 +234,28 @@ class SearchViewModel(
                             recordSearchHistory = recordSearchHistory,
                         )
                     if (isCurrentSearchRequest(_uiState.value, currentQuery, filter)) {
+                        val filtered = result.withoutBlockedItems()
                         _uiState.update { state ->
                             state.copy(
                                 unfilteredResults = result,
-                                filteredResults = result.withoutBlockedItems(),
+                                filteredResults = filtered,
                                 searchFailed = result.onlineSearchFailed,
                                 isSearching = false,
                             )
+                        }
+                        if (
+                            (filter == SearchFilter.SONG || filter == SearchFilter.VIDEO) &&
+                            shouldAddSearchHistory(currentQuery, Settings.shared.pauseSearchHistory) &&
+                            !result.onlineSearchFailed
+                        ) {
+                            val songs =
+                                filtered.items
+                                    .filterIsInstance<SongItem>()
+                                    .filterNot { it.isPodcast }
+                                    .distinctBy(SongItem::id)
+                            if (songs.isNotEmpty()) {
+                                onSearchQueueRecorded(currentQuery, songs)
+                            }
                         }
                     }
                 } catch (e: CancellationException) {
@@ -782,3 +806,10 @@ internal fun shouldAddSearchHistory(
     query: String,
     paused: Boolean,
 ): Boolean = !paused && !YouTubeUrlParser.isYouTubeUrl(query)
+
+fun extractSearchQueueSongs(summary: SearchSummaryPage): List<SongItem> =
+    summary.summaries
+        .flatMap { it.items }
+        .filterIsInstance<SongItem>()
+        .filterNot { it.isPodcast }
+        .distinctBy(SongItem::id)

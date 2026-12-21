@@ -1,5 +1,5 @@
 /**
- * Ruzalia - Custom saved queues.
+ * Ruzalia - Custom saved queues and automatic search history queues.
  * Licensed under GPL-3.0 | See git history for contributors
  */
 
@@ -17,6 +17,8 @@ import kotlinx.serialization.json.Json
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+private const val MAX_SEARCH_HISTORY_QUEUES = 25
+
 @Immutable
 @Serializable
 data class CustomQueue(
@@ -24,15 +26,21 @@ data class CustomQueue(
     val name: String,
     val songs: List<SongItem> = emptyList(),
     val searchQuery: String? = null,
+    val isSearchHistory: Boolean = false,
     val isFavorite: Boolean = false,
     val createdAt: Long = 0L,
     val updatedAt: Long = 0L,
     val lastSyncedAt: Long? = null,
-)
+) {
+    val isSearchQueue: Boolean
+        get() = isSearchHistory || !searchQuery.isNullOrBlank()
+}
 
 class CustomQueueStore(
     private val read: () -> String,
     private val write: (String) -> Unit,
+    private val readDismissed: () -> String = { "[]" },
+    private val writeDismissed: (String) -> Unit = {},
     private val nowMs: () -> Long = { MetrolistClock.nowMs() },
     private val idGenerator: () -> String = ::defaultQueueId,
 ) {
@@ -49,11 +57,9 @@ class CustomQueueStore(
     fun createQueue(
         name: String,
         songs: List<SongItem> = emptyList(),
-        searchQuery: String? = null,
         isFavorite: Boolean = false,
     ): CustomQueue {
         val cleanName = name.trim().ifEmpty { "Queue" }
-        val cleanQuery = searchQuery?.trim()?.takeIf { it.isNotEmpty() }
         val now = nowMs()
         val dedupedSongs = songs.distinctBy(SongItem::id)
         val queue =
@@ -61,14 +67,102 @@ class CustomQueueStore(
                 id = idGenerator(),
                 name = cleanName,
                 songs = dedupedSongs,
-                searchQuery = cleanQuery,
+                isSearchHistory = false,
                 isFavorite = isFavorite,
                 createdAt = now,
                 updatedAt = now,
-                lastSyncedAt = now.takeIf { cleanQuery != null && dedupedSongs.isNotEmpty() },
             )
         save(decode() + queue)
         return queue
+    }
+
+    fun recordSearchQueue(
+        query: String,
+        songs: List<SongItem>,
+    ): CustomQueue? {
+        val cleanQuery = query.trim()
+        if (cleanQuery.isEmpty()) return null
+        val lower = cleanQuery.lowercase()
+        val dismissed = decodeDismissed()
+        if (lower in dismissed) {
+            saveDismissed(dismissed - lower)
+        }
+        val now = nowMs()
+        val dedupedSongs = songs.distinctBy(SongItem::id)
+        val list = decode().toMutableList()
+        val idx = list.indexOfFirst { it.searchQuery?.equals(cleanQuery, ignoreCase = true) == true }
+        val result =
+            if (idx >= 0) {
+                val existing = list[idx]
+                val nextSongs = if (dedupedSongs.isNotEmpty()) dedupedSongs else existing.songs
+                val updated =
+                    existing.copy(
+                        songs = nextSongs,
+                        searchQuery = existing.searchQuery ?: cleanQuery,
+                        isSearchHistory = true,
+                        updatedAt = now,
+                        lastSyncedAt = if (dedupedSongs.isNotEmpty()) now else existing.lastSyncedAt,
+                    )
+                list[idx] = updated
+                updated
+            } else {
+                val created =
+                    CustomQueue(
+                        id = idGenerator(),
+                        name = cleanQuery,
+                        songs = dedupedSongs,
+                        searchQuery = cleanQuery,
+                        isSearchHistory = true,
+                        isFavorite = false,
+                        createdAt = now,
+                        updatedAt = now,
+                        lastSyncedAt = now.takeIf { dedupedSongs.isNotEmpty() },
+                    )
+                list.add(created)
+                created
+            }
+        save(trimOldSearchQueues(list))
+        return result
+    }
+
+    fun syncSearchHistoryQueries(queries: List<String>): Int {
+        if (queries.isEmpty()) return 0
+        val list = decode().toMutableList()
+        val existingKeys =
+            list
+                .mapNotNull { it.searchQuery?.trim()?.lowercase() }
+                .toMutableSet()
+        val dismissed = decodeDismissed()
+        val baseNow =
+            list
+                .filter { it.isSearchQueue }
+                .minOfOrNull { it.updatedAt }
+                ?.minus(1L)
+                ?: nowMs()
+        var added = 0
+        queries.forEachIndexed { index, raw ->
+            val clean = raw.trim()
+            val key = clean.lowercase()
+            if (clean.isEmpty() || key in existingKeys || key in dismissed) return@forEachIndexed
+            existingKeys.add(key)
+            // Keep imported history entries older than already-recorded searches while preserving recency order.
+            val stamp = baseNow - index
+            list.add(
+                CustomQueue(
+                    id = idGenerator(),
+                    name = clean,
+                    songs = emptyList(),
+                    searchQuery = clean,
+                    isSearchHistory = true,
+                    isFavorite = false,
+                    createdAt = stamp,
+                    updatedAt = stamp,
+                ),
+            )
+            added++
+        }
+        if (added > 0) save(trimOldSearchQueues(list))
+        return added
     }
 
     fun renameQueue(
@@ -85,27 +179,6 @@ class CustomQueueStore(
         return updated
     }
 
-    fun updateQueue(
-        id: String,
-        newName: String,
-        searchQuery: String?,
-    ): CustomQueue? {
-        val cleanName = newName.trim()
-        if (cleanName.isEmpty()) return null
-        val cleanQuery = searchQuery?.trim()?.takeIf { it.isNotEmpty() }
-        val list = decode()
-        val idx = list.indexOfFirst { it.id == id }
-        if (idx < 0) return null
-        val updated =
-            list[idx].copy(
-                name = cleanName,
-                searchQuery = cleanQuery,
-                updatedAt = nowMs(),
-            )
-        save(list.toMutableList().apply { set(idx, updated) })
-        return updated
-    }
-
     fun toggleFavorite(id: String): CustomQueue? {
         val list = decode()
         val idx = list.indexOfFirst { it.id == id }
@@ -118,8 +191,11 @@ class CustomQueueStore(
 
     fun deleteQueue(id: String): Boolean {
         val list = decode()
+        val target = list.firstOrNull { it.id == id } ?: return false
         val filtered = list.filterNot { it.id == id }
-        if (filtered.size == list.size) return false
+        target.searchQuery?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }?.let { queryKey ->
+            saveDismissed(decodeDismissed() + queryKey)
+        }
         save(filtered)
         return true
     }
@@ -204,6 +280,16 @@ class CustomQueueStore(
         return updated
     }
 
+    private fun trimOldSearchQueues(queues: List<CustomQueue>): List<CustomQueue> {
+        val nonFavoriteSearchIds =
+            queues
+                .filter { !it.isFavorite && it.isSearchQueue }
+                .sortedWith(compareByDescending<CustomQueue> { it.updatedAt }.thenByDescending { it.createdAt })
+                .drop(MAX_SEARCH_HISTORY_QUEUES)
+                .mapTo(mutableSetOf(), CustomQueue::id)
+        return if (nonFavoriteSearchIds.isEmpty()) queues else queues.filterNot { it.id in nonFavoriteSearchIds }
+    }
+
     private fun decode(): List<CustomQueue> {
         val raw = read()
         if (raw.isBlank()) return emptyList()
@@ -214,6 +300,18 @@ class CustomQueueStore(
 
     private fun save(queues: List<CustomQueue>) {
         write(json.encodeToString(queues.sortedByPinnedAndRecent()))
+    }
+
+    private fun decodeDismissed(): Set<String> {
+        val raw = readDismissed()
+        if (raw.isBlank()) return emptySet()
+        return runCatching {
+            json.decodeFromString<List<String>>(raw).map { it.lowercase() }.toSet()
+        }.getOrDefault(emptySet())
+    }
+
+    private fun saveDismissed(dismissed: Set<String>) {
+        writeDismissed(json.encodeToString(dismissed.toList()))
     }
 }
 
@@ -240,6 +338,8 @@ object CustomQueues {
         CustomQueueStore(
             read = { Settings.shared.customQueuesJson },
             write = { Settings.shared.customQueuesJson = it },
+            readDismissed = { Settings.shared.dismissedSearchQueuesJson },
+            writeDismissed = { Settings.shared.dismissedSearchQueuesJson = it },
         )
 
     private val _queues: MutableStateFlow<List<CustomQueue>> by lazy {
@@ -271,12 +371,26 @@ object CustomQueues {
     fun createQueue(
         name: String,
         songs: List<SongItem> = emptyList(),
-        searchQuery: String? = null,
         isFavorite: Boolean = false,
     ): CustomQueue {
-        val created = store.createQueue(name, songs, searchQuery, isFavorite)
+        val created = store.createQueue(name, songs, isFavorite)
         _queues.value = store.all()
         return created
+    }
+
+    fun recordSearchQueue(
+        query: String,
+        songs: List<SongItem>,
+    ): CustomQueue? {
+        val updated = store.recordSearchQueue(query, songs)
+        if (updated != null) _queues.value = store.all()
+        return updated
+    }
+
+    fun syncSearchHistoryQueries(queries: List<String>): Int {
+        val added = store.syncSearchHistoryQueries(queries)
+        if (added > 0) _queues.value = store.all()
+        return added
     }
 
     fun renameQueue(
@@ -284,16 +398,6 @@ object CustomQueues {
         newName: String,
     ): CustomQueue? {
         val updated = store.renameQueue(id, newName)
-        if (updated != null) _queues.value = store.all()
-        return updated
-    }
-
-    fun updateQueue(
-        id: String,
-        newName: String,
-        searchQuery: String?,
-    ): CustomQueue? {
-        val updated = store.updateQueue(id, newName, searchQuery)
         if (updated != null) _queues.value = store.all()
         return updated
     }

@@ -1,5 +1,5 @@
 /**
- * Ruzalia - Custom saved queues tab, standalone screen, and detail screen.
+ * Ruzalia - Custom saved queues and automatic search history queues.
  * Licensed under GPL-3.0 | See git history for contributors
  */
 
@@ -15,11 +15,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -64,14 +62,13 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_cannot_be_undone
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
-import com.metrolist.shared.generated.resources.create_custom_queue
 import com.metrolist.shared.generated.resources.create_queue
 import com.metrolist.shared.generated.resources.custom_queue_empty
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_queue
 import com.metrolist.shared.generated.resources.delete_queue_question
 import com.metrolist.shared.generated.resources.edit_queue
-import com.metrolist.shared.generated.resources.follow_search_queue
+import com.metrolist.shared.generated.resources.loading_search_queue
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.move_down
 import com.metrolist.shared.generated.resources.move_up
@@ -86,29 +83,32 @@ import com.metrolist.shared.generated.resources.queue_name
 import com.metrolist.shared.generated.resources.queue_refreshed
 import com.metrolist.shared.generated.resources.queue_saved_from_current
 import com.metrolist.shared.generated.resources.queue_search_no_songs
-import com.metrolist.shared.generated.resources.queue_search_term
-import com.metrolist.shared.generated.resources.queue_search_term_hint
 import com.metrolist.shared.generated.resources.queue_switch
 import com.metrolist.shared.generated.resources.queues
 import com.metrolist.shared.generated.resources.refresh_queue
-import com.metrolist.shared.generated.resources.refresh_songs_on_save
 import com.metrolist.shared.generated.resources.remove_from_saved_queue
+import com.metrolist.shared.generated.resources.rename_queue
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.save_current_queue
 import com.metrolist.shared.generated.resources.saved_queues
+import com.metrolist.shared.generated.resources.search_history_queues
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.generated.resources.start_with_current_queue
+import com.metrolist.shared.generated.resources.tap_to_load_search_queue
 import com.metrolist.shared.generated.resources.unpin_favorite_queue
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.CustomQueue
 import com.metrolist.shared.settings.CustomQueues
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.ListCard
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -125,6 +125,8 @@ import com.metrolist.shared.ui.theme.nuclear.NuclearTheme
 import com.metrolist.shared.ui.theme.nuclear.contentColorOn
 import com.metrolist.shared.ui.theme.nuclear.nuclearBorder
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.viewmodels.SearchHistoryCodec
+import com.metrolist.shared.viewmodels.extractSearchQueueSongs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
@@ -136,33 +138,31 @@ internal suspend fun fetchSongsForSearchQueue(query: String): List<SongItem> {
     val cleanQuery = query.trim()
     if (cleanQuery.isEmpty()) return emptyList()
     val repository = GlobalYouTubeRepository.instance
-    val firstPage =
-        repository.searchFiltered(
-            query = cleanQuery,
-            filter = SearchFilter.SONG,
-            recordSearchHistory = false,
-            allowOfflineFallback = true,
-        )
-    val collected =
-        firstPage.items
-            .filterIsInstance<SongItem>()
-            .toMutableList()
-    val continuation = firstPage.continuation
-    if (collected.size < 15 && continuation != null) {
-        val secondPage =
+    val collected = mutableListOf<SongItem>()
+
+    val summary =
+        runCatching {
+            repository.getSearchSummary(cleanQuery, recordSearchHistory = false)
+        }.getOrNull()
+    if (summary != null && !summary.onlineSearchFailed) {
+        collected.addAll(extractSearchQueueSongs(summary))
+    }
+
+    if (collected.size < 10) {
+        val songPage =
             runCatching {
                 repository.searchFiltered(
                     query = cleanQuery,
                     filter = SearchFilter.SONG,
-                    continuation = continuation,
                     recordSearchHistory = false,
-                    allowOfflineFallback = false,
+                    allowOfflineFallback = true,
                 )
             }.getOrNull()
-        if (secondPage != null) {
-            collected.addAll(secondPage.items.filterIsInstance<SongItem>())
+        if (songPage != null) {
+            collected.addAll(songPage.items.filterIsInstance<SongItem>().filterNot { it.isPodcast })
         }
     }
+
     return BlockedContent
         .filterSongs(collected)
         .distinctBy(SongItem::id)
@@ -251,7 +251,6 @@ fun CustomQueuesContent(
     val liveQueueTitle = playerConnection?.queueTitle?.collectAsStateWithLifecycle()?.value
     val liveQueueSongs = remember(liveQueueState) { liveQueueState?.entries?.map { it.song }.orEmpty() }
 
-    var createDialogInitialSearchMode by remember { mutableStateOf(false) }
     var createDialogInitialUseCurrent by remember { mutableStateOf(false) }
     var showCreateDialog by remember { mutableStateOf(false) }
     var editingQueue by remember { mutableStateOf<CustomQueue?>(null) }
@@ -263,9 +262,26 @@ fun CustomQueuesContent(
     val searchNoSongsTemplate = stringResource(Res.string.queue_search_no_songs)
     val savedFromCurrentTemplate = stringResource(Res.string.queue_saved_from_current)
 
+    LaunchedEffect(Unit) {
+        val localHistory = SearchHistoryCodec.decode(Settings.shared.searchHistory)
+        if (localHistory.isNotEmpty()) {
+            CustomQueues.syncSearchHistoryQueries(localHistory)
+        }
+        val remoteHistory =
+            runCatching {
+                GlobalYouTubeRepository.instance
+                    .getSearchHistory()
+                    ?.map { it.query }
+                    .orEmpty()
+            }.getOrDefault(emptyList())
+        if (remoteHistory.isNotEmpty()) {
+            val combined = (remoteHistory + localHistory).distinctBy(String::lowercase)
+            CustomQueues.syncSearchHistoryQueries(combined)
+        }
+    }
+
     LaunchedEffect(externalShowCreate) {
         if (externalShowCreate) {
-            createDialogInitialSearchMode = false
             createDialogInitialUseCurrent = false
             showCreateDialog = true
             onExternalCreateDismiss()
@@ -273,7 +289,8 @@ fun CustomQueuesContent(
     }
 
     val pinned = remember(queues) { queues.filter { it.isFavorite } }
-    val others = remember(queues) { queues.filterNot { it.isFavorite } }
+    val savedCustom = remember(queues) { queues.filter { !it.isFavorite && !it.isSearchQueue } }
+    val searchHistoryQueues = remember(queues) { queues.filter { !it.isFavorite && it.isSearchQueue } }
 
     fun playFromStart(queue: CustomQueue) {
         if (queue.songs.isNotEmpty()) {
@@ -365,7 +382,6 @@ fun CustomQueuesContent(
             ) {
                 NuclearButton(
                     onClick = {
-                        createDialogInitialSearchMode = false
                         createDialogInitialUseCurrent = false
                         showCreateDialog = true
                     },
@@ -379,7 +395,6 @@ fun CustomQueuesContent(
                 }
                 NuclearButton(
                     onClick = {
-                        createDialogInitialSearchMode = false
                         createDialogInitialUseCurrent = true
                         showCreateDialog = true
                     },
@@ -435,37 +450,18 @@ fun CustomQueuesContent(
                             style = MaterialTheme.typography.bodyMedium,
                             color = NuclearTheme.colors.foregroundSecondary,
                         )
-                        Row(
+                        NuclearButton(
+                            onClick = {
+                                createDialogInitialUseCurrent = false
+                                showCreateDialog = true
+                            },
+                            variant = NuclearButtonVariant.Primary,
+                            size = NuclearButtonSize.Small,
+                            shape = NuclearShapes.medium,
                             modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            NuclearButton(
-                                onClick = {
-                                    createDialogInitialSearchMode = false
-                                    createDialogInitialUseCurrent = false
-                                    showCreateDialog = true
-                                },
-                                variant = NuclearButtonVariant.Primary,
-                                size = NuclearButtonSize.Small,
-                                shape = NuclearShapes.medium,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(stringResource(Res.string.create_custom_queue), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            NuclearButton(
-                                onClick = {
-                                    createDialogInitialSearchMode = true
-                                    createDialogInitialUseCurrent = false
-                                    showCreateDialog = true
-                                },
-                                variant = NuclearButtonVariant.Secondary,
-                                size = NuclearButtonSize.Small,
-                                shape = NuclearShapes.medium,
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Icon(MetrolistIcons.Outlined.Search, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Text(stringResource(Res.string.follow_search_queue), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
+                            Icon(MetrolistIcons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text(stringResource(Res.string.create_queue), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -473,13 +469,7 @@ fun CustomQueuesContent(
         } else {
             if (pinned.isNotEmpty()) {
                 item(key = "section_pinned") {
-                    Text(
-                        text = stringResource(Res.string.pinned_queues),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = NuclearTheme.colors.foregroundSecondary,
-                        modifier = Modifier.padding(top = 4.dp, start = 2.dp),
-                    )
+                    QueueSectionHeader(stringResource(Res.string.pinned_queues))
                 }
                 items(pinned, key = { "pinned_${it.id}" }) { queue ->
                     CustomQueueCard(
@@ -495,121 +485,78 @@ fun CustomQueuesContent(
                         onDelete = { deletingQueue = queue },
                     )
                 }
-                if (others.isNotEmpty()) {
-                    item(key = "section_saved") {
-                        Text(
-                            text = stringResource(Res.string.saved_queues),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = NuclearTheme.colors.foregroundSecondary,
-                            modifier = Modifier.padding(top = 6.dp, start = 2.dp),
-                        )
-                    }
+            }
+            if (savedCustom.isNotEmpty()) {
+                item(key = "section_saved") {
+                    QueueSectionHeader(stringResource(Res.string.saved_queues))
+                }
+                items(savedCustom, key = { "saved_${it.id}" }) { queue ->
+                    CustomQueueCard(
+                        queue = queue,
+                        isActive = queue.id == activeQueueId,
+                        hasOtherActive = activeQueueId != null && activeQueueId != queue.id,
+                        isBusy = busyQueueId == queue.id,
+                        onOpen = { onOpenQueue(queue.id) },
+                        onPlay = { playFromStart(queue) },
+                        onToggleFavorite = { CustomQueues.toggleFavorite(queue.id) },
+                        onEdit = { editingQueue = queue },
+                        onRefresh = { refreshSearchQueue(queue) },
+                        onDelete = { deletingQueue = queue },
+                    )
                 }
             }
-            items(others, key = { "saved_${it.id}" }) { queue ->
-                CustomQueueCard(
-                    queue = queue,
-                    isActive = queue.id == activeQueueId,
-                    hasOtherActive = activeQueueId != null && activeQueueId != queue.id,
-                    isBusy = busyQueueId == queue.id,
-                    onOpen = { onOpenQueue(queue.id) },
-                    onPlay = { playFromStart(queue) },
-                    onToggleFavorite = { CustomQueues.toggleFavorite(queue.id) },
-                    onEdit = { editingQueue = queue },
-                    onRefresh = { refreshSearchQueue(queue) },
-                    onDelete = { deletingQueue = queue },
-                )
+            if (searchHistoryQueues.isNotEmpty()) {
+                item(key = "section_search_history") {
+                    QueueSectionHeader(stringResource(Res.string.search_history_queues))
+                }
+                items(searchHistoryQueues, key = { "search_${it.id}" }) { queue ->
+                    CustomQueueCard(
+                        queue = queue,
+                        isActive = queue.id == activeQueueId,
+                        hasOtherActive = activeQueueId != null && activeQueueId != queue.id,
+                        isBusy = busyQueueId == queue.id,
+                        onOpen = { onOpenQueue(queue.id) },
+                        onPlay = { playFromStart(queue) },
+                        onToggleFavorite = { CustomQueues.toggleFavorite(queue.id) },
+                        onEdit = { editingQueue = queue },
+                        onRefresh = { refreshSearchQueue(queue) },
+                        onDelete = { deletingQueue = queue },
+                    )
+                }
             }
         }
     }
 
     if (showCreateDialog) {
         CreateQueueDialog(
-            initialSearchMode = createDialogInitialSearchMode,
             initialUseCurrentQueue = createDialogInitialUseCurrent,
             defaultQueueName = liveQueueTitle?.takeIf { it.isNotBlank() } ?: "",
             canSeedFromCurrentQueue = liveQueueSongs.isNotEmpty(),
             onDismiss = { showCreateDialog = false },
-            onCreate = { name, searchQuery, useCurrent ->
+            onCreate = { name, useCurrent ->
                 showCreateDialog = false
-                if (!searchQuery.isNullOrBlank()) {
-                    val created = CustomQueues.createQueue(name = name, searchQuery = searchQuery)
-                    busyQueueId = created.id
-                    scope.launch {
-                        try {
-                            val fetched = fetchSongsForSearchQueue(searchQuery)
-                            if (fetched.isEmpty()) {
-                                Toast
-                                    .makeText(
-                                        context,
-                                        searchNoSongsTemplate.replace("%1\$s", searchQuery),
-                                        Toast.LENGTH_SHORT,
-                                    ).show()
-                            } else {
-                                CustomQueues.replaceSongs(created.id, fetched)
-                            }
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            Toast
-                                .makeText(
-                                    context,
-                                    searchNoSongsTemplate.replace("%1\$s", searchQuery),
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                        } finally {
-                            if (busyQueueId == created.id) busyQueueId = null
-                        }
-                    }
-                } else {
-                    val seed = if (useCurrent) liveQueueSongs else emptyList()
-                    val created = CustomQueues.createQueue(name = name, songs = seed)
-                    if (useCurrent && seed.isNotEmpty()) {
-                        CustomQueues.setActiveQueue(created.id)
-                        Toast
-                            .makeText(
-                                context,
-                                savedFromCurrentTemplate.replace("%1\$s", created.name),
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                    }
+                val seed = if (useCurrent) liveQueueSongs else emptyList()
+                val created = CustomQueues.createQueue(name = name, songs = seed)
+                if (useCurrent && seed.isNotEmpty()) {
+                    CustomQueues.setActiveQueue(created.id)
+                    Toast
+                        .makeText(
+                            context,
+                            savedFromCurrentTemplate.replace("%1\$s", created.name),
+                            Toast.LENGTH_SHORT,
+                        ).show()
                 }
             },
         )
     }
 
     editingQueue?.let { queue ->
-        EditQueueDialog(
+        RenameQueueDialog(
             queue = queue,
             onDismiss = { editingQueue = null },
-            onSave = { newName, newQuery, refreshSongs ->
+            onSave = { newName ->
                 editingQueue = null
-                CustomQueues.updateQueue(queue.id, newName, newQuery)
-                if (refreshSongs && !newQuery.isNullOrBlank()) {
-                    busyQueueId = queue.id
-                    scope.launch {
-                        try {
-                            val fetched = fetchSongsForSearchQueue(newQuery)
-                            if (fetched.isEmpty()) {
-                                Toast
-                                    .makeText(context, searchNoSongsTemplate.replace("%1\$s", newQuery), Toast.LENGTH_SHORT)
-                                    .show()
-                            } else {
-                                CustomQueues.replaceSongs(queue.id, fetched)
-                                Toast.makeText(context, queueRefreshedText, Toast.LENGTH_SHORT).show()
-                            }
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (_: Exception) {
-                            Toast
-                                .makeText(context, searchNoSongsTemplate.replace("%1\$s", newQuery), Toast.LENGTH_SHORT)
-                                .show()
-                        } finally {
-                            if (busyQueueId == queue.id) busyQueueId = null
-                        }
-                    }
-                }
+                CustomQueues.renameQueue(queue.id, newName)
             },
         )
     }
@@ -624,6 +571,17 @@ fun CustomQueuesContent(
             },
         )
     }
+}
+
+@Composable
+private fun QueueSectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.Bold,
+        color = NuclearTheme.colors.foregroundSecondary,
+        modifier = Modifier.padding(top = 6.dp, start = 2.dp),
+    )
 }
 
 @Composable
@@ -685,7 +643,7 @@ private fun CustomQueueCard(
                         } else {
                             Icon(
                                 imageVector =
-                                    if (!queue.searchQuery.isNullOrBlank()) {
+                                    if (queue.isSearchQueue) {
                                         MetrolistIcons.Outlined.Search
                                     } else {
                                         MetrolistIcons.AutoMirrored.Outlined.QueueMusic
@@ -736,13 +694,18 @@ private fun CustomQueueCard(
                             }
                         }
                         val subtitle =
-                            buildString {
-                                if (!queue.searchQuery.isNullOrBlank()) {
-                                    append('"')
-                                    append(queue.searchQuery)
-                                    append("\" • ")
+                            if (queue.isSearchQueue && queue.songs.isEmpty()) {
+                                stringResource(Res.string.tap_to_load_search_queue)
+                            } else {
+                                buildString {
+                                    val query = queue.searchQuery
+                                    if (!query.isNullOrBlank() && !query.equals(queue.name, ignoreCase = true)) {
+                                        append('"')
+                                        append(query)
+                                        append("\" • ")
+                                    }
+                                    append(pluralStringResource(Res.plurals.song_count, queue.songs.size, queue.songs.size))
                                 }
-                                append(pluralStringResource(Res.plurals.song_count, queue.songs.size, queue.songs.size))
                             }
                         Text(
                             text = subtitle,
@@ -808,7 +771,7 @@ private fun CustomQueueCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                if (!queue.searchQuery.isNullOrBlank()) {
+                if (queue.isSearchQueue) {
                     NuclearIconButton(
                         onClick = onRefresh,
                         enabled = !isBusy,
@@ -867,13 +830,17 @@ fun CustomQueueDetailScreen(
     var showEditDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
+    var autoLoadAttempted by remember(queue.id) { mutableStateOf(false) }
     var menuSongIndex by remember { mutableStateOf<Int?>(null) }
 
     val queueRefreshedText = stringResource(Res.string.queue_refreshed)
     val searchNoSongsTemplate = stringResource(Res.string.queue_search_no_songs)
     val customQueueEmptyText = stringResource(Res.string.custom_queue_empty)
 
-    fun refreshQueue(targetQuery: String) {
+    fun refreshQueue(
+        targetQuery: String,
+        showToastOnSuccess: Boolean = true,
+    ) {
         isRefreshing = true
         scope.launch {
             try {
@@ -884,7 +851,9 @@ fun CustomQueueDetailScreen(
                         .show()
                 } else {
                     CustomQueues.replaceSongs(queue.id, fetched)
-                    Toast.makeText(context, queueRefreshedText, Toast.LENGTH_SHORT).show()
+                    if (showToastOnSuccess) {
+                        Toast.makeText(context, queueRefreshedText, Toast.LENGTH_SHORT).show()
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -895,6 +864,14 @@ fun CustomQueueDetailScreen(
             } finally {
                 isRefreshing = false
             }
+        }
+    }
+
+    LaunchedEffect(queue.id) {
+        val query = queue.searchQuery
+        if (!autoLoadAttempted && queue.songs.isEmpty() && !query.isNullOrBlank()) {
+            autoLoadAttempted = true
+            refreshQueue(query, showToastOnSuccess = false)
         }
     }
 
@@ -955,9 +932,9 @@ fun CustomQueueDetailScreen(
                             contentDescription = stringResource(Res.string.edit_queue),
                         )
                     }
-                    if (!queue.searchQuery.isNullOrBlank()) {
+                    if (queue.isSearchQueue) {
                         NuclearIconButton(
-                            onClick = { queue.searchQuery?.let(::refreshQueue) },
+                            onClick = { queue.searchQuery?.let { refreshQueue(it) } },
                             enabled = !isRefreshing,
                             variant = NuclearButtonVariant.Tertiary,
                             size = 44.dp,
@@ -1038,7 +1015,7 @@ fun CustomQueueDetailScreen(
                                 } else {
                                     Icon(
                                         imageVector =
-                                            if (!queue.searchQuery.isNullOrBlank()) {
+                                            if (queue.isSearchQueue) {
                                                 MetrolistIcons.Outlined.Search
                                             } else {
                                                 MetrolistIcons.AutoMirrored.Outlined.QueueMusic
@@ -1094,7 +1071,12 @@ fun CustomQueueDetailScreen(
                                     }
                                 }
                                 Text(
-                                    text = pluralStringResource(Res.plurals.song_count, queue.songs.size, queue.songs.size),
+                                    text =
+                                        if (isRefreshing && queue.songs.isEmpty()) {
+                                            stringResource(Res.string.loading_search_queue)
+                                        } else {
+                                            pluralStringResource(Res.plurals.song_count, queue.songs.size, queue.songs.size)
+                                        },
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = NuclearTheme.colors.foregroundSecondary,
                                 )
@@ -1155,7 +1137,16 @@ fun CustomQueueDetailScreen(
                 }
             }
 
-            if (queue.songs.isEmpty()) {
+            if (isRefreshing && queue.songs.isEmpty()) {
+                item(key = "queue_songs_loading") {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(32.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ContainedLoadingIndicator(label = stringResource(Res.string.loading_search_queue))
+                    }
+                }
+            } else if (queue.songs.isEmpty()) {
                 item(key = "queue_songs_empty") {
                     NuclearSurface(
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
@@ -1273,13 +1264,12 @@ fun CustomQueueDetailScreen(
     }
 
     if (showEditDialog) {
-        EditQueueDialog(
+        RenameQueueDialog(
             queue = queue,
             onDismiss = { showEditDialog = false },
-            onSave = { newName, newQuery, refreshSongs ->
+            onSave = { newName ->
                 showEditDialog = false
-                CustomQueues.updateQueue(queue.id, newName, newQuery)
-                if (refreshSongs && !newQuery.isNullOrBlank()) refreshQueue(newQuery)
+                CustomQueues.renameQueue(queue.id, newName)
             },
         )
     }
@@ -1299,24 +1289,14 @@ fun CustomQueueDetailScreen(
 
 @Composable
 private fun CreateQueueDialog(
-    initialSearchMode: Boolean,
     initialUseCurrentQueue: Boolean,
     defaultQueueName: String,
     canSeedFromCurrentQueue: Boolean,
     onDismiss: () -> Unit,
-    onCreate: (name: String, searchQuery: String?, useCurrentQueue: Boolean) -> Unit,
+    onCreate: (name: String, useCurrentQueue: Boolean) -> Unit,
 ) {
-    var searchMode by remember { mutableStateOf(initialSearchMode) }
     var useCurrentQueue by remember { mutableStateOf(initialUseCurrentQueue && canSeedFromCurrentQueue) }
     val nameState = rememberTextFieldState(initialText = if (initialUseCurrentQueue) defaultQueueName else "")
-    val queryState = rememberTextFieldState()
-
-    val canConfirm =
-        if (searchMode) {
-            queryState.text.isNotBlank()
-        } else {
-            nameState.text.isNotBlank()
-        }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1334,33 +1314,6 @@ private fun CreateQueueDialog(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    NuclearButton(
-                        onClick = { searchMode = false },
-                        variant = if (!searchMode) NuclearButtonVariant.Primary else NuclearButtonVariant.Secondary,
-                        size = NuclearButtonSize.ExtraSmall,
-                        shape = NuclearShapes.medium,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text(stringResource(Res.string.create_custom_queue), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    NuclearButton(
-                        onClick = {
-                            searchMode = true
-                            useCurrentQueue = false
-                        },
-                        variant = if (searchMode) NuclearButtonVariant.Primary else NuclearButtonVariant.Secondary,
-                        size = NuclearButtonSize.ExtraSmall,
-                        shape = NuclearShapes.medium,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text(stringResource(Res.string.follow_search_queue), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-
                 OutlinedTextField(
                     state = nameState,
                     label = { Text(stringResource(Res.string.queue_name)) },
@@ -1369,16 +1322,7 @@ private fun CreateQueueDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
 
-                if (searchMode) {
-                    OutlinedTextField(
-                        state = queryState,
-                        label = { Text(stringResource(Res.string.queue_search_term)) },
-                        placeholder = { Text(stringResource(Res.string.queue_search_term_hint)) },
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                        shape = NuclearShapes.medium,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else if (canSeedFromCurrentQueue) {
+                if (canSeedFromCurrentQueue) {
                     Row(
                         modifier =
                             Modifier
@@ -1403,20 +1347,8 @@ private fun CreateQueueDialog(
         },
         confirmButton = {
             NuclearButton(
-                onClick = {
-                    val query =
-                        queryState.text
-                            .toString()
-                            .trim()
-                            .takeIf { searchMode && it.isNotEmpty() }
-                    val resolvedName =
-                        nameState.text
-                            .toString()
-                            .trim()
-                            .ifEmpty { query.orEmpty() }
-                    onCreate(resolvedName, query, useCurrentQueue && !searchMode)
-                },
-                enabled = canConfirm,
+                onClick = { onCreate(nameState.text.toString().trim(), useCurrentQueue) },
+                enabled = nameState.text.isNotBlank(),
                 variant = NuclearButtonVariant.Primary,
                 size = NuclearButtonSize.Small,
                 shape = NuclearShapes.medium,
@@ -1438,79 +1370,36 @@ private fun CreateQueueDialog(
 }
 
 @Composable
-private fun EditQueueDialog(
+private fun RenameQueueDialog(
     queue: CustomQueue,
     onDismiss: () -> Unit,
-    onSave: (name: String, searchQuery: String?, refreshSongs: Boolean) -> Unit,
+    onSave: (name: String) -> Unit,
 ) {
     val nameState = rememberTextFieldState(initialText = queue.name)
-    val queryState = rememberTextFieldState(initialText = queue.searchQuery.orEmpty())
-    var refreshSongs by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         outlineActions = false,
         title = {
             Text(
-                text = stringResource(Res.string.edit_queue),
+                text = stringResource(Res.string.rename_queue),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = NuclearTheme.colors.foreground,
             )
         },
         text = {
-            Column(
+            OutlinedTextField(
+                state = nameState,
+                label = { Text(stringResource(Res.string.queue_name)) },
+                lineLimits = TextFieldLineLimits.SingleLine,
+                shape = NuclearShapes.medium,
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                OutlinedTextField(
-                    state = nameState,
-                    label = { Text(stringResource(Res.string.queue_name)) },
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    shape = NuclearShapes.medium,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    state = queryState,
-                    label = { Text(stringResource(Res.string.queue_search_term)) },
-                    placeholder = { Text(stringResource(Res.string.queue_search_term_hint)) },
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    shape = NuclearShapes.medium,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (queryState.text.isNotBlank()) {
-                    Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .toggleable(
-                                    value = refreshSongs,
-                                    role = Role.Checkbox,
-                                    onValueChange = { refreshSongs = it },
-                                ).padding(vertical = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Checkbox(checked = refreshSongs, onCheckedChange = null)
-                        Text(
-                            text = stringResource(Res.string.refresh_songs_on_save),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = NuclearTheme.colors.foreground,
-                        )
-                    }
-                }
-            }
+            )
         },
         confirmButton = {
             NuclearButton(
-                onClick = {
-                    val query =
-                        queryState.text
-                            .toString()
-                            .trim()
-                            .takeIf { it.isNotEmpty() }
-                    onSave(nameState.text.toString().trim(), query, refreshSongs)
-                },
+                onClick = { onSave(nameState.text.toString().trim()) },
                 enabled = nameState.text.isNotBlank(),
                 variant = NuclearButtonVariant.Primary,
                 size = NuclearButtonSize.Small,

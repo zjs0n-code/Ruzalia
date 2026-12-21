@@ -89,7 +89,15 @@ fun AddToCustomQueueDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val queues by CustomQueues.queues.collectAsStateWithLifecycle()
+    val rawQueues by CustomQueues.queues.collectAsStateWithLifecycle()
+    val queues =
+        remember(rawQueues) {
+            rawQueues.sortedWith(
+                compareByDescending<CustomQueue> { it.isFavorite }
+                    .thenBy { it.isSearchQueue }
+                    .thenByDescending { it.updatedAt },
+            )
+        }
     var creatingNew by remember { mutableStateOf(false) }
     val newNameState = rememberTextFieldState()
     val addedOneTemplate = stringResource(Res.string.added_to_queue_named)
@@ -289,7 +297,7 @@ private fun CustomQueuePickerRow(
                 } else {
                     Icon(
                         imageVector =
-                            if (!queue.searchQuery.isNullOrBlank()) {
+                            if (queue.isSearchQueue) {
                                 MetrolistIcons.Outlined.Search
                             } else {
                                 MetrolistIcons.AutoMirrored.Outlined.QueueMusic

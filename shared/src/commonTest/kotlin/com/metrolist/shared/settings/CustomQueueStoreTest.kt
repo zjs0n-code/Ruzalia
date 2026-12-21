@@ -26,11 +26,14 @@ class CustomQueueStoreTest {
         clock: () -> Long,
     ): Pair<CustomQueueStore, () -> String> {
         var backing = initial
+        var dismissed = "[]"
         var counter = 0
         val store =
             CustomQueueStore(
                 read = { backing },
                 write = { backing = it },
+                readDismissed = { dismissed },
+                writeDismissed = { dismissed = it },
                 nowMs = clock,
                 idGenerator = { "q_${++counter}" },
             )
@@ -38,7 +41,7 @@ class CustomQueueStoreTest {
     }
 
     @Test
-    fun createCustomAndSearchQueuesDeduplicatesAndTrims() {
+    fun createCustomQueueDeduplicatesAndTrims() {
         var now = 100L
         val (store, _) = newStore { now++ }
 
@@ -50,18 +53,63 @@ class CustomQueueStoreTest {
         assertEquals("Late Night", custom.name)
         assertEquals(listOf("1", "2"), custom.songs.map { it.id })
         assertNull(custom.searchQuery)
-        assertNull(custom.lastSyncedAt)
+        assertFalse(custom.isSearchQueue)
+    }
 
-        val search =
-            store.createQueue(
-                name = "  Chill Jazz  ",
-                songs = listOf(song("3")),
-                searchQuery = "  chill jazz  ",
-                isFavorite = true,
+    @Test
+    fun recordSearchQueueUpdatesSongsAndPreservesFavoriteAndRename() {
+        var now = 100L
+        val (store, _) = newStore { now++ }
+
+        val recorded =
+            store.recordSearchQueue(
+                query = "  Tame Impala  ",
+                songs = listOf(song("s1"), song("s2"), song("s1")),
             )
-        assertEquals("chill jazz", search.searchQuery)
-        assertTrue(search.isFavorite)
-        assertNotNull(search.lastSyncedAt)
+        assertNotNull(recorded)
+        assertEquals("Tame Impala", recorded.name)
+        assertEquals("Tame Impala", recorded.searchQuery)
+        assertTrue(recorded.isSearchQueue)
+        assertEquals(listOf("s1", "s2"), recorded.songs.map { it.id })
+        assertNotNull(recorded.lastSyncedAt)
+
+        store.renameQueue(recorded.id, "Kevin Parker Mix")
+        store.toggleFavorite(recorded.id)
+
+        val updated = store.recordSearchQueue("tame impala", listOf(song("s3"), song("s1")))
+        assertNotNull(updated)
+        assertEquals(recorded.id, updated.id)
+        assertEquals("Kevin Parker Mix", updated.name)
+        assertTrue(updated.isFavorite)
+        assertEquals(listOf("s3", "s1"), updated.songs.map { it.id })
+    }
+
+    @Test
+    fun syncSearchHistoryImportsInOrderAndRespectsDismissalUntilReSearched() {
+        var now = 1000L
+        val (store, _) = newStore { now++ }
+
+        val first = store.syncSearchHistoryQueries(listOf("Recent", "Middle", "Old", "recent"))
+        assertEquals(3, first)
+        assertEquals(listOf("Recent", "Middle", "Old"), store.all().map { it.name })
+        assertTrue(store.all().all { it.isSearchQueue })
+
+        val middleId = store.all().first { it.name == "Middle" }.id
+        assertTrue(store.deleteQueue(middleId))
+
+        // Sync must not re-add the deleted search-history queue.
+        assertEquals(0, store.syncSearchHistoryQueries(listOf("Recent", "Middle", "Old")))
+        assertEquals(listOf("Recent", "Old"), store.all().map { it.name })
+
+        // Explicitly searching it again brings it back with songs.
+        val reAdded = store.recordSearchQueue("Middle", listOf(song("m1")))
+        assertNotNull(reAdded)
+        assertEquals("Middle", reAdded.name)
+        assertEquals(listOf("m1"), reAdded.songs.map { it.id })
+
+        // Newly synced older history stays below already-recorded searches.
+        assertEquals(1, store.syncSearchHistoryQueries(listOf("OlderRemote")))
+        assertEquals(listOf("Middle", "Recent", "Old", "OlderRemote"), store.all().map { it.name })
     }
 
     @Test
@@ -88,22 +136,14 @@ class CustomQueueStoreTest {
     }
 
     @Test
-    fun renameAndUpdateQueuePersistChanges() {
+    fun renameQueuePersistsChange() {
         var now = 10L
         val (store, _) = newStore { now++ }
-        val q = store.createQueue("Old Name", searchQuery = "old query")
+        val q = store.createQueue("Old Name")
 
         assertNull(store.renameQueue(q.id, "   "))
         val renamed = store.renameQueue(q.id, "New Name")
         assertEquals("New Name", renamed?.name)
-        assertEquals("old query", renamed?.searchQuery)
-
-        val updated = store.updateQueue(q.id, "Renamed Again", "new query")
-        assertEquals("Renamed Again", updated?.name)
-        assertEquals("new query", updated?.searchQuery)
-
-        val cleared = store.updateQueue(q.id, "Static Now", "  ")
-        assertNull(cleared?.searchQuery)
     }
 
     @Test
